@@ -7,7 +7,7 @@ const FREE_MODE = true;
    ready:false hides the backup links until the files are uploaded.
    primary:'drive' or 'github' decides which host the main button uses. */
 const MIRROR = {
-  ready: false,
+  ready: true,
   primary: 'drive',
   base: 'https://github.com/samehaymangis-cmd/trigpoint-downloads/releases/download/',
   files: {
