@@ -302,7 +302,7 @@ function bindXC(root){const re=()=>renderXC(root);
 
 /* ================= mount ================= */
 const MOUNT={geoconvert:renderConvert,xyz2cad:renderXC};
-function mount(){const el=document.getElementById('webtool');const id=document.body.dataset.tool;if(el&&MOUNT[id])MOUNT[id](el)}
+function mount(){let el=document.getElementById('webtool');const main=document.getElementById('tool-content');if(!el&&main){const sec=document.createElement('section');sec.className='shell webtool-wrap';sec.innerHTML='<div id="webtool"></div>';const hero=main.querySelector('.tool-hero');hero?hero.after(sec):main.prepend(sec);el=sec.firstChild}const id=document.body.dataset.tool;if(el&&MOUNT[id])MOUNT[id](el)}
 window.TPWeb={mount,_test:{parseText,parseAngle,num,guessRoles,buildDXF,buildKML,resolve,makeTx,CRS,dms,readXlsx}};
 document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0));
 })();
