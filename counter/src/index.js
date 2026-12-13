@@ -3,7 +3,7 @@
    GET  /stats  -> { counts:{key:n}, week:{key:n}, github:{appId:n}, at }
    No cookies, no IPs stored. Keys outside the allow-list are ignored. */
 const APPS = ['waypoint107', 'benchmark-gisp', 'baseline-pmp'];
-const TOOLS = ['legend', 'kml', 'sosa', 'geokml', 'excel2cad', 'coordconv', 'dwgkmlvlx', 'ecoor', 'poa', 'arearon', 'autodim', 'dgrid'];
+const TOOLS = ['geoconvert', 'xyz2cad', 'legend', 'kml', 'sosa', 'geokml', 'excel2cad', 'coordconv', 'dwgkmlvlx', 'ecoor', 'poa', 'arearon', 'autodim', 'dgrid'];
 const EXT = ['webodm','emlid','swmaps','cloudcompare','projectlibre','leemac','qfield','whitebox','mapshaper','ganttproject','rtklib','missionplanner','b4ufly'];
 const GH_APP = { 'waypoint-': 'waypoint107', 'gisp-': 'benchmark-gisp', 'pmp-': 'baseline-pmp' };
 const OK = new Set(['visit', ...APPS.flatMap(a => [`dl:app:${a}:android`, `dl:app:${a}:windows`]), ...TOOLS.map(t => `dl:tool:${t}`), ...EXT.map(t => `out:${t}`)]);
