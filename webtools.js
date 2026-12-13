@@ -221,84 +221,227 @@ function previewSVG(pts,labels){if(!pts.length)return '';const P=pts.slice(0,300
  const showL=labels&&P.length<=150;
  return `<svg class="wt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('preview')}"><rect width="${W}" height="${H}" fill="#0f2a20" rx="12"/>${P.map(p=>`<circle cx="${X(p.px)}" cy="${Y(p.py)}" r="2.6" fill="#d7f16f"/>${showL?`<text x="${+X(p.px)+5}" y="${+Y(p.py)-4}" font-size="9" fill="#cfe3d6">${esc(p.id)}</text>`:''}`).join('')}</svg>`}
 
+/* ================= extra UI text ================= */
+Object.assign(T.ar,{mapH:'موقعك على المرئية',mapHint:'اسحب للتحرك، وعجلة الماوس للتكبير. اضغط على الخريطة لاختيار نقطة.',mapHintB:'كل النقاط على المرئية. اضغط على أي نقطة لتفاصيلها.',sat:'مرئية فضائية',streets:'خريطة شوارع',zones:'حدود مناطق UTM',area:'نطاق النظام المختار',
+ cursor:'المؤشر',inZone:z=>`داخل UTM Zone ${z}`,
+ wOut:'⚠ النقطة خارج نطاق النظام المختار. راجع النظام، أو احتمال تكون عكست الشرقي والشمالي.',wOutB:(n,m)=>`⚠ ${n} من ${m} نقطة خارج نطاق النظام المختار. راجع النظام أو ترتيب الأعمدة.`,
+ wSwap:'⚠ يبدو إنك أدخلت الشمالي مكان الشرقي (أو العرض مكان الطول). بعد التبديل النقاط تقع داخل نطاق النظام.',wSwapBtn:'بدّلهم الآن',
+ wZone:(z,s)=>`⚠ موقع النقاط في UTM Zone ${s}، بينما المختار Zone ${z}. التحويل صحيح رياضيًا لكن الخطأ في المقياس يزيد بعيدًا عن المنطقة.`,wZoneBtn:z=>`استخدم Zone ${z}`,
+ wHemi:'⚠ النقاط تقع في نصف الكرة الآخر. راجع اختيار شمال/جنوب.',
+ wBigX:'⚠ قيم X (الشرقي) أكبر من مليون وقيم Y (الشمالي) أصغر. غالبًا عكست الأعمدة: في معظم الأنظمة الشمالي هو الرقم الأكبر.',
+ wDupId:(n,e)=>`⚠ ${n} رقم نقطة مكرر، مثل: ${e}`,wDupXY:(n,e)=>`⚠ ${n} نقطة لها نفس إحداثيات نقطة أخرى، مثل: ${e}`,wOutlier:(n,e)=>`⚠ ${n} نقطة بعيدة جدًا عن باقي النقاط (غالبًا خطأ كتابة): ${e}`,wNoZ:n=>`ℹ ${n} نقطة بدون منسوب.`,
+ okCheck:'✓ فحصنا البيانات: لا تكرار ولا نقاط شاذة ولا عكس في الأعمدة.',
+ viewH:'نافذة المعاينة',cad:'رسم CAD',onMap:'على المرئية',fit:'عرض الكل',lblT:'الكتابات',linesT:'الخطوط',full:'ملء الشاشة',
+ viewHint:'نفس شكل الرسم في الأوتوكاد: عجلة الماوس للتكبير، اسحب للتحرك، ودبل كليك لعرض الكل.',mapNeed:'لعرض النقاط على المرئية حدّد «نظام إحداثيات بياناتك» بالأعلى.',
+ srcH:'نظام الإحداثيات (اختياري)',srcL:'نظام إحداثيات بياناتك',dstL:'حوّل الرسم إلى',unknown:'غير محدد',noConv:'بدون تحويل',srcWhy:'تحديد النظام يفعّل العرض على المرئية، وفحص الموقع، وتصدير KML.'});
+Object.assign(T.en,{mapH:'Your location on satellite imagery',mapHint:'Drag to move, scroll to zoom. Click the map to pick a point.',mapHintB:'All points on the imagery. Click any point for details.',sat:'Satellite imagery',streets:'Street map',zones:'UTM zone lines',area:'Selected system area',
+ cursor:'Cursor',inZone:z=>`inside UTM zone ${z}`,
+ wOut:'⚠ The point is outside the selected system’s area. Check the system, or you may have swapped Easting and Northing.',wOutB:(n,m)=>`⚠ ${n} of ${m} points are outside the selected system’s area. Check the system or the column order.`,
+ wSwap:'⚠ It looks like Northing was entered as Easting (or latitude as longitude). Swapped, the points fall inside the system’s area.',wSwapBtn:'Swap them now',
+ wZone:(z,s)=>`⚠ The points are in UTM zone ${s}, but zone ${z} is selected. The maths is still correct, but scale error grows away from the zone.`,wZoneBtn:z=>`Use zone ${z}`,
+ wHemi:'⚠ The points are in the other hemisphere. Check North/South.',
+ wBigX:'⚠ X (Easting) values are above one million while Y (Northing) values are smaller. You probably swapped the columns: in most systems Northing is the larger number.',
+ wDupId:(n,e)=>`⚠ ${n} duplicated point IDs, e.g. ${e}`,wDupXY:(n,e)=>`⚠ ${n} points share the exact coordinates of another point, e.g. ${e}`,wOutlier:(n,e)=>`⚠ ${n} points are far from all the others (likely a typo): ${e}`,wNoZ:n=>`ℹ ${n} points have no elevation.`,
+ okCheck:'✓ Data checked: no duplicates, no outliers, no swapped columns.',
+ viewH:'Preview window',cad:'CAD view',onMap:'On imagery',fit:'Zoom extents',lblT:'Labels',linesT:'Lines',full:'Full screen',
+ viewHint:'Looks like your AutoCAD drawing: scroll to zoom, drag to pan, double-click for extents.',mapNeed:'To see points on imagery, set “Your data’s coordinate system” above.',
+ srcH:'Coordinate system (optional)',srcL:'Your data’s coordinate system',dstL:'Convert drawing to',unknown:'Not set',noConv:'No conversion',srcWhy:'Setting it enables the imagery view, location checks and KML export.'});
+
+/* ================= areas of use & data checks ================= */
+const AREA={'eg-red':[29,21.99,34.27,33.82],'eg-purple':[24.7,28.18,29,31.68],'eg-xpurple':[24.99,21.99,29.01,28.19],'eg-blue':[33,21.97,36.95,31.36],aramco:[34.51,16.37,55.67,32.16],dltm:[54.84,24.85,55.55,25.34],qnd95:[50.69,24.55,51.68,26.2],ktm:[47.5,28.5,48.6,30.2],bahrain:[50.39,25.53,50.85,26.34],iraqzone:[38.79,29.06,51.06,37.39],jtm:[34.88,29.18,39.31,33.38],
+ ksa17:[34.5,16.3,55.7,32.2],ainabd:[34.5,16.3,55.7,32.2],'nahr-ad':[51.5,22.6,56.4,26.3],'nahr-dxb':[51.5,22.6,56.4,26.3],psd93:[51.9,16.6,59.9,26.6],karbala:[38.8,29,48.6,37.4]};
+const WGS='+proj=longlat +datum=WGS84 +no_defs';
+function areaOf(side){const c=crsById(side.id);if(!c)return null;if(c.id==='utm'){const cm=(side.zone||36)*6-183;return [cm-3,side.south?-80:0,cm+3,side.south?0:84]}return AREA[c.id]||null}
+const inBox=(b,lo,la,m=0.5)=>b&&lo>=b[0]-m&&lo<=b[2]+m&&la>=b[1]-m&&la<=b[3]+m;
+/* check points given in the source system; returns warnings [{msg,act}] */
+function locate(side,pts){const r=resolve(side);if(!r||!pts.length)return {ws:[],w84:[]};let f;try{f=proj4(r.proj,WGS)}catch{return {ws:[],w84:[]}}
+ const tr=(x,y)=>{try{const q=f.forward([x,y]);return Number.isFinite(q[0])&&Number.isFinite(q[1])&&Math.abs(q[1])<=90?q:null}catch{return null}};
+ const c=crsById(side.id);const box=c.id==='utm'?[-180,side.south?-80:0,180,side.south?0:84]:areaOf(side);if(!box)return {ws:[],w84:[]};const sample=pts.length>400?pts.filter((_,i)=>i%Math.ceil(pts.length/400)===0):pts;
+ const w84=sample.map(p=>tr(p.x,p.y));const ws=[];
+ const tm=/\+proj=(utm|tmerc)/.test(r.proj)&&!r.geo;const eastOk=p=>!tm||c.id!=='utm'||(p.x>100000&&p.x<900000);
+ const inside=w84.filter((q,i)=>q&&inBox(box,q[0],q[1])&&eastOk(sample[i])).length;
+ if(inside<sample.length*0.6){const sw=sample.map(p=>tr(p.y,p.x));const ins2=sw.filter((q,i)=>q&&inBox(box,q[0],q[1])&&eastOk({x:sample[i].y})).length;
+  if(ins2>=sample.length*0.8)ws.push({msg:t('wSwap'),act:'swapxy',lbl:t('wSwapBtn')});else ws.push({msg:sample.length>1?t('wOutB')(sample.length-inside,sample.length):t('wOut')})}
+ else if(c.zones){const lons=w84.filter(Boolean).map(q=>q[0]).sort((a,b)=>a-b);const med=lons[Math.floor(lons.length/2)];const z=utmZone(med);const cur=+(side.zone||(c.zones==='all'?36:c.zones[0]));
+  if(z!==cur&&(c.zones==='all'||c.zones.includes(z)))ws.push({msg:t('wZone')(cur,z),act:'zone:'+z,lbl:t('wZoneBtn')(z)})}
+ return {ws,w84:w84.filter(Boolean)}}
+function dataChecks(pts,o){const ws=[];if(!pts.length)return ws;const mx=a=>a.slice().sort((p,q)=>p-q)[Math.floor(a.length/2)];
+ const X=pts.map(p=>p.x),Y=pts.map(p=>p.y);if(mx(X)>1e6&&mx(Y)<1e6)ws.push({msg:t('wBigX'),act:'swapxy',lbl:t('wSwapBtn')});
+ const ids=new Map(),dup=[];pts.forEach(p=>{if(p.id===''||p.id==null)return;if(ids.has(p.id))dup.push(p.id);else ids.set(p.id,1)});if(dup.length)ws.push({msg:t('wDupId')(dup.length,[...new Set(dup)].slice(0,4).join('، '))});
+ const xy=new Map(),dxy=[];pts.forEach(p=>{const k=Math.round(p.x*1000)+':'+Math.round(p.y*1000);if(xy.has(k))dxy.push(p.id+'='+xy.get(k));else xy.set(k,p.id)});if(dxy.length)ws.push({msg:t('wDupXY')(dxy.length,dxy.slice(0,3).join('، '))});
+ if(pts.length>=8){const cx=mx(X),cy=mx(Y);const d=pts.map(p=>Math.hypot(p.x-cx,p.y-cy));const md=mx(d)||1;const far=pts.filter((p,i)=>d[i]>Math.max(25*md,2000));if(far.length&&far.length<pts.length*0.05)ws.push({msg:t('wOutlier')(far.length,far.slice(0,5).map(p=>p.id).join('، '))})}
+ if(o&&o.lblZ){const nz=pts.filter(p=>!Number.isFinite(p.z)).length;if(nz&&nz<pts.length)ws.push({msg:t('wNoZ')(nz),info:true})}
+ return ws}
+function warnHTML(ws,okMsg){if(!ws.length)return okMsg?`<p class="wt-ok">${okMsg}</p>`:'';return `<div class="wt-warns">${ws.map(w=>`<div class="wt-warn${w.info?' info':''}"><span>${esc(w.msg)}</span>${w.act?`<button type="button" class="button button-dark button-small" data-fix="${w.act}">${esc(w.lbl)}</button>`:''}</div>`).join('')}</div>`}
+
+/* ================= satellite map (Leaflet, lazy) ================= */
+let LP=null;
+function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(LP)return LP;LP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='assets/vendor/leaflet/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='assets/vendor/leaflet/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});return LP}
+function GeoMap(el){const m=L.map(el,{preferCanvas:true,zoomControl:true,attributionControl:true,worldCopyJump:true}).setView([27,40],4);
+ const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+ const lab=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Labels © Esri'});
+ const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+ const satG=L.layerGroup([sat,lab]).addTo(m);
+ const zoneL=L.layerGroup().addTo(m),zoneLbl=L.layerGroup().addTo(m),areaL=L.layerGroup().addTo(m),ptsL=L.layerGroup().addTo(m);
+ for(let lo=-180;lo<=180;lo+=6)L.polyline([[-80,lo],[84,lo]],{color:'#ffd166',weight:1.4,opacity:.85,dashArray:'6 6',interactive:false}).addTo(zoneL);
+ const drawZoneLabels=()=>{zoneLbl.clearLayers();const b=m.getBounds();const la=b.getNorth()-(b.getNorth()-b.getSouth())*0.06;for(let z=1;z<=60;z++){const cm=z*6-183;if(cm<b.getWest()-3||cm>b.getEast()+3)continue;L.marker([la,Math.min(Math.max(cm,b.getWest()+1),b.getEast()-1)],{interactive:false,icon:L.divIcon({className:'wt-zl',html:`<span>Zone ${z}</span>`,iconSize:null})}).addTo(zoneLbl)}};
+ m.on('moveend zoomend',drawZoneLabels);drawZoneLabels();
+ L.control.layers({[t('sat')]:satG,[t('streets')]:osm},{[t('zones')]:zoneL,[t('area')]:areaL},{position:'topright'}).addTo(m);L.control.scale({metric:true,imperial:false}).addTo(m);
+ const info=L.control({position:'bottomright'});info.onAdd=()=>{const d=L.DomUtil.create('div','wt-mapinfo');d.innerHTML='—';return d};info.addTo(m);
+ m.on('mousemove',e=>{const d=info.getContainer();if(d)d.innerHTML=`<b dir="ltr">${e.latlng.lat.toFixed(6)}, ${L.Util.wrapNum(e.latlng.lng,[-180,180],true).toFixed(6)}</b><span>${t('inZone')(utmZone(e.latlng.lng)+(e.latlng.lat<0?'S':'N'))}</span>`});
+ const api={m,setArea(b,name){areaL.clearLayers();if(b)L.rectangle([[b[1],b[0]],[b[3],b[2]]],{color:'#5fe0e6',weight:2,fill:true,fillOpacity:.04,dashArray:'4 6',interactive:false}).bindTooltip(name||'',{sticky:true}).addTo(areaL)},
+  setPoints(list,opt={}){ptsL.clearLayers();if(!list.length)return;const many=list.length>1;
+   list.forEach(p=>{const mk=L.circleMarker([p.lat,p.lon],{radius:many?5:9,color:'#0b1a14',weight:2,fillColor:'#d7f16f',fillOpacity:1}).addTo(ptsL);if(p.html)mk.bindPopup(p.html);if(p.id!==undefined&&many)mk.bindTooltip(String(p.id),{direction:'top',offset:[0,-4]})});
+   if(opt.lines)opt.lines.forEach(l=>L.polyline(l,{color:'#ff6b6b',weight:2.5}).addTo(ptsL));
+   if(opt.fly===false)return;if(many)m.fitBounds(L.latLngBounds(list.map(p=>[p.lat,p.lon])).pad(0.15),{maxZoom:18});else m.setView([list[0].lat,list[0].lon],Math.max(m.getZoom(),16))},
+  invalidate(){setTimeout(()=>m.invalidateSize(),60)}};return api}
+function mapBoxHTML(hint){return `<div class="wt-mapcard"><div class="wt-maphead"><b>🛰 ${t('mapH')}</b><small>${hint}</small></div><div class="wt-map-el"></div></div>`}
+
+/* ================= CAD-style viewer (canvas) ================= */
+function CadView(host){host.innerHTML=`<div class="cad-view"><canvas></canvas><div class="cad-tools"><button type="button" data-c="fit" title="${t('fit')}">⤢</button><button type="button" data-c="in">+</button><button type="button" data-c="out">−</button><button type="button" data-c="lbl" class="on" title="${t('lblT')}">Aa</button><button type="button" data-c="lines" class="on" title="${t('linesT')}">╱</button><button type="button" data-c="full" title="${t('full')}">⛶</button></div><div class="cad-coord" dir="ltr">X —  Y —</div><div class="cad-tip" hidden></div></div>`;
+ const wrap=host.firstChild,cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d'),coord=wrap.querySelector('.cad-coord'),tip=wrap.querySelector('.cad-tip');
+ let D={pts:[],lines:[],o:{}},s=1,cx=0,cy=0,W=0,H=0,dpr=1,showL=true,showLn=true,hover=null;const PAL=['#ffffff','#ff5555','#ffff55','#55ff55','#55ffff','#5599ff','#ff55ff','#ffaa44','#aaff77','#77ccff','#ff8899','#c0c0c0'];const colOf=new Map();
+ const col=c=>{if(!colOf.has(c))colOf.set(c,PAL[colOf.size%PAL.length]);return colOf.get(c)};
+ const sx=x=>(x-cx)*s+W/2,sy=y=>H/2-(y-cy)*s,wx=X=>(X-W/2)/s+cx,wy=Y=>cy-(Y-H/2)/s;
+ function size(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw()}
+ function fit(){if(!D.pts.length){s=1;cx=cy=0;draw();return}let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;D.pts.forEach(p=>{a=Math.min(a,p.x);b=Math.min(b,p.y);c=Math.max(c,p.x);d=Math.max(d,p.y)});cx=(a+c)/2;cy=(b+d)/2;const w=Math.max(c-a,1e-3),h=Math.max(d-b,1e-3);s=Math.min((W-80)/w,(H-80)/h);if(!isFinite(s)||s<=0)s=1;if(D.pts.length===1)s=20;draw()}
+ const nice=v=>{const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e};
+ function draw(){if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#212830';ctx.fillRect(0,0,W,H);
+  const g=nice(90/s);ctx.strokeStyle='#2c3640';ctx.lineWidth=1;ctx.beginPath();for(let x=Math.ceil(wx(0)/g)*g;x<=wx(W);x+=g){const X=Math.round(sx(x))+.5;ctx.moveTo(X,0);ctx.lineTo(X,H)}for(let y=Math.ceil(wy(H)/g)*g;y<=wy(0);y+=g){const Y=Math.round(sy(y))+.5;ctx.moveTo(0,Y);ctx.lineTo(W,Y)}ctx.stroke();
+  ctx.fillStyle='#6e7d8a';ctx.font='10px ui-monospace,Consolas,monospace';ctx.textBaseline='top';const dec=g<1?3:0;for(let x=Math.ceil(wx(0)/g)*g;x<=wx(W);x+=g*2)ctx.fillText(x.toFixed(dec),sx(x)+3,3);ctx.textBaseline='bottom';ctx.textAlign='right';for(let y=Math.ceil(wy(H)/g)*g;y<=wy(0);y+=g*2){const Y=sy(y)-2;if(Y>78&&Y<H-34)ctx.fillText(y.toFixed(dec),W-4,Y)}ctx.textAlign='left';
+  if(showLn&&D.lines.length){ctx.lineWidth=1.6;D.lines.forEach(l=>{ctx.strokeStyle=col(l.c||'');ctx.beginPath();l.p.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.stroke()})}
+  let vis=0;D.pts.forEach(p=>{const X=sx(p.x),Y=sy(p.y);if(X<-20||Y<-20||X>W+20||Y>H+20)return;vis++;ctx.strokeStyle=col(p.code||'');ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X-4,Y-4);ctx.lineTo(X+4,Y+4);ctx.moveTo(X+4,Y-4);ctx.lineTo(X-4,Y+4);ctx.stroke()});
+  if(showL&&vis<=350){ctx.textBaseline='alphabetic';ctx.font='11px "DM Sans","IBM Plex Sans Arabic",sans-serif';D.pts.forEach(p=>{const X=sx(p.x),Y=sy(p.y);if(X<-20||Y<-20||X>W+20||Y>H+20)return;let ty=Y-6;const line=(txt,c)=>{ctx.fillStyle=c;ctx.fillText(txt,X+7,ty);ty+=13};
+   if(D.o.lblId!==false&&p.id!=='')line(String(p.id),'#ffff55');ty=Y+12;if(D.o.lblZ&&Number.isFinite(p.z))line(p.z.toFixed(D.o.dec??2),'#55ff55');if(D.o.lblCode&&p.code)line(p.code,'#55ffff')})}
+  /* north arrow */ctx.save();ctx.translate(W-30,40);ctx.fillStyle='#e8edf2';ctx.beginPath();ctx.moveTo(0,-20);ctx.lineTo(8,8);ctx.lineTo(0,3);ctx.lineTo(-8,8);ctx.closePath();ctx.fill();ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('N',0,-24);ctx.restore();
+  /* scale bar */const sb=nice(120/s),px=sb*s;ctx.fillStyle='#e8edf2';ctx.fillRect(14,H-22,px,4);ctx.fillRect(14,H-28,2,10);ctx.fillRect(14+px-2,H-28,2,10);ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText((sb>=1000?(sb/1000)+' km':sb>=1?sb+' m':(sb*100).toFixed(0)+' cm'),14,H-30);
+  if(hover){const X=sx(hover.x),Y=sy(hover.y);ctx.strokeStyle='#d7f16f';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X,Y,8,0,7);ctx.stroke()}
+  if(!D.pts.length){ctx.fillStyle='#6e7d8a';ctx.font='14px sans-serif';ctx.textAlign='center';ctx.fillText('—',W/2,H/2);ctx.textAlign='left'}}
+ const zoomAt=(f,X,Y)=>{const x=wx(X),y=wy(Y);s*=f;cx=x-(X-W/2)/s;cy=y+(Y-H/2)/s;draw()};
+ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*0.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ const ptrs=new Map();let last=null,pinch=null;
+ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});last={x:e.clientX,y:e.clientY};if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+ cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();const X=e.clientX-r.left,Y=e.clientY-r.top;
+  if(ptrs.has(e.pointerId)){ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch=d;return}
+   if(last){cx-=(e.clientX-last.x)/s;cy+=(e.clientY-last.y)/s;last={x:e.clientX,y:e.clientY};draw()}return}
+  coord.textContent=`X ${wx(X).toFixed(3)}   Y ${wy(Y).toFixed(3)}`;let best=null,bd=12;D.pts.forEach(p=>{const d=Math.hypot(sx(p.x)-X,sy(p.y)-Y);if(d<bd){bd=d;best=p}});
+  if(best!==hover){hover=best;draw();if(best){tip.hidden=false;tip.innerHTML=`<b>${esc(best.id)}</b> <span dir="ltr">X ${best.x.toFixed(3)} · Y ${best.y.toFixed(3)}${Number.isFinite(best.z)?' · Z '+best.z.toFixed(3):''}</span>${best.code?`<em>${esc(best.code)}</em>`:''}`}else tip.hidden=true}
+  if(best){tip.style.left=Math.min(X+14,W-tip.offsetWidth-6)+'px';tip.style.top=Math.max(Y-40,4)+'px'}});
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)last=null;else last=[...ptrs.values()][0]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',()=>{if(hover){hover=null;tip.hidden=true;draw()}});
+ cv.addEventListener('dblclick',fit);
+ wrap.querySelector('.cad-tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(c==='fit')fit();if(c==='in')zoomAt(1.4,W/2,H/2);if(c==='out')zoomAt(1/1.4,W/2,H/2);if(c==='lbl'){showL=!showL;b.classList.toggle('on',showL);draw()}if(c==='lines'){showLn=!showLn;b.classList.toggle('on',showLn);draw()}if(c==='full'){wrap.classList.toggle('is-full');document.body.classList.toggle('cad-lock',wrap.classList.contains('is-full'));setTimeout(()=>{size();fit()},30)}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('is-full')){wrap.classList.remove('is-full');document.body.classList.remove('cad-lock');setTimeout(()=>{size();fit()},30)}});
+ if(window.ResizeObserver)new ResizeObserver(()=>size()).observe(cv);
+ let sig='';return {set(pts,lines,o){D={pts,lines,o};const ns=pts.length+':'+(pts[0]?pts[0].x+','+pts[0].y:'')+':'+(pts.length?pts[pts.length-1].x:'');size();if(ns!==sig){sig=ns;colOf.clear();fit()}else draw()},fit}}
+function runsOf(pts,join){if(join==='none'||!join)return [];if(join==='all')return [{c:'',p:pts}];const runs=[];let cur=null;pts.forEach(p=>{if(!cur||cur.c!==p.code){cur={c:p.code,p:[]};runs.push(cur)}cur.p.push(p)});return runs.filter(r=>r.p.length>1)}
+
 /* ================= TOOL 1: coordinate converter ================= */
 const CV={mode:'single',from:{id:'wgs84',zone:36},to:{id:'eg-red',zone:36},a:'30.044420',b:'31.235712',imp:{rows:null,roles:[]},res:null,showAdv:false};
 function convertSingle(){const tx=makeTx(CV.from,CV.to);if(!tx)return null;const A=tx.A;const a=A.geo?parseAngle(CV.b):num(CV.a),b=A.geo?parseAngle(CV.a):num(CV.b);if(!Number.isFinite(a)||!Number.isFinite(b))return {tx,err:true};
- try{const [x,y]=tx.fwd(a,b);let wgs=null;try{wgs=proj4(A.proj,'+proj=longlat +datum=WGS84 +no_defs',[a,b])}catch{}return {tx,x,y,wgs}}catch{return {tx,err:true}}}
-function renderConvert(root){const A=resolve(CV.from),B=resolve(CV.to);const geoIn=A?A.geo:true,geoOut=B?B.geo:false;CV.imp.geo=geoIn;
- let body='';
+ try{const [x,y]=tx.fwd(a,b);if(!Number.isFinite(x)||!Number.isFinite(y))throw 0;let wgs=null;try{wgs=proj4(A.proj,WGS,[a,b]);if(!Number.isFinite(wgs[0]))wgs=null}catch{}return {tx,x,y,wgs,ix:a,iy:b}}catch{return {tx,err:true}}}
+function renderConvert(root){if(!root._dyn||!root.contains(root._dyn)){root.innerHTML='<div class="wt-dyn"></div><div class="wt-mapbox"></div>';root._dyn=root.firstChild;root._mapbox=root.lastChild;root._map=null}
+ const dyn=root._dyn;const A=resolve(CV.from),B=resolve(CV.to);const geoIn=A?A.geo:true,geoOut=B?B.geo:false;CV.imp.geo=geoIn;
+ let body='',ws=[],mapPts=[];
  if(CV.mode==='single'){const r=convertSingle();
   const out=r&&!r.err?(geoOut?[[t('lat'),fx(r.y,8),dms(r.y,true)],[t('lon'),fx(r.x,8),dms(r.x,false)]]:[[t('east'),fx(r.x,3)],[t('northing'),fx(r.y,3)]]):null;
-  const z=r&&r.wgs?utmZone(r.wgs[0]):null;
+  if(r&&!r.err){const L1=locate(CV.from,[{x:r.ix,y:r.iy}]);ws=L1.ws;if(!ws.length&&!areaOf(CV.from)&&r.wgs){const b2=areaOf(CV.to);if(b2&&crsById(CV.to.id).id!=='utm'&&!inBox(b2,r.wgs[0],r.wgs[1])){ws=[A.geo&&inBox(b2,r.wgs[1],r.wgs[0])?{msg:t('wSwap'),act:'swapxy',lbl:t('wSwapBtn')}:{msg:t('wOut')}]}else if(crsById(CV.to.id).zones){const z=utmZone(r.wgs[0]),c2=crsById(CV.to.id),cur=+(CV.to.zone||36);if(z!==cur&&(c2.zones==='all'||c2.zones.includes(z)))ws=[{msg:t('wZone')(cur,z),act:'tzone:'+z,lbl:t('wZoneBtn')(z)}]}}
+   if(r.wgs)mapPts=[{lat:r.wgs[1],lon:r.wgs[0],html:`<b>${esc(B.label)}</b><br><span dir="ltr">${out.map(o=>o[1]).join(' , ')}</span><br><small dir="ltr">${r.wgs[1].toFixed(7)}, ${r.wgs[0].toFixed(7)}</small>`}]}
   body=`<div class="wt-single"><div class="wt-inputs"><label>${geoIn?t('lat'):t('east')}<input data-k="a" dir="ltr" inputmode="decimal" value="${esc(CV.a)}" placeholder="${geoIn?esc(t('latHint')):'615000.000'}"></label><label>${geoIn?t('lon'):t('northing')}<input data-k="b" dir="ltr" inputmode="decimal" value="${esc(CV.b)}"></label></div>
   <div class="wt-result"><span class="section-kicker">${t('result')} · ${esc(B?B.label:'')}</span>${out?`<div class="wt-out">${out.map(([k,v,d])=>`<div><small>${k}</small><b dir="ltr">${v}</b>${d?`<small dir="ltr">${d}</small>`:''}</div>`).join('')}</div>
-   <div class="wt-out-acts"><button type="button" class="button button-dark button-small" data-act="copy" data-v="${out.map(o=>o[1]).join('\t')}">${t('copy')}</button>${r.wgs?`<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.wgs[1].toFixed(7)},${r.wgs[0].toFixed(7)}">${t('map')} ↗</a>`:''}${z&&(crsById(CV.to.id)?.zones||crsById(CV.from.id)?.zones)?`<small class="wt-sug">${t('zoneSug')(z+(r.wgs[1]<0?'S':'N'))}</small>`:''}</div>`:'<p class="wt-muted">—</p>'}</div></div>`}
- else{const st=CV.imp;body=importerHTML(st,geoIn,['skip','id','x','y','z','keep','code'])+(st.rows?`<div class="wt-run"><button type="button" class="button button-dark" data-act="run">${t('convert')} →</button></div>`:'')+(CV.res?resultBlock():'')}
- root.innerHTML=`<div class="wt-card"><div class="wt-tabs" role="tablist"><button type="button" data-mode="single" class="${CV.mode==='single'?'on':''}">${t('single')}</button><button type="button" data-mode="batch" class="${CV.mode==='batch'?'on':''}">${t('batch')}</button></div>
+   <div class="wt-out-acts"><button type="button" class="button button-dark button-small" data-act="copy" data-v="${out.map(o=>o[1]).join('\t')}">${t('copy')}</button>${r.wgs?`<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.wgs[1].toFixed(7)},${r.wgs[0].toFixed(7)}">${t('map')} ↗</a><small class="wt-sug">${t('inZone')(utmZone(r.wgs[0])+(r.wgs[1]<0?'S':'N'))}</small>`:''}</div>`:'<p class="wt-muted">—</p>'}</div></div>${warnHTML(ws)}`}
+ else{const st=CV.imp;if(CV.res){const L1=locate(CV.from,CV.res.pts);ws=L1.ws.concat(dataChecks(CV.res.pts,{}).filter(w=>w.act!=='swapxy'||!L1.ws.length));mapPts=CV.res.pts.slice(0,5000).map(p=>({lat:p.lat,lon:p.lon,id:p.id,html:`<b>${esc(p.id)}</b><br><span dir="ltr">${geoOut?fx(p.oy,8)+' , '+fx(p.ox,8):fx(p.ox,3)+' , '+fx(p.oy,3)}</span>`}))}
+  body=importerHTML(st,geoIn,['skip','id','x','y','z','keep','code'])+(st.rows?`<div class="wt-run"><button type="button" class="button button-dark" data-act="run">${t('convert')} →</button></div>`:'')+(CV.res?warnHTML(ws,t('okCheck'))+resultBlock():'')}
+ dyn.innerHTML=`<div class="wt-card"><div class="wt-tabs" role="tablist"><button type="button" data-mode="single" class="${CV.mode==='single'?'on':''}">${t('single')}</button><button type="button" data-mode="batch" class="${CV.mode==='batch'?'on':''}">${t('batch')}</button></div>
  <div class="wt-crs">${crsPicker('from','from',CV.from)}<button type="button" class="wt-swap" data-act="swap" title="${t('swap')}" aria-label="${t('swap')}">⇄</button>${crsPicker('to','to',CV.to)}</div>
  <details class="wt-adv"${CV.showAdv?' open':''}><summary>${t('adv')}</summary><p class="wt-muted">${t('advTowHint')}</p><div class="wt-inputs"><label>${t('advTow')} — ${t('from')}<input data-k="towfrom" dir="ltr" value="${esc(CV.from.tow||'')}" placeholder="-130,110,-13"></label><label>${t('advTow')} — ${t('to')}<input data-k="towto" dir="ltr" value="${esc(CV.to.tow||'')}" placeholder="-130,110,-13"></label></div></details>
  ${body}${accNote(A,B)}<p class="wt-privacy">${t('privacy')}</p></div>`;
- bindConvert(root)}
+ bindConvert(root);updateConvMap(root,mapPts)}
+function updateConvMap(root,pts){const box=root._mapbox;if(!box.firstChild)box.innerHTML=mapBoxHTML(CV.mode==='single'?t('mapHint'):t('mapHintB'));else box.querySelector('.wt-maphead small').textContent=CV.mode==='single'?t('mapHint'):t('mapHintB');
+ loadLeaflet().then(()=>{if(!root._map){root._map=GeoMap(box.querySelector('.wt-map-el'));root._map.m.on('click',e=>{if(CV.mode!=='single')return;const A=resolve(CV.from);if(!A)return;try{const q=proj4(WGS,A.proj,[L.Util.wrapNum(e.latlng.lng,[-180,180],true),e.latlng.lat]);if(A.geo){CV.a=q[1].toFixed(8);CV.b=q[0].toFixed(8)}else{CV.a=q[0].toFixed(3);CV.b=q[1].toFixed(3)}root._mapNoFly=true;renderConvert(root)}catch{}})}
+  const gm=root._map;const c=crsById(CV.from.id);gm.setArea(areaOf(CV.from),c?(c[LANG()]||c.en):'');const key=JSON.stringify(pts.map(p=>[p.lat.toFixed(7),p.lon.toFixed(7)]).slice(0,50))+pts.length;
+  const fly=!root._mapNoFly&&key!==root._mapKey;root._mapNoFly=false;root._mapKey=key;gm.setPoints(pts,{fly});gm.invalidate()}).catch(()=>{box.innerHTML=''})}
 function resultBlock(){const R=CV.res;const B=resolve(CV.to);const geoOut=B&&B.geo;const rows=R.pts.slice(0,8);
  return `<div class="wt-res"><div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}</div>
  <div class="wt-table-wrap"><table class="wt-table"><thead><tr><th>${t('id')}</th><th dir="ltr">X in</th><th dir="ltr">Y in</th><th>${geoOut?t('lon'):t('east')}</th><th>${geoOut?t('lat'):t('northing')}</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.id)}</td><td dir="ltr">${p.x}</td><td dir="ltr">${p.y}</td><td dir="ltr">${geoOut?fx(p.ox,8):fx(p.ox,3)}</td><td dir="ltr">${geoOut?fx(p.oy,8):fx(p.oy,3)}</td></tr>`).join('')}</tbody></table></div>
- ${previewSVG(R.pts.map(p=>({...p,px:p.ox,py:p.oy})),true)}
- <div class="wt-dl"><button type="button" class="button button-dark" data-act="csv">${t('dlCsv')}</button><button type="button" class="button button-light" data-act="dxf">${t('dlDxf')}</button>${R.pts[0]&&R.pts[0].lat!==undefined?`<button type="button" class="button button-light" data-act="kml">${t('dlKml')}</button>`:''}</div></div>`}
+ <div class="wt-dl"><button type="button" class="button button-dark" data-act="csv">${t('dlCsv')}</button>${geoOut?'':`<button type="button" class="button button-light" data-act="dxf">${t('dlDxf')}</button>`}<button type="button" class="button button-light" data-act="kml">${t('dlKml')}</button></div></div>`}
 function runBatch(){const st=CV.imp;const A=resolve(CV.from);const {out,skipped}=collect(st,A.geo);const tx=makeTx(CV.from,CV.to);if(!tx)return;
- const toW=proj4(A.proj,'+proj=longlat +datum=WGS84 +no_defs');const pts=[];out.forEach(p=>{try{const [ox,oy]=tx.fwd(p.x,p.y);if(!Number.isFinite(ox))throw 0;const w=toW.forward([p.x,p.y]);pts.push({...p,ox,oy,lon:w[0],lat:w[1]})}catch{}});
+ const toW=proj4(A.proj,WGS);const pts=[];out.forEach(p=>{try{const [ox,oy]=tx.fwd(p.x,p.y);if(!Number.isFinite(ox)||!Number.isFinite(oy))throw 0;const w=toW.forward([p.x,p.y]);pts.push({...p,ox,oy,lon:w[0],lat:w[1]})}catch{}});
  CV.res={pts,skipped:skipped+(out.length-pts.length)}}
-function exportBatch(kind){const R=CV.res;if(!R||!R.pts.length)return;const B=resolve(CV.to),A=resolve(CV.from);const st=CV.imp;const base=(st.fileName||'trigpoint-points')+'-converted';const hdrKeep=st.roles.map((r,i)=>r==='keep'?(st.header?st.rows[0][i]:'col'+(i+1)):null).filter(x=>x!==null);
+function exportBatch(kind){const R=CV.res;if(!R||!R.pts.length)return;const B=resolve(CV.to);const st=CV.imp;const base=(st.fileName||'trigpoint-points')+'-converted';const hdrKeep=st.roles.map((r,i)=>r==='keep'?(st.header?st.rows[0][i]:'col'+(i+1)):null).filter(x=>x!==null);
  if(kind==='csv'){const head=['ID','X_in','Y_in',B.geo?'Lon':'X_out',B.geo?'Lat':'Y_out','Z','Code'].concat(B.geo?['Lat_DMS','Lon_DMS']:[]).concat(hdrKeep);
   const lines=[head.join(',')].concat(R.pts.map(p=>[p.id,p.x,p.y,B.geo?fx(p.ox,8):fx(p.ox,3),B.geo?fx(p.oy,8):fx(p.oy,3),Number.isFinite(p.z)?p.z:'',p.code].concat(B.geo?[dms(p.oy,true),dms(p.ox,false)]:[]).concat(p.keep).map(csvCell).join(',')));
-  download(base+'.csv','\uFEFF'+lines.join('\r\n'),'text/csv;charset=utf-8')}
+  download(base+'.csv','﻿'+lines.join('\r\n'),'text/csv;charset=utf-8')}
  if(kind==='dxf'){if(B.geo)return;download(base+'.dxf',buildDXF(R.pts.map(p=>({...p,x:p.ox,y:p.oy})),{h:1,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none',dec:2}),'application/dxf')}
  if(kind==='kml')download(base+'.kml',buildKML(R.pts,base,'none'),'application/vnd.google-earth.kml+xml');
  count('dl:tool:geoconvert')}
-function bindConvert(root){const re=()=>renderConvert(root);
- root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{CV.mode=b.dataset.mode;re()});
- root.querySelectorAll('.wt-crs-side').forEach(sd=>{const st=CV[sd.dataset.side];sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;const was=resolve(st)?.geo;if(k==='id'){st.id=s.value;const c=crsById(st.id);if(c.zones&&c.zones!=='all'&&!c.zones.includes(+st.zone))st.zone=c.zones[0]}else if(k==='south')st.south=!!s.value;else st[k]=s.value;
-   if(sd.dataset.side==='from'&&resolve(st)?.geo!==was){if(CV.imp.rows){CV.imp.geo=resolve(st)?.geo;CV.imp.roles=guessRoles(CV.imp.rows,CV.imp.header,CV.imp.geo)}}CV.res=null;re()});
+function applyFix(act,side,imp,singleSwap){if(act==='swapxy'){if(singleSwap)singleSwap();else imp.roles=imp.roles.map(r=>r==='x'?'y':r==='y'?'x':r);return true}
+ if(act.startsWith('zone:')){side.zone=+act.slice(5);return true}return false}
+function bindConvert(root){const re=()=>renderConvert(root);const dyn=root._dyn;
+ dyn.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{CV.mode=b.dataset.mode;re()});
+ dyn.querySelectorAll('.wt-crs-side').forEach(sd=>{const st=CV[sd.dataset.side];sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;const was=resolve(st)?.geo;if(k==='id'){st.id=s.value;const c=crsById(st.id);if(c.zones&&c.zones!=='all'&&!c.zones.includes(+st.zone))st.zone=c.zones[0]}else if(k==='south')st.south=!!s.value;else st[k]=s.value;
+   if(sd.dataset.side==='from'&&resolve(st)?.geo!==was){if(CV.imp.rows){CV.imp.geo=resolve(st)?.geo;CV.imp.roles=guessRoles(CV.imp.rows,CV.imp.header,CV.imp.geo)}}if(CV.res)runBatch();re()});
   const ci=sd.querySelector('[data-k="customIn"]');if(ci)ci.oninput=()=>st.customIn=ci.value;
   const lb=sd.querySelector('[data-act="loadcustom"]');if(lb)lb.onclick=async()=>{await loadCustom(st);CV.res=null;re()}});
- root.querySelector('[data-act="swap"]').onclick=()=>{const r=CV.mode==='single'?convertSingle():null;const f=CV.from;CV.from=CV.to;CV.to=f;if(r&&!r.err){const g=resolve(CV.from).geo;CV.a=g?fx(r.y,8):fx(r.x,3);CV.b=g?fx(r.x,8):fx(r.y,3)}CV.res=null;if(CV.imp.rows){CV.imp.geo=resolve(CV.from)?.geo;CV.imp.roles=guessRoles(CV.imp.rows,CV.imp.header,CV.imp.geo)}re()};
- root.querySelector('.wt-adv').ontoggle=e=>CV.showAdv=e.target.open;
- ['towfrom','towto'].forEach(k=>{const i=root.querySelector(`[data-k="${k}"]`);i.onchange=()=>{CV[k==='towfrom'?'from':'to'].tow=i.value.trim();CV.res=null;re()}});
- ['a','b'].forEach(k=>{const i=root.querySelector(`[data-k="${k}"]`);if(i)i.oninput=()=>{CV[k]=i.value;clearTimeout(i._t);i._t=setTimeout(()=>{const pos=i.selectionStart;re();const n=root.querySelector(`[data-k="${k}"]`);n.focus();try{n.setSelectionRange(pos,pos)}catch{}},250)}});
- root.querySelector('[data-act="copy"]')?.addEventListener('click',e=>{navigator.clipboard?.writeText(e.currentTarget.dataset.v);e.currentTarget.textContent=t('copied')});
- if(CV.mode==='batch'){bindImporter(root,CV.imp,(keepFocus)=>{CV.res=null;re();if(keepFocus){const ta=root.querySelector('[data-k="paste"]');ta?.focus();ta&&(ta.selectionStart=ta.selectionEnd=ta.value.length)}});
-  root.querySelector('[data-act="sample"]')?.addEventListener('click',()=>{const geo=resolve(CV.from).geo;CV.imp.paste=geo?'Point\tLat\tLon\tZ\nP1\t30.04442\t31.23571\t21.5\nP2\t29.97923\t31.13420\t60.2\nP3\t31.20009\t29.91874\t5.1':'Point\tEasting\tNorthing\tZ\n1\t330725.42\t3324574.18\t21.50\n2\t320839.12\t3317601.77\t60.20\n3\t204163.85\t3455291.60\t5.10';CV.imp.rows=parseText(CV.imp.paste);CV.imp.sheets=null;afterRows(CV.imp);CV.res=null;re()});
-  root.querySelector('[data-act="run"]')?.addEventListener('click',()=>{const r=CV.imp.roles;if(!r.includes('x')||!r.includes('y')){CV.imp.err=t('noXY');re();return}CV.imp.err='';runBatch();re();root.querySelector('.wt-res')?.scrollIntoView({behavior:'smooth',block:'start'})});
-  ['csv','dxf','kml'].forEach(k=>root.querySelector(`[data-act="${k}"]`)?.addEventListener('click',()=>exportBatch(k)))}}
+ dyn.querySelector('[data-act="swap"]').onclick=()=>{const r=CV.mode==='single'?convertSingle():null;const f=CV.from;CV.from=CV.to;CV.to=f;if(r&&!r.err){const g=resolve(CV.from).geo;CV.a=g?fx(r.y,8):fx(r.x,3);CV.b=g?fx(r.x,8):fx(r.y,3)}CV.res=null;if(CV.imp.rows){CV.imp.geo=resolve(CV.from)?.geo;CV.imp.roles=guessRoles(CV.imp.rows,CV.imp.header,CV.imp.geo)}re()};
+ dyn.querySelector('.wt-adv').ontoggle=e=>CV.showAdv=e.target.open;
+ ['towfrom','towto'].forEach(k=>{const i=dyn.querySelector(`[data-k="${k}"]`);i.onchange=()=>{CV[k==='towfrom'?'from':'to'].tow=i.value.trim();if(CV.res)runBatch();re()}});
+ ['a','b'].forEach(k=>{const i=dyn.querySelector(`[data-k="${k}"]`);if(i)i.oninput=()=>{CV[k]=i.value;clearTimeout(i._t);i._t=setTimeout(()=>{const pos=i.selectionStart;re();const n=dyn.querySelector(`[data-k="${k}"]`);n.focus();try{n.setSelectionRange(pos,pos)}catch{}},300)}});
+ dyn.querySelector('[data-act="copy"]')?.addEventListener('click',e=>{navigator.clipboard?.writeText(e.currentTarget.dataset.v);e.currentTarget.textContent=t('copied')});
+ dyn.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const a=b.dataset.fix;if(a.startsWith('tzone:')){CV.to.zone=+a.slice(6);re();return}
+  applyFix(a,CV.from,CV.imp,CV.mode==='single'?()=>{const t0=CV.a;CV.a=CV.b;CV.b=t0}:null);if(CV.mode==='batch'&&CV.res)runBatch();re()});
+ if(CV.mode==='batch'){bindImporter(dyn,CV.imp,(keepFocus)=>{CV.res=null;re();if(keepFocus){const ta=dyn.querySelector('[data-k="paste"]');ta?.focus();ta&&(ta.selectionStart=ta.selectionEnd=ta.value.length)}});
+  dyn.querySelector('[data-act="sample"]')?.addEventListener('click',()=>{const geo=resolve(CV.from).geo;CV.imp.paste=geo?'Point\tLat\tLon\tZ\nP1\t30.04442\t31.23571\t21.5\nP2\t29.97923\t31.13420\t60.2\nP3\t31.20009\t29.91874\t5.1':'Point\tEasting\tNorthing\tZ\n1\t330725.42\t3324574.18\t21.50\n2\t320839.12\t3317601.77\t60.20\n3\t204163.85\t3455291.60\t5.10';CV.imp.rows=parseText(CV.imp.paste);CV.imp.sheets=null;afterRows(CV.imp);CV.res=null;re()});
+  dyn.querySelector('[data-act="run"]')?.addEventListener('click',()=>{const r=CV.imp.roles;if(!r.includes('x')||!r.includes('y')){CV.imp.err=t('noXY');re();return}CV.imp.err='';runBatch();re();dyn.querySelector('.wt-res')?.scrollIntoView({behavior:'smooth',block:'start'})});
+  ['csv','dxf','kml'].forEach(k=>dyn.querySelector(`[data-act="${k}"]`)?.addEventListener('click',()=>exportBatch(k)))}}
 
 /* ================= TOOL 2: Excel → AutoCAD ================= */
-const XC={imp:{rows:null,roles:[]},o:{h:1,dec:2,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none'},cvt:false,from:{id:'eg-red',zone:36},to:{id:'utm',zone:36},res:null};
-function xcPoints(){const st=XC.imp;const geo=XC.cvt?!!resolve(XC.from)?.geo:false;st.geo=geo;const {out,skipped}=collect(st,geo);let pts=out,lost=0;
- if(XC.cvt){const tx=makeTx(XC.from,XC.to);if(tx){if(tx.B.geo)return {pts:[],skipped,geoOut:true};const toW=proj4(tx.A.proj,'+proj=longlat +datum=WGS84 +no_defs');pts=[];out.forEach(p=>{try{const [x,y]=tx.fwd(p.x,p.y);const w=toW.forward([p.x,p.y]);if(!Number.isFinite(x))throw 0;pts.push({...p,x,y,lon:w[0],lat:w[1]})}catch{lost++}})}}
- return {pts,skipped:skipped+lost}}
-function renderXC(root){const st=XC.imp;const geoIn=XC.cvt?!!resolve(XC.from)?.geo:false;st.geo=geoIn;const o=XC.o;let R=null;if(st.rows&&st.roles.includes('x')&&st.roles.includes('y'))R=xcPoints();XC.res=R;
+const XC={imp:{rows:null,roles:[]},o:{h:1,dec:2,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none'},src:{id:'',zone:36},dst:{id:'',zone:36},view:'cad',res:null};
+const xcGeo=()=>!!(XC.src.id&&resolve(XC.src)?.geo);
+function xcPoints(){const st=XC.imp;const geo=xcGeo();st.geo=geo;const {out,skipped}=collect(st,geo);let pts=out,lost=0;const A=XC.src.id?resolve(XC.src):null;
+ if(A){let toW=null;try{toW=proj4(A.proj,WGS)}catch{}const tx=XC.dst.id?makeTx(XC.src,XC.dst):null;const dstGeo=tx&&tx.B.geo;pts=[];
+  out.forEach(p=>{try{const w=toW?toW.forward([p.x,p.y]):null;let x=p.x,y=p.y;if(tx&&!dstGeo){[x,y]=tx.fwd(p.x,p.y);if(!Number.isFinite(x))throw 0}pts.push({...p,sx:p.x,sy:p.y,x,y,lon:w?w[0]:NaN,lat:w?w[1]:NaN})}catch{lost++}})}
+ return {pts,raw:out,skipped:skipped+lost}}
+function srcPicker(key,st,lead){const c=crsById(st.id);return `<div class="wt-crs-side" data-side="${key}"><label class="wt-lbl">${t(key==='src'?'srcL':'dstL')}</label><select data-k="id"><option value="">${lead}</option>${crsOptions(st.id)}</select>
+ ${c&&c.zones?`<div class="wt-zone"><label>${t('zone')} <select data-k="zone">${zoneOptions(c,st.zone)}</select></label>${c.zones==='all'?`<label class="wt-hemi"><select data-k="south"><option value="">${t('north')}</option><option value="1"${st.south?' selected':''}>${t('south')}</option></select></label>`:''}</div>`:''}
+ ${c&&c.id==='custom'?`<div class="wt-custom"><input data-k="customIn" dir="ltr" placeholder="${esc(t('customHint'))}" value="${esc(st.customIn||'')}"><button type="button" class="button button-light button-small" data-act="loadcustom">${t('customLoad')}</button><small class="wt-msg">${esc(st.customMsg||'')}</small></div>`:''}</div>`}
+function renderXC(root){if(!root._top||!root.contains(root._top)){root.innerHTML='<div class="wt-top"></div><div class="wt-viewbox"></div><div class="wt-bottom"></div>';[root._top,root._vb,root._bot]=root.children;root._cad=null;root._map=null}
+ const st=XC.imp;const o=XC.o;let R=null;if(st.rows&&st.roles.includes('x')&&st.roles.includes('y'))R=xcPoints();XC.res=R;
+ let ws=[];if(R){if(XC.src.id&&R.raw.length){const L1=locate(XC.src,R.raw);ws=L1.ws}ws=ws.concat(dataChecks(R.raw,o).filter(w=>!(w.act==='swapxy'&&ws.some(v=>v.act==='swapxy'))));if(XC.src.id&&ws.some(w=>w.act==='swapxy'))ws=ws.filter((w,i,a)=>!(w.act==='swapxy'&&a.findIndex(v=>v.act==='swapxy')!==i))}
  const chk=(k,l)=>`<label class="wt-chk"><input type="checkbox" data-o="${k}"${o[k]?' checked':''}> ${l}</label>`;
- root.innerHTML=`<div class="wt-card">${importerHTML(st,geoIn,['skip','id','x','y','z','code'])}
+ root._top.innerHTML=`<div class="wt-card">${importerHTML(st,xcGeo(),['skip','id','x','y','z','code'])}
  <div class="wt-opts"><div><span class="section-kicker">${t('labels')}</span><div class="wt-chks">${chk('lblId',t('lblId'))}${chk('lblZ',t('lblZ'))}${chk('lblCode',t('lblCode'))}</div></div>
  <div><span class="section-kicker">${t('opt')}</span><div class="wt-chks">${chk('byCode',t('byCode'))}${chk('pt3d',t('pt3d'))}</div>
  <div class="wt-inputs wt-3"><label>${t('h')}<input type="number" min="0.01" step="0.1" data-o="h" value="${o.h}"></label><label>${t('dec')}<input type="number" min="0" max="4" step="1" data-o="dec" value="${o.dec}"></label><label>${t('join')}<select data-o="join"><option value="none">${t('joinNone')}</option><option value="all"${o.join==='all'?' selected':''}>${t('joinAll')}</option><option value="code"${o.join==='code'?' selected':''}>${t('joinCode')}</option></select></label></div></div></div>
- <details class="wt-adv"${XC.cvt?' open':''}><summary>${t('cvt')}</summary><label class="wt-chk"><input type="checkbox" data-k="cvt"${XC.cvt?' checked':''}> ${t('cvtOn')}</label>${XC.cvt?`<div class="wt-crs">${crsPicker('from','from',XC.from)}<span class="wt-arrow">→</span>${crsPicker('to','to',XC.to)}</div>${accNote(resolve(XC.from),resolve(XC.to))}`:''}</details>
- ${R?`<div class="wt-res"><div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}</div>${previewSVG(R.pts.map(p=>({...p,px:p.x,py:p.y})),o.lblId)}
- <div class="wt-dl"><button type="button" class="button button-dark" data-act="dxf"${R.pts.length?'':' disabled'}>${t('dlDxf')}</button><button type="button" class="button button-light" data-act="kml"${R.pts.length&&XC.cvt?'':' disabled'} title="${esc(XC.cvt?'':t('kmlNeed'))}">${t('dlKml')}</button><button type="button" class="button button-light" data-act="csv"${R.pts.length?'':' disabled'}>${t('dlCsv')}</button></div>${XC.cvt?'':`<small class="wt-muted">${t('kmlNeed')}</small>`}
- <div class="wt-tip"><b>${t('tipH')}</b><p>${t('tip')}</p></div></div>`:''}
- <p class="wt-privacy">${t('privacy')}</p></div>`;
+ <div class="wt-srcbox"><span class="section-kicker">${t('srcH')}</span><p class="wt-muted">${t('srcWhy')}</p><div class="wt-crs">${srcPicker('src',XC.src,t('unknown'))}<span class="wt-arrow">→</span>${srcPicker('dst',XC.dst,t('noConv'))}</div>${XC.src.id&&XC.dst.id?accNote(resolve(XC.src),resolve(XC.dst)):''}</div>
+ ${R?`<div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}</div>${warnHTML(ws,t('okCheck'))}`:''}</div>`;
+ /* viewer */
+ if(R&&R.pts.length){if(!root._vb.firstChild){root._vb.innerHTML=`<div class="wt-viewcard"><div class="wt-viewhead"><b>${t('viewH')}</b><div class="wt-tabs"><button type="button" data-view="cad">${t('cad')}</button><button type="button" data-view="map">🛰 ${t('onMap')}</button></div></div><small class="wt-muted wt-vhint"></small><div class="wt-cadhost"></div><div class="wt-maphost"></div></div>`;
+   root._vb.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{XC.view=b.dataset.view;renderXC(root)})}
+  const vb=root._vb;const canMap=!!XC.src.id&&R.pts.some(p=>Number.isFinite(p.lat));if(XC.view==='map'&&!canMap)XC.view='cad';
+  vb.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('on',b.dataset.view===XC.view);if(b.dataset.view==='map')b.title=canMap?'':t('mapNeed')});
+  vb.querySelector('.wt-vhint').textContent=XC.view==='cad'?t('viewHint'):(canMap?t('mapHintB'):t('mapNeed'));
+  const ch=vb.querySelector('.wt-cadhost'),mh=vb.querySelector('.wt-maphost');ch.hidden=XC.view!=='cad';mh.hidden=XC.view!=='map';
+  const runs=runsOf(R.pts,o.join);
+  if(XC.view==='cad'){if(!root._cad)root._cad=CadView(ch);root._cad.set(R.pts,runs,o)}
+  else{if(!mh.firstChild)mh.innerHTML='<div class="wt-map-el"></div>';loadLeaflet().then(()=>{if(!root._map)root._map=GeoMap(mh.querySelector('.wt-map-el'));const gm=root._map;const c=crsById(XC.src.id);gm.setArea(areaOf(XC.src),c?(c[LANG()]||c.en):'');
+   const P=R.pts.filter(p=>Number.isFinite(p.lat)).slice(0,5000);const key=P.length+':'+(P[0]?P[0].lat:'');gm.setPoints(P.map(p=>({lat:p.lat,lon:p.lon,id:p.id,html:`<b>${esc(p.id)}</b>${p.code?' · '+esc(p.code):''}<br><span dir="ltr">X ${fx(p.sx,3)} · Y ${fx(p.sy,3)}${Number.isFinite(p.z)?' · Z '+p.z:''}</span>`})),{fly:key!==root._mapKey,lines:runs.map(r=>r.p.filter(p=>Number.isFinite(p.lat)).map(p=>[p.lat,p.lon]))});root._mapKey=key;gm.invalidate()}).catch(()=>{})}}
+ else root._vb.innerHTML='',root._cad=null,root._map=null;
+ const dstGeo=XC.dst.id&&resolve(XC.dst)?.geo;
+ root._bot.innerHTML=R?`<div class="wt-card wt-bot"><div class="wt-dl"><button type="button" class="button button-dark" data-act="dxf"${R.pts.length&&!dstGeo?'':' disabled'}>${t('dlDxf')}</button><button type="button" class="button button-light" data-act="kml"${R.pts.length&&XC.src.id?'':' disabled'}>${t('dlKml')}</button><button type="button" class="button button-light" data-act="csv"${R.pts.length?'':' disabled'}>${t('dlCsv')}</button></div>${XC.src.id?'':`<small class="wt-muted">${t('kmlNeed')}</small>`}
+ <div class="wt-tip"><b>${t('tipH')}</b><p>${t('tip')}</p></div><p class="wt-privacy">${t('privacy')}</p></div>`:`<p class="wt-privacy">${t('privacy')}</p>`;
  bindXC(root)}
-function bindXC(root){const re=()=>renderXC(root);
- bindImporter(root,XC.imp,(keepFocus)=>{re();if(keepFocus){const ta=root.querySelector('[data-k="paste"]');ta?.focus();ta&&(ta.selectionStart=ta.selectionEnd=ta.value.length)}});
- root.querySelector('[data-act="sample"]')?.addEventListener('click',()=>{XC.imp.paste='PT\tE\tN\tZ\tCODE\n1\t615000.00\t810000.00\t20.15\tBM\n2\t615012.40\t810003.10\t20.32\tEP\n3\t615024.85\t810006.05\t20.41\tEP\n4\t615037.10\t810009.20\t20.47\tEP\n5\t615010.20\t809985.60\t19.88\tTREE\n6\t615030.75\t809990.30\t19.95\tTREE\n7\t615000.50\t809970.00\t19.70\tWALL\n8\t615040.00\t809970.40\t19.82\tWALL';XC.imp.rows=parseText(XC.imp.paste);XC.imp.sheets=null;afterRows(XC.imp);re()});
- root.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const k=i.dataset.o;XC.o[k]=i.type==='checkbox'?i.checked:(k==='join'?i.value:Math.max(+i.value||0,k==='h'?0.01:0));re()});
- root.querySelector('[data-k="cvt"]')?.addEventListener('change',e=>{XC.cvt=e.target.checked;if(XC.imp.rows){XC.imp.geo=XC.cvt&&resolve(XC.from)?.geo;XC.imp.roles=guessRoles(XC.imp.rows,XC.imp.header,XC.imp.geo)}re()});
- root.querySelectorAll('.wt-crs-side').forEach(sd=>{const st=XC[sd.dataset.side];sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;if(k==='id'){st.id=s.value;const c=crsById(st.id);if(c.zones&&c.zones!=='all'&&!c.zones.includes(+st.zone))st.zone=c.zones[0]}else if(k==='south')st.south=!!s.value;else st[k]=s.value;
-  if(sd.dataset.side==='from'&&XC.imp.rows){XC.imp.geo=!!resolve(XC.from)?.geo;XC.imp.roles=guessRoles(XC.imp.rows,XC.imp.header,XC.imp.geo)}re()});
+function bindXC(root){const re=()=>renderXC(root);const top=root._top,bot=root._bot;
+ bindImporter(top,XC.imp,(keepFocus)=>{re();if(keepFocus){const ta=top.querySelector('[data-k="paste"]');ta?.focus();ta&&(ta.selectionStart=ta.selectionEnd=ta.value.length)}});
+ top.querySelector('[data-act="sample"]')?.addEventListener('click',()=>{XC.imp.paste='PT\tE\tN\tZ\tCODE\n1\t615000.00\t810000.00\t20.15\tBM\n2\t615012.40\t810003.10\t20.32\tEP\n3\t615024.85\t810006.05\t20.41\tEP\n4\t615037.10\t810009.20\t20.47\tEP\n5\t615010.20\t809985.60\t19.88\tTREE\n6\t615030.75\t809990.30\t19.95\tTREE\n7\t615000.50\t809970.00\t19.70\tWALL\n8\t615040.00\t809970.40\t19.82\tWALL';XC.imp.rows=parseText(XC.imp.paste);XC.imp.sheets=null;afterRows(XC.imp);if(!XC.src.id)XC.src={id:'eg-red',zone:36};re()});
+ top.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const k=i.dataset.o;XC.o[k]=i.type==='checkbox'?i.checked:(k==='join'?i.value:Math.max(+i.value||0,k==='h'?0.01:0));re()});
+ top.querySelectorAll('.wt-crs-side').forEach(sd=>{const st=XC[sd.dataset.side];sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;const was=xcGeo();if(k==='id'){st.id=s.value;const c=crsById(st.id);if(c&&c.zones&&c.zones!=='all'&&!c.zones.includes(+st.zone))st.zone=c.zones[0]}else if(k==='south')st.south=!!s.value;else st[k]=s.value;
+  if(sd.dataset.side==='src'&&XC.imp.rows&&xcGeo()!==was){XC.imp.geo=xcGeo();XC.imp.roles=guessRoles(XC.imp.rows,XC.imp.header,XC.imp.geo)}re()});
   const ci=sd.querySelector('[data-k="customIn"]');if(ci)ci.oninput=()=>st.customIn=ci.value;const lb=sd.querySelector('[data-act="loadcustom"]');if(lb)lb.onclick=async()=>{await loadCustom(st);re()}});
+ top.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{applyFix(b.dataset.fix,XC.src,XC.imp);re()});
  const base=()=>(XC.imp.fileName||'trigpoint-points');
- root.querySelector('[data-act="dxf"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'.dxf',buildDXF(R.pts,XC.o),'application/dxf');count('dl:tool:xyz2cad')});
- root.querySelector('[data-act="kml"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length||!XC.cvt)return;download(base()+'.kml',buildKML(R.pts,base(),XC.o.join),'application/vnd.google-earth.kml+xml');count('dl:tool:xyz2cad')});
- root.querySelector('[data-act="csv"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'-clean.csv','\uFEFF'+['ID,X,Y,Z,Code'].concat(R.pts.map(p=>[p.id,fx(p.x,3),fx(p.y,3),Number.isFinite(p.z)?p.z:'',p.code].map(csvCell).join(','))).join('\r\n'),'text/csv;charset=utf-8');count('dl:tool:xyz2cad')})}
+ bot.querySelector('[data-act="dxf"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'.dxf',buildDXF(R.pts,XC.o),'application/dxf');count('dl:tool:xyz2cad')});
+ bot.querySelector('[data-act="kml"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length||!XC.src.id)return;download(base()+'.kml',buildKML(R.pts.filter(p=>Number.isFinite(p.lat)),base(),XC.o.join),'application/vnd.google-earth.kml+xml');count('dl:tool:xyz2cad')});
+ bot.querySelector('[data-act="csv"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'-clean.csv','﻿'+['ID,X,Y,Z,Code'].concat(R.pts.map(p=>[p.id,fx(p.x,3),fx(p.y,3),Number.isFinite(p.z)?p.z:'',p.code].map(csvCell).join(','))).join('\r\n'),'text/csv;charset=utf-8');count('dl:tool:xyz2cad')})}
 
 /* ================= mount ================= */
 const MOUNT={geoconvert:renderConvert,xyz2cad:renderXC};

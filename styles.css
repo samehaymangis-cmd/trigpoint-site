@@ -185,3 +185,21 @@
 .wt-chks{display:flex;flex-wrap:wrap;gap:8px 16px}.wt-chk{display:flex;gap:7px;align-items:center;font-size:13.5px;font-weight:600;cursor:pointer}.wt-chk input{width:17px;height:17px;accent-color:var(--green)}
 .wt-tip{background:#eef7d6;border-radius:12px;padding:12px 14px;font-size:13px;color:#3b5a17}.wt-tip p{margin:4px 0 0;line-height:1.8}
 @media(max-width:760px){.wt-card{padding:14px;border-radius:16px}.wt-crs{grid-template-columns:1fr}.wt-swap,.wt-arrow{justify-self:center;transform:rotate(90deg)}.wt-swap:hover{transform:rotate(270deg)}.wt-single,.wt-opts,.wt-inputs,.wt-inputs.wt-3{grid-template-columns:1fr}.wt-tabs{justify-self:stretch;display:grid;grid-template-columns:1fr 1fr}.wt-out b{font-size:19px}.wt-dl{display:grid}.wt-drop{padding:16px}}
+/* ===== web tools v2: map, CAD viewer, warnings ===== */
+.wt-mapbox,.wt-viewbox{margin-top:16px}.wt-mapcard,.wt-viewcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow);display:grid;gap:10px}
+.wt-maphead,.wt-viewhead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}.wt-maphead small{color:var(--muted);font-size:12px}
+.wt-map-el{height:460px;border-radius:14px;overflow:hidden;background:#0f2a20;z-index:0}
+.wt-zl span{display:inline-block;transform:translateX(-50%);background:#0b1a14d9;color:#ffd166;font:700 11px Manrope,sans-serif;padding:3px 8px;border-radius:99px;white-space:nowrap;border:1px solid #ffd16680}
+.wt-mapinfo{background:#0b1a14e6;color:#fff;padding:6px 10px;border-radius:8px;font:12px var(--font);display:grid;gap:2px;min-width:170px}.wt-mapinfo span{color:#cfe3d6;font-size:11px}
+.leaflet-container{font-family:var(--font)}.leaflet-popup-content{font-size:13px;line-height:1.6}
+.cad-view{position:relative;height:480px;border-radius:14px;overflow:hidden;background:#212830;touch-action:none;user-select:none}.cad-view canvas{width:100%;height:100%;display:block;cursor:crosshair}
+.cad-tools{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px}.cad-tools button{width:34px;height:34px;border-radius:8px;border:1px solid #3a4652;background:#2b343e;color:#e8edf2;font:700 14px sans-serif;cursor:pointer}.cad-tools button.on{background:#3d4b3a;border-color:#9cc23a;color:#d7f16f}.cad-tools button:hover{background:#36424e}
+.cad-coord{position:absolute;bottom:8px;right:10px;color:#9fb0bf;font:12px ui-monospace,Consolas,monospace;background:#1a2027cc;padding:3px 8px;border-radius:6px;pointer-events:none}
+.cad-tip{position:absolute;background:#0b1a14f0;color:#fff;border:1px solid #d7f16f66;border-radius:8px;padding:6px 9px;font-size:12px;pointer-events:none;display:grid;gap:2px;max-width:280px}.cad-tip em{color:#55ffff;font-style:normal}
+.cad-view.is-full{position:fixed;inset:0;height:auto;border-radius:0;z-index:100}body.cad-lock{overflow:hidden}
+.wt-maphost[hidden],.wt-cadhost[hidden]{display:none}
+.wt-warns{display:grid;gap:8px}.wt-warn{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff4e5;border:1px solid #f0c27a;border-inline-start:4px solid #e08a1e;color:#6b4310;border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600}.wt-warn.info{background:#eef4fb;border-color:#b9cfe6;border-inline-start-color:#4a7fb5;color:#2c4a6b;font-weight:500}
+.wt-ok{margin:0;background:#eef7d6;color:#3b5a17;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:600}
+.wt-srcbox{background:#f6f8f4;border:1px solid #e3e9e1;border-radius:14px;padding:14px;display:grid;gap:8px}.wt-srcbox .wt-crs-side{background:#fff}
+.wt-bot{gap:12px}
+@media(max-width:760px){.wt-map-el{height:360px}.cad-view{height:380px}}
