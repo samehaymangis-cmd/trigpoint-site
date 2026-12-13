@@ -21,6 +21,9 @@ window.FREE_TOOLS = [
  {id:'dwgkmlvlx',cat:'gis',app:'benchmark-gisp',zip:'DWG-KML-VLX-community.zip',size:'180 KB',cmds:['APPLOAD'],compat:'AutoCAD',credit:'غير معروف (يُعتقد أن اسمها الأصلي IRT)',creditEn:'Unknown (believed to be IRT)',
   ar:['DWG ↔ KML (نسخة VLX)','أداة متداولة ومجرّبة لتحويل الرسم من الأوتوكاد إلى Google Earth والعكس. حمّلها بـ APPLOAD وتابع سطر الأوامر. للأوتوكاد الكامل.'],
   en:['DWG ↔ KML (VLX edition)','A widely used tool to convert AutoCAD drawings to Google Earth KML and back. Load it with APPLOAD and follow the command line. Full AutoCAD.']},
+ {id:'tppts',own:true,featured:true,cat:'lisp',app:'waypoint107',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPPTS'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من ورقة المساح علي عبدالخالق',creditEn:'Trigpoint Studio · inspired by surveyor Ali Abdelkhalek’s sheet',
+  ar:['استيراد نقاط الرفع داخل الأوتوكاد (TPPTS)','أمر واحد يقرأ ملف CSV أو TXT بأي ترتيب أعمدة ويرسم النقاط بالأرقام والمناسيب والوصف، كل منها على طبقة.'],
+  en:['Import survey points in AutoCAD (TPPTS)','One command reads a CSV or TXT in any column order and draws points with IDs, levels and descriptions, each on its own layer.']},
  {id:'ecoor',own:true,cat:'lisp',app:'waypoint107',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPCOORD'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من ECoor (Vladimir Azarko)',creditEn:'Trigpoint Studio · inspired by ECoor (Vladimir Azarko)',
   ar:['استخراج الإحداثيات (TPCOORD)','ترقيم النقاط ورؤوس البولي لاين والبلوكات على الرسم، مع جدول إحداثيات وملف CSV للإكسل.'],
   en:['Extract coordinates (TPCOORD)','Number points, polyline vertices and blocks on the drawing, with a coordinate table and a CSV for Excel.']},
@@ -102,6 +105,10 @@ function renderToolsPage(){const main=document.getElementById('tools-content');i
  document.title=(isAr()?'أدوات مجانية للمساحين ومهندسي GIS':'Free tools for surveyors and GIS engineers')+' | Trigpoint Studio'}
 
 /* ============ single tool page ============ */
+
+const SHOTS={tppts:['tppts-1'],arearon:['arearon-1'],autodim:['autodim-1'],dgrid:['dgrid-1'],poa:['poa-1'],ecoor:['ecoor-1'],xyz2cad:['xyz2cad-1','xyz2cad-2'],geoconvert:['geoconvert-1'],geoformats:['geoformats-1']};
+function shotsHTML(t){const L=SHOTS[t.id];if(!L)return '';const ar=(typeof currentLang!=='undefined'&&['ar','ur'].includes(currentLang));const h=ar?'شكل النتيجة':'What you get';const cap=t.web?(ar?'لقطة حقيقية من الأداة':'Real screenshot of the tool'):(ar?'مثال توضيحي لنتيجة الأمر داخل الرسم':'Illustration of the command result in a drawing');
+ return `<section class="detail-section shell tool-shots"><h2>${h}</h2><div class="shots-grid${L.length>1?' two':''}">${L.map(n=>`<figure><a href="assets/tools/shots/${n}.jpg" target="_blank" rel="noopener"><img src="assets/tools/shots/${n}.jpg" alt="${h}" loading="lazy"></a><figcaption>${cap}</figcaption></figure>`).join('')}</div></section>`}
 function renderToolPage(){const main=document.getElementById('tool-content');if(!main)return;const t=findTool(document.body.dataset.tool);if(!t)return;const d=doc(t.id);const app=appOf(t);
  const rel=ALL_TOOLS().filter(x=>x.id!==t.id).sort((a,b)=>((b.app===t.app)+(b.cat===t.cat)*2)-((a.app===t.app)+(a.cat===t.cat)*2)).slice(0,3);
  const meta=t.web?[[tt('plat'),tt('webPlat')],[tt('outputs'),t.id==='xyz2cad'?'DXF · LandXML · PNEZD · KML · GeoJSON':t.id==='geoformats'?'10 صيغ · CSV · KML · GeoJSON':'CSV · DXF · KML · GeoJSON · .prj'],[tt('by'),'Trigpoint Studio']]:t.kind==='ext'?[[tt('by'),t.maker],[tt('lic'),t.license],[tt('plat'),t.platform]]:[[tt('cmd'),t.cmds.join(' · ')],[tt('plat'),t.compat],['ZIP',t.size]].concat(t.credit&&t.credit!=='—'?[[tt('by'),isAr()?t.credit:(t.creditEn||t.credit)]]:[]);
@@ -110,7 +117,7 @@ function renderToolPage(){const main=document.getElementById('tool-content');if(
  <dl class="tool-facts">${meta.map(([k,v])=>`<div><dt>${k}</dt><dd dir="auto">${v}</dd></div>`).join('')}</dl>
  <div class="download-actions" id="download">${actionBtn(t)}<button type="button" class="button button-light" data-open-assistant="1">${tt('ask')}</button></div>${t.kind==='ext'?`<p class="tool-credit">${tt('credit')}: ${t.maker} · ${t.license}</p>`:''}</div>
  ${t.web?'':`<div class="tool-hero-media"><img src="${cover(t)}" alt="${d.t}"></div>`}</div></section>${t.web?`<section class="shell webtool-wrap" id="webtool-sec"><div id="webtool"></div></section>`:''}
- <section class="detail-section shell tool-body"><div class="tool-main">
+ ${shotsHTML(t)}<section class="detail-section shell tool-body"><div class="tool-main">
   <div class="tool-block"><span class="section-kicker">${tt('problem')}</span><p class="tool-problem">${d.p}</p></div>
   <div class="tool-block"><span class="section-kicker">${tt('solution')}</span><ul class="tool-feats">${d.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>
   ${app?`<div class="tool-hook"><span class="section-kicker">${tt('partOf')}</span><p>${d.h}</p></div>`:''}
