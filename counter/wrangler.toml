@@ -1,0 +1,12 @@
+name = "trigpoint-counter"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://trigpoint-studio.pages.dev,http://localhost:8765"
+GITHUB_REPO = "samehaymangis-cmd/trigpoint-downloads"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trigpoint-counter"
+database_id = "2fde8ce0-f2fb-4c7c-935c-11f394f15d60"
