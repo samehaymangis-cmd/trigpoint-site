@@ -1,0 +1,6 @@
+{
+  "name": "trigpoint-prerender",
+  "private": true,
+  "description": "Renders the site's pages with jsdom so stamp.py can write their content into the static HTML. Not part of the website.",
+  "dependencies": { "jsdom": "^25.0.1" }
+}
