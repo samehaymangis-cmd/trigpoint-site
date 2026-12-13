@@ -1,9 +1,9 @@
 /* Trigpoint Studio service worker — lets the two online tools work offline once opened or installed.
    Pages: network first (always fresh when online). Versioned JS/CSS, vendor libs, icons, fonts: cache first.
    Everything else (other pages, map tiles, the counter) goes straight to the network. */
-const V='tp-tools-v1';
-const PAGES=['/tools/geoconvert','/tools/xyz2cad'];
-const EXTRA=['/assets/vendor/leaflet/leaflet.css','/assets/vendor/leaflet/leaflet.js','/favicon.svg','/assets/pwa/geoconvert-any-192.png','/assets/pwa/xyz2cad-any-192.png'];
+const V='tp-tools-v2';
+const PAGES=['/tools/geoconvert','/tools/xyz2cad','/tools/geoformats'];
+const EXTRA=['/assets/vendor/leaflet/leaflet.css','/assets/vendor/leaflet/leaflet.js','/favicon.svg','/assets/pwa/geoconvert-any-192.png','/assets/pwa/xyz2cad-any-192.png','/assets/pwa/geoformats-any-192.png','/assets/vendor/openlocationcode.js'];
 async function precache(){const c=await caches.open(V);
  for(const p of PAGES){try{const r=await fetch(p,{cache:'no-store'});if(!r.ok)continue;await c.put(p,r.clone());const h=await r.text();
   const urls=[...h.matchAll(/(?:src|href)="([^"#:]+\.(?:js|css|png|svg|webmanifest)(?:\?v=[0-9a-f]+)?)"/g)].map(m=>new URL(m[1],self.location.origin+'/').href);

@@ -2,6 +2,8 @@
 window.FREE_TOOLS = [
  {id:'geoconvert',own:true,featured:true,web:true,cat:'gis',app:'benchmark-gisp',cmds:['Online'],compat:'Chrome · Edge · Safari · Firefox',size:'',
   ar:['محوّل الإحداثيات أونلاين','UTM والأحزمة المصرية وأنظمة الخليج، لنقطة أو لملف كامل'],en:['Online coordinate converter','UTM, Egypt belts and Gulf systems, for one point or a whole file']},
+ {id:'geoformats',own:true,featured:true,web:true,cat:'gis',app:'benchmark-gisp',cmds:['Online'],compat:'DD · DMS · UTM · MGRS · Plus Code',size:'',
+  ar:['محوّل صيغ الإحداثيات أونلاين','الصق أي إحداثي: عشري أو درجات/دقائق/ثوانٍ أو UTM أو MGRS أو Plus Code، وخذ كل الصيغ'],en:['Online coordinate format converter','Paste any coordinate: decimal, DMS, UTM, MGRS or Plus Code, and get every format']},
  {id:'xyz2cad',own:true,featured:true,web:true,cat:'excel',app:'waypoint107',cmds:['Online'],compat:'AutoCAD · LT · Civil 3D · BricsCAD',size:'',
   ar:['من الإكسل إلى الأوتوكاد أونلاين','ارفع ملف النقاط واحصل على DXF بالأرقام والمناسيب والطبقات'],en:['Excel to AutoCAD online','Upload survey points and get a DXF with IDs, levels and layers']},
  {id:'legend',own:true,featured:true,cat:'lisp',app:'benchmark-gisp',zip:'Trigpoint-LEGEND-Map-Legend-v5.9.1.zip',size:'43 KB',cmds:['LEGEND','EXPORTLAYERS','SOSA_CHART'],compat:'AutoCAD 2007+ · LT 2024+',
@@ -102,7 +104,7 @@ function renderToolsPage(){const main=document.getElementById('tools-content');i
 /* ============ single tool page ============ */
 function renderToolPage(){const main=document.getElementById('tool-content');if(!main)return;const t=findTool(document.body.dataset.tool);if(!t)return;const d=doc(t.id);const app=appOf(t);
  const rel=ALL_TOOLS().filter(x=>x.id!==t.id).sort((a,b)=>((b.app===t.app)+(b.cat===t.cat)*2)-((a.app===t.app)+(a.cat===t.cat)*2)).slice(0,3);
- const meta=t.web?[[tt('plat'),tt('webPlat')],[tt('outputs'),t.id==='xyz2cad'?'DXF · KML · CSV':'CSV · DXF · KML'],[tt('by'),'Trigpoint Studio']]:t.kind==='ext'?[[tt('by'),t.maker],[tt('lic'),t.license],[tt('plat'),t.platform]]:[[tt('cmd'),t.cmds.join(' · ')],[tt('plat'),t.compat],['ZIP',t.size]].concat(t.credit&&t.credit!=='—'?[[tt('by'),isAr()?t.credit:(t.creditEn||t.credit)]]:[]);
+ const meta=t.web?[[tt('plat'),tt('webPlat')],[tt('outputs'),t.id==='xyz2cad'?'DXF · KML · CSV · GeoJSON':t.id==='geoformats'?'10 صيغ · CSV · KML · GeoJSON':'CSV · DXF · KML · GeoJSON · .prj'],[tt('by'),'Trigpoint Studio']]:t.kind==='ext'?[[tt('by'),t.maker],[tt('lic'),t.license],[tt('plat'),t.platform]]:[[tt('cmd'),t.cmds.join(' · ')],[tt('plat'),t.compat],['ZIP',t.size]].concat(t.credit&&t.credit!=='—'?[[tt('by'),isAr()?t.credit:(t.creditEn||t.credit)]]:[]);
  main.innerHTML=`<section class="tool-hero shell${t.web?' is-web':''}"><nav class="breadcrumbs"><a href="${assetUrl('tools.html')}">${tt('back')}</a><span>›</span><span>${d.t}</span></nav>
  <div class="tool-hero-grid"><div><span class="eyebrow"><span class="status-dot"></span>${tt('free')} · ${t.kind==='ext'?tt('extTool'):(t.own?tt('ourTool'):tt('commH'))}</span><h1>${d.t}</h1><p class="lead">${d.s}</p>
  <dl class="tool-facts">${meta.map(([k,v])=>`<div><dt>${k}</dt><dd dir="auto">${v}</dd></div>`).join('')}</dl>
