@@ -5,12 +5,14 @@ import hashlib,re,pathlib
 import i18n_pages
 root=pathlib.Path(__file__).parent
 i18n_pages.build()
+import share_pages
+share_pages.build()
 def h(rel):
     p=root/rel
     return hashlib.sha1(p.read_bytes()).hexdigest()[:8] if p.exists() else None
 pat=re.compile(r'((?:src|href)=")((?:assets/vendor/)?[\w.\-]+\.(?:js|css))(\?v=[0-9a-f]+)?(")')
 n=0
-for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.glob('tools/*.html'))+list(root.glob('en/**/*.html')):
+for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.glob('tools/*.html'))+list(root.glob('en/**/*.html'))+[p for cc in ('eg','sa','us','ae','kw','qa','bh') for p in root.glob(cc+'/**/*.html')]:
     s=f.read_text(encoding='utf-8')
     def rep(m):
         v=h(m.group(2));return m.group(1)+m.group(2)+(f'?v={v}' if v else '')+m.group(4)
