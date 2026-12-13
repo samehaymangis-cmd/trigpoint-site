@@ -1,36 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://trigpoint-studio.pages.dev/</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/geoconvert</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/geoconvert</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/xyz2cad</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/xyz2cad</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/geoformats</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/geoformats</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/tppts</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/tppts</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/legal</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/products/baseline-pmp</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/products/baseline-pmp</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/products/benchmark-gisp</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/products/benchmark-gisp</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/products/waypoint107</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/products/waypoint107</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/arearon</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/arearon</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/autodim</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/autodim</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/b4ufly</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/b4ufly</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/cloudcompare</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/cloudcompare</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/dgrid</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/dgrid</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/dwgkmlvlx</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/dwgkmlvlx</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/ecoor</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/ecoor</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/emlid</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/emlid</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/ganttproject</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/ganttproject</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/geokml</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/geokml</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/kml</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/kml</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/leemac</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/leemac</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/legend</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/legend</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/mapshaper</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/mapshaper</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/missionplanner</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/missionplanner</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/poa</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/poa</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/projectlibre</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/projectlibre</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/qfield</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/qfield</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/rtklib</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/rtklib</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/sosa</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/sosa</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/swmaps</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/swmaps</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/webodm</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/webodm</loc></url>
   <url><loc>https://trigpoint-studio.pages.dev/tools/whitebox</loc></url>
+  <url><loc>https://trigpoint-studio.pages.dev/en/tools/whitebox</loc></url>
 </urlset>
