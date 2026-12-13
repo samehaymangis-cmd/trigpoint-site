@@ -153,28 +153,99 @@ function guessRoles(rows,hasHeader,geo){const w=Math.max(...rows.slice(0,50).map
 function dxfStr(s){return String(s).replace(/[\r\n]+/g,' ').replace(/[^\x20-\x7e]/g,c=>'\\U+'+c.charCodeAt(0).toString(16).toUpperCase().padStart(4,'0'))}
 const AR2L={'ا':'A','أ':'A','إ':'E','آ':'A','ب':'B','ت':'T','ث':'TH','ج':'G','ح':'H','خ':'KH','د':'D','ذ':'Z','ر':'R','ز':'Z','س':'S','ش':'SH','ص':'S','ض':'D','ط':'T','ظ':'Z','ع':'A','غ':'GH','ف':'F','ق':'K','ك':'K','ل':'L','م':'M','ن':'N','ه':'H','ة':'A','و':'W','ي':'Y','ى':'A','ئ':'E','ؤ':'O','ء':'A',' ':'_'};
 function layerName(s){s=String(s||'').trim().replace(/[\u064B-\u065F]/g,'').replace(/[\u0600-\u06FF ]/g,c=>AR2L[c]??'');const a=s.replace(/[^A-Za-z0-9_\-$]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'');return a?a.slice(0,60).toUpperCase():''}
-function buildDXF(pts,o){const L=[];const g=(c,v)=>L.push(String(c),String(v));const layers=new Map();let ci=1;const COLORS=[1,2,3,4,5,6,30,40,140,200,210,90];
- const lay=(n,col)=>{if(!layers.has(n))layers.set(n,col??COLORS[(ci++)%COLORS.length]);return n};
+/* ================= survey engine v3: field-to-finish, TIN, contours, label layout, DXF/LandXML/PNEZD ================= */
+const CTRL_B=/^(B|BEG|BEGIN|ST|START)$/i,CTRL_E=/^(E|END)$/i,CTRL_C=/^(C|CL|CLS|CLOSE)$/i;
+function splitCode(code){const tk=String(code||'').trim().split(/\s+/).filter(Boolean);if(!tk.length)return {base:'',ctl:[]};const base=tk[0];const ctl=tk.slice(1).filter(x=>CTRL_B.test(x)||CTRL_E.test(x)||CTRL_C.test(x)).map(x=>CTRL_B.test(x)?'B':CTRL_E.test(x)?'E':'C');return {base,ctl}}
+/* field-to-finish (Civil 3D style figures): a code becomes linework when any of its points carries B/E/C */
+function f2fRuns(pts){const lin=new Set();pts.forEach(p=>{const s=splitCode(p.code);if(s.ctl.length)lin.add(s.base.toUpperCase())});const open=new Map(),runs=[];
+ const close=(k,closed)=>{const r=open.get(k);if(r){if(r.p.length>1){r.closed=closed&&r.p.length>2;runs.push(r)}open.delete(k)}};
+ pts.forEach(p=>{const s=splitCode(p.code);const k=s.base.toUpperCase();if(!lin.has(k))return;
+  if(s.ctl.includes('B'))close(k,false);if(!open.has(k))open.set(k,{c:s.base,p:[]});open.get(k).p.push(p);
+  if(s.ctl.includes('C'))close(k,true);else if(s.ctl.includes('E'))close(k,false)});
+ [...open.keys()].forEach(k=>close(k,false));return {runs,lin}}
+function baseCode(p){return splitCode(p.code).base}
+/* TIN (Delaunay via d3-delaunay / delaunator, ISC) with long-edge trimming */
+function buildTIN(pts,maxEdge){const P=pts.filter(p=>Number.isFinite(p.z));if(P.length<3||!window.d3||!d3.Delaunay)return null;const ox=P[0].x,oy=P[0].y;
+ const D=d3.Delaunay.from(P,p=>p.x-ox,p=>p.y-oy);const T=D.triangles;const tri=[];const L=(a,b)=>Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y);const edges=[];
+ for(let i=0;i<T.length;i+=3){edges.push(L(T[i],T[i+1]),L(T[i+1],T[i+2]),L(T[i+2],T[i]))}const sorted=edges.slice().sort((a,b)=>a-b);const med=sorted[Math.floor(sorted.length/2)]||1;
+ const lim=maxEdge>0?maxEdge:med*6;for(let i=0;i<T.length;i+=3){const a=T[i],b=T[i+1],c=T[i+2];if(Math.max(L(a,b),L(b,c),L(c,a))<=lim)tri.push([a,b,c])}
+ let zmin=Infinity,zmax=-Infinity,area=0;P.forEach(p=>{zmin=Math.min(zmin,p.z);zmax=Math.max(zmax,p.z)});tri.forEach(([a,b,c])=>{area+=Math.abs((P[b].x-P[a].x)*(P[c].y-P[a].y)-(P[c].x-P[a].x)*(P[b].y-P[a].y))/2});
+ return {P,tri,zmin,zmax,area,lim,med}}
+const niceStep=v=>{const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e};
+function autoInterval(tin){const r=tin.zmax-tin.zmin;if(!(r>0))return 1;const s=niceStep(r/25);return Math.max(s,0.01)}
+/* contours by marching triangles, segments chained exactly through shared TIN edges */
+function buildContours(tin,step,majorEvery=5){if(!tin||!(step>0))return [];const P=tin.P,out=[];const z0=Math.ceil(tin.zmin/step)*step;const nLev=Math.floor((tin.zmax-z0)/step+1e-9)+1;if(nLev>400)return [];
+ for(let li=0;li<nLev;li++){const lv=+(z0+li*step).toFixed(6);const segs=[];
+  const cross=(i,j)=>{const a=P[i],b=P[j];const za=a.z===lv?a.z+1e-9:a.z,zb=b.z===lv?b.z+1e-9:b.z;if((za-lv)*(zb-lv)>=0)return null;const t=(lv-za)/(zb-za);return {k:i<j?i+'_'+j:j+'_'+i,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}};
+  tin.tri.forEach(([a,b,c])=>{const q=[cross(a,b),cross(b,c),cross(c,a)].filter(Boolean);if(q.length===2)segs.push(q)});
+  if(!segs.length)continue;const adj=new Map();segs.forEach((s,i)=>s.forEach(e=>{if(!adj.has(e.k))adj.set(e.k,[]);adj.get(e.k).push(i)}));const used=new Uint8Array(segs.length);
+  for(let i=0;i<segs.length;i++){if(used[i])continue;used[i]=1;let line=[segs[i][0],segs[i][1]];
+   const grow=(atEnd)=>{for(;;){const tip=atEnd?line[line.length-1]:line[0];const nb=(adj.get(tip.k)||[]).find(j=>!used[j]);if(nb===undefined)return;used[nb]=1;const s=segs[nb];const nxt=s[0].k===tip.k?s[1]:s[0];if(atEnd)line.push(nxt);else line.unshift(nxt)}};
+   grow(true);grow(false);const closed=line.length>2&&line[0].k===line[line.length-1].k;if(closed)line.pop();
+   out.push({z:lv,major:Math.abs(Math.round(lv/step))%majorEvery===0,pts:line.map(p=>({x:p.x,y:p.y})),closed})}}
+ return out}
+/* label placement: try NE, SE, NW, SW; skip boxes already taken (grid hash) */
+function layoutLabels(pts,o){const h=o.h||1;const lines=p=>[o.lblId&&p.id!==''?String(p.id):null,o.lblZ&&Number.isFinite(p.z)?p.z.toFixed(o.dec):null,o.lblCode&&p.code?String(p.code):null].filter(x=>x!==null);
+ const cell=h*6,grid=new Map();const key=(i,j)=>i+':'+j;const boxes=(b,f)=>{for(let i=Math.floor(b[0]/cell);i<=Math.floor(b[2]/cell);i++)for(let j=Math.floor(b[1]/cell);j<=Math.floor(b[3]/cell);j++)f(key(i,j))};
+ const hit=b=>{let x=false;boxes(b,k=>{const L=grid.get(k);if(L&&L.some(q=>!(q[2]<b[0]||q[0]>b[2]||q[3]<b[1]||q[1]>b[3])))x=true});return x};const add=b=>boxes(b,k=>{if(!grid.has(k))grid.set(k,[]);grid.get(k).push(b)});
+ pts.forEach(p=>add([p.x-h*0.35,p.y-h*0.35,p.x+h*0.35,p.y+h*0.35]));
+ return pts.map(p=>{const L=lines(p);if(!L.length)return {lines:L,x:p.x,y:p.y,dir:0};const w=Math.max(...L.map(s=>s.length))*h*0.72,H=L.length*h*1.5;const g=h*0.6;
+  const cand=[[p.x+g,p.y+g,0],[p.x+g,p.y-g-H,1],[p.x-g-w,p.y+g,2],[p.x-g-w,p.y-g-H,3]];let pick=cand[0];if(o.smart!==false)for(const c of cand){const b=[c[0],c[1],c[0]+w,c[1]+H];if(!hit(b)){pick=c;break}}
+  add([pick[0],pick[1],pick[0]+w,pick[1]+H]);return {lines:L,x:pick[0],y:pick[1]+H-h,dir:pick[2]}})}
+/* ---------- DXF R12 writer (opens in every AutoCAD/LT/Civil 3D/BricsCAD) ---------- */
+function buildDXF(pts,o,extra={}){const E=[],LY=new Map();let ci=0;const COL=[1,2,3,4,5,6,30,40,140,200,210,90];
+ const lay=(n,c)=>{if(!LY.has(n))LY.set(n,c??COL[(ci++)%COL.length]);return n};const e=(c,v)=>E.push(String(c),String(v));const f=v=>(Math.round(v*10000)/10000).toString();const h=o.h||1;
  lay('TP_POINTS',7);if(o.lblId)lay('TP_PT_NO',2);if(o.lblZ)lay('TP_ELEV',3);if(o.lblCode)lay('TP_CODE',4);
- const codeLayer=new Map();let unnamed=0;const layerOf=c=>{if(!o.byCode||!c)return 'TP_POINTS';if(!codeLayer.has(c)){let n=layerName(c);if(!n)n='CODE_'+(++unnamed);let b=n,i=2;while([...codeLayer.values()].includes(n))n=b+'_'+i++;codeLayer.set(c,lay(n))}return codeLayer.get(c)};
+ const codeLayer=new Map();let un=0;const layerOf=c=>{c=baseCode({code:c});if(!o.byCode||!c)return 'TP_POINTS';if(!codeLayer.has(c)){let n=layerName(c);if(!n)n='CODE_'+(++un);let b=n,i=2;while([...codeLayer.values()].includes(n))n=b+'_'+i++;codeLayer.set(c,lay(n))}return codeLayer.get(c)};
  let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;pts.forEach(p=>{minx=Math.min(minx,p.x);miny=Math.min(miny,p.y);maxx=Math.max(maxx,p.x);maxy=Math.max(maxy,p.y)});
- const h=o.h||1,E=[];const e=(c,v)=>E.push(String(c),String(v));const f=v=>(Math.round(v*10000)/10000).toString();
- pts.forEach(p=>{const l=layerOf(p.code);const z=o.pt3d&&Number.isFinite(p.z)?p.z:0;
-  e(0,'POINT');e(8,l);e(10,f(p.x));e(20,f(p.y));e(30,f(z));
-  const tx=p.x+h*0.6;let ty=p.y+h*0.3;
-  const text=(layer,s)=>{e(0,'TEXT');e(8,layer);e(10,f(tx));e(20,f(ty));e(30,f(z));e(40,f(h));e(1,dxfStr(s));e(7,'TP_ARIAL');ty-=h*1.5};
-  if(o.lblId&&p.id!=='')text('TP_PT_NO',p.id);if(o.lblZ&&Number.isFinite(p.z))text('TP_ELEV',p.z.toFixed(o.dec));if(o.lblCode&&p.code)text('TP_CODE',p.code)});
- if(o.join!=='none'){const runs=[];if(o.join==='all')runs.push({l:'TP_LINES',p:pts});else{let cur=null;pts.forEach(p=>{if(!cur||cur.c!==p.code){cur={c:p.code,l:'L_'+layerOf(p.code),p:[]};runs.push(cur)}cur.p.push(p)})}
-  lay('TP_LINES',1);runs.filter(r=>r.p.length>1).forEach(r=>{const l=lay(r.l==='L_TP_POINTS'?'TP_LINES':r.l,1);const d3=o.pt3d;e(0,'POLYLINE');e(8,l);e(66,1);e(10,0);e(20,0);e(30,0);e(70,d3?8:0);
-   r.p.forEach(p=>{e(0,'VERTEX');e(8,l);e(10,f(p.x));e(20,f(p.y));e(30,f(d3&&Number.isFinite(p.z)?p.z:0));e(70,d3?32:0)});e(0,'SEQEND');e(8,l)})}
- g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');g(9,'$INSBASE');g(10,0);g(20,0);g(30,0);
- g(9,'$EXTMIN');g(10,f(minx));g(20,f(miny));g(30,0);g(9,'$EXTMAX');g(10,f(maxx));g(20,f(maxy));g(30,0);g(9,'$PDMODE');g(70,3);g(9,'$PDSIZE');g(40,f(h*0.8));g(9,'$TEXTSTYLE');g(7,'TP_ARIAL');g(0,'ENDSEC');
+ const Z=p=>o.pt3d&&Number.isFinite(p.z)?p.z:0;const lab=layoutLabels(pts,o);
+ const text=(layer,x,y,z,s,hh,rot)=>{e(0,'TEXT');e(8,layer);e(10,f(x));e(20,f(y));e(30,f(z));e(40,f(hh||h));e(1,dxfStr(s));if(rot)e(50,f(rot));e(7,'TP_ARIAL')};
+ pts.forEach((p,i)=>{const l=layerOf(p.code);const z=Z(p);const L=lab[i];
+  if(o.ptMode==='block'){e(0,'INSERT');e(8,l);e(66,1);e(2,'TP_POINT');e(10,f(p.x));e(20,f(p.y));e(30,f(z));e(41,f(h));e(42,f(h));e(43,f(h));
+   let ty=L.y;const att=(tag,val,lyr,vis)=>{e(0,'ATTRIB');e(8,lyr);e(10,f(L.x));e(20,f(ty));e(30,f(z));e(40,f(h));e(1,dxfStr(val));e(2,tag);e(70,vis?0:1);e(7,'TP_ARIAL');if(vis)ty-=h*1.5};
+   att('PT',p.id??'',o.lblId?'TP_PT_NO':l,!!o.lblId&&p.id!=='');att('ELEV',Number.isFinite(p.z)?p.z.toFixed(o.dec):'',o.lblZ?'TP_ELEV':l,!!o.lblZ&&Number.isFinite(p.z));att('CODE',p.code||'',o.lblCode?'TP_CODE':l,!!o.lblCode&&!!p.code);e(0,'SEQEND');e(8,l)}
+  else{e(0,'POINT');e(8,l);e(10,f(p.x));e(20,f(p.y));e(30,f(z));let ty=L.y;if(o.lblId&&p.id!==''){text('TP_PT_NO',L.x,ty,z,p.id);ty-=h*1.5}if(o.lblZ&&Number.isFinite(p.z)){text('TP_ELEV',L.x,ty,z,p.z.toFixed(o.dec));ty-=h*1.5}if(o.lblCode&&p.code)text('TP_CODE',L.x,ty,z,p.code)}});
+ /* linework */
+ (extra.runs||[]).forEach(r=>{const l=lay(o.join==='all'?'TP_LINES':'L_'+(layerName(r.c)||'LINES'),1);const d3=o.pt3d;e(0,'POLYLINE');e(8,l);e(66,1);e(10,0);e(20,0);e(30,0);e(70,(d3?8:0)+(r.closed?1:0));
+  r.p.forEach(p=>{e(0,'VERTEX');e(8,l);e(10,f(p.x));e(20,f(p.y));e(30,f(d3?Z(p):0));e(70,d3?32:0)});e(0,'SEQEND');e(8,l)});
+ /* TIN as 3DFACE */
+ if(extra.tin&&o.tinFaces){lay('TP_TIN',8);const P=extra.tin.P;extra.tin.tri.forEach(([a,b,c])=>{e(0,'3DFACE');e(8,'TP_TIN');[a,b,c,c].forEach((k,j)=>{e(10+j,f(P[k].x));e(20+j,f(P[k].y));e(30+j,f(P[k].z))})})}
+ /* contours (2D polylines at their elevation) + labels on majors */
+ if(extra.contours&&extra.contours.length){lay('TP_CONTOUR_MAJOR',1);lay('TP_CONTOUR_MINOR',8);lay('TP_CONTOUR_TXT',1);const cdec=(extra.step<1?(String(extra.step).split('.')[1]||'').length:0);
+  extra.contours.forEach(c=>{const l=c.major?'TP_CONTOUR_MAJOR':'TP_CONTOUR_MINOR';e(0,'POLYLINE');e(8,l);e(66,1);e(10,0);e(20,0);e(30,f(c.z));e(70,c.closed?1:0);c.pts.forEach(p=>{e(0,'VERTEX');e(8,l);e(10,f(p.x));e(20,f(p.y));e(30,f(c.z));e(70,0)});e(0,'SEQEND');e(8,l);
+   if(c.major&&c.pts.length>3){const m=Math.floor(c.pts.length/2),a=c.pts[m-1],b=c.pts[m];let ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;text('TP_CONTOUR_TXT',b.x,b.y,c.z,c.z.toFixed(cdec),h*0.8,ang)}})}
+ /* frame + coordinate grid */
+ if(o.frame&&pts.length){lay('TP_FRAME',7);lay('TP_GRID',8);const w=maxx-minx||1,hh=maxy-miny||1;const gi=niceStep(Math.max(w,hh)/6);const x0=Math.floor(minx/gi)*gi,x1=Math.ceil(maxx/gi)*gi,y0=Math.floor(miny/gi)*gi,y1=Math.ceil(maxy/gi)*gi;
+  const line=(l,a,b,c,d)=>{e(0,'LINE');e(8,l);e(10,f(a));e(20,f(b));e(30,0);e(11,f(c));e(21,f(d));e(31,0)};[[x0,y0,x1,y0],[x1,y0,x1,y1],[x1,y1,x0,y1],[x0,y1,x0,y0]].forEach(s=>line('TP_FRAME',...s));
+  const cs=gi*0.04,gd=gi<1?3:0;for(let x=x0;x<=x1+1e-6;x+=gi)for(let y=y0;y<=y1+1e-6;y+=gi){line('TP_GRID',x-cs,y,x+cs,y);line('TP_GRID',x,y-cs,x,y+cs)}
+  for(let x=x0;x<=x1+1e-6;x+=gi){text('TP_FRAME',x+h*0.3,y0-h*1.6,0,'E '+x.toFixed(gd),h*0.9);text('TP_FRAME',x+h*0.3,y1+h*0.6,0,'E '+x.toFixed(gd),h*0.9)}
+  for(let y=y0;y<=y1+1e-6;y+=gi){text('TP_FRAME',x0-h*0.4,y+h*0.3,0,'N '+y.toFixed(gd),h*0.9,90);text('TP_FRAME',x1+h*1.4,y+h*0.3,0,'N '+y.toFixed(gd),h*0.9,90)}
+  if(extra.north!==false){const nx=x1+gi*0.4,ny=y1-gi*0.2;e(0,'SOLID');e(8,'TP_FRAME');e(10,f(nx));e(20,f(ny+gi*0.25));e(11,f(nx-gi*0.06));e(21,f(ny));e(12,f(nx+gi*0.06));e(22,f(ny));e(13,f(nx+gi*0.06));e(23,f(ny));text('TP_FRAME',nx-h*0.4,ny+gi*0.3,0,'N',h*1.6)}}
+ /* coordinate table to the right */
+ if(o.table&&pts.length){lay('TP_TABLE',7);const TP=pts.slice(0,1000);const cw=[6,14,14,10,12].map(c=>c*h*0.72),rh=h*1.8;const W=cw.reduce((a,b)=>a+b,0);const tx=maxx+(maxx-minx||10)*0.08+h*20,ty=maxy;const rows=TP.length+1;
+  const line=(a,b,c,d)=>{e(0,'LINE');e(8,'TP_TABLE');e(10,f(a));e(20,f(b));e(30,0);e(11,f(c));e(21,f(d));e(31,0)};for(let r=0;r<=rows;r++)line(tx,ty-r*rh,tx+W,ty-r*rh);let cx=tx;[0,...cw].forEach(w=>{cx+=w;line(cx-(w?0:0),ty,cx,ty-rows*rh)});line(tx,ty,tx,ty-rows*rh);
+  const hdr=['PT','E (X)','N (Y)','Z','CODE'];const put=(r,vals)=>{let x=tx;vals.forEach((v,i)=>{text('TP_TABLE',x+h*0.4,ty-r*rh-rh+h*0.45,0,v,h*0.9);x+=cw[i]})};put(0,hdr);TP.forEach((p,i)=>put(i+1,[String(p.id),p.x.toFixed(3),p.y.toFixed(3),Number.isFinite(p.z)?p.z.toFixed(o.dec):'',p.code||'']))}
+ /* header / tables / blocks */
+ const L=[];const g=(c,v)=>L.push(String(c),String(v));
+ g(0,'SECTION');g(2,'HEADER');g(9,'$ACADVER');g(1,'AC1009');g(9,'$INSBASE');g(10,0);g(20,0);g(30,0);g(9,'$EXTMIN');g(10,f(minx));g(20,f(miny));g(30,0);g(9,'$EXTMAX');g(10,f(maxx));g(20,f(maxy));g(30,0);
+ g(9,'$PDMODE');g(70,3);g(9,'$PDSIZE');g(40,f(h*0.8));g(9,'$TEXTSTYLE');g(7,'TP_ARIAL');g(9,'$ATTMODE');g(70,1);g(0,'ENDSEC');
  g(0,'SECTION');g(2,'TABLES');g(0,'TABLE');g(2,'LTYPE');g(70,1);g(0,'LTYPE');g(2,'CONTINUOUS');g(70,0);g(3,'Solid line');g(72,65);g(73,0);g(40,'0.0');g(0,'ENDTAB');
- g(0,'TABLE');g(2,'LAYER');g(70,layers.size+1);g(0,'LAYER');g(2,'0');g(70,0);g(62,7);g(6,'CONTINUOUS');layers.forEach((c,n)=>{g(0,'LAYER');g(2,n);g(70,0);g(62,c);g(6,'CONTINUOUS')});g(0,'ENDTAB');
+ g(0,'TABLE');g(2,'LAYER');g(70,LY.size+1);g(0,'LAYER');g(2,'0');g(70,0);g(62,7);g(6,'CONTINUOUS');LY.forEach((c,n)=>{g(0,'LAYER');g(2,n);g(70,0);g(62,c);g(6,'CONTINUOUS')});g(0,'ENDTAB');
  g(0,'TABLE');g(2,'STYLE');g(70,2);g(0,'STYLE');g(2,'STANDARD');g(70,0);g(40,'0.0');g(41,'1.0');g(50,'0.0');g(71,0);g(42,'2.5');g(3,'txt');g(4,'');g(0,'STYLE');g(2,'TP_ARIAL');g(70,0);g(40,'0.0');g(41,'1.0');g(50,'0.0');g(71,0);g(42,f(h));g(3,'arial.ttf');g(4,'');g(0,'ENDTAB');g(0,'ENDSEC');
- g(0,'SECTION');g(2,'BLOCKS');g(0,'ENDSEC');
- g(0,'SECTION');g(2,'ENTITIES');L.push(...E);g(0,'ENDSEC');g(0,'EOF');
- return L.join('\r\n')+'\r\n'}
+ g(0,'SECTION');g(2,'BLOCKS');
+ if(o.ptMode==='block'){g(0,'BLOCK');g(8,'0');g(2,'TP_POINT');g(70,2);g(10,0);g(20,0);g(30,0);g(3,'TP_POINT');g(1,'');
+  g(0,'POINT');g(8,'0');g(10,0);g(20,0);g(30,0);g(0,'LINE');g(8,'0');g(10,-0.35);g(20,-0.35);g(30,0);g(11,0.35);g(21,0.35);g(31,0);g(0,'LINE');g(8,'0');g(10,-0.35);g(20,0.35);g(30,0);g(11,0.35);g(21,-0.35);g(31,0);
+  [['PT','Point number',0.6,0.3],['ELEV','Elevation',0.6,-1.2],['CODE','Code',0.6,-2.7]].forEach(([tag,pr,x,y])=>{g(0,'ATTDEF');g(8,'0');g(10,x);g(20,y);g(30,0);g(40,1);g(1,'');g(3,pr);g(2,tag);g(70,0);g(7,'TP_ARIAL')});g(0,'ENDBLK');g(8,'0')}
+ g(0,'ENDSEC');g(0,'SECTION');g(2,'ENTITIES');L.push(...E);g(0,'ENDSEC');g(0,'EOF');return L.join('\r\n')+'\r\n'}
+function buildLandXML(pts,tin,meta={}){const x=s=>esc(s);const now=new Date();const d=now.toISOString().slice(0,10),tm=now.toISOString().slice(11,19);const f=v=>(Math.round(v*10000)/10000).toString();
+ let s=`<?xml version="1.0" encoding="UTF-8"?>\n<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.landxml.org/schema/LandXML-1.2 http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd" version="1.2" date="${d}" time="${tm}">\n <Units><Metric areaUnit="squareMeter" linearUnit="meter" volumeUnit="cubicMeter" temperatureUnit="celsius" pressureUnit="milliBars" angularUnit="decimal degrees" directionUnit="decimal degrees"/></Units>\n`;
+ if(meta.epsg)s+=` <CoordinateSystem name="${x(meta.name||'')}" epsgCode="${x(meta.epsg)}"/>\n`;
+ s+=` <Project name="${x(meta.project||'Trigpoint points')}"/>\n <Application name="Trigpoint Studio — Excel to AutoCAD" manufacturer="Trigpoint Studio" version="3" manufacturerURL="https://trigpoint-studio.pages.dev"/>\n <CgPoints>\n`;
+ const seen=new Map();pts.forEach((p,i)=>{let n=String(p.id||i+1);if(seen.has(n)){seen.set(n,seen.get(n)+1);n=n+'_'+seen.get(n)}else seen.set(n,1);s+=`  <CgPoint name="${x(n)}"${p.code?` code="${x(p.code)}"`:''}>${f(p.y)} ${f(p.x)}${Number.isFinite(p.z)?' '+f(p.z):''}</CgPoint>\n`});s+=' </CgPoints>\n';
+ if(tin&&tin.tri.length){s+=` <Surfaces>\n  <Surface name="${x(meta.surface||'TP_TIN')}">\n   <Definition surfType="TIN" area2DSurf="${f(tin.area)}" elevMax="${f(tin.zmax)}" elevMin="${f(tin.zmin)}">\n    <Pnts>\n`;tin.P.forEach((p,i)=>{s+=`     <P id="${i+1}">${f(p.y)} ${f(p.x)} ${f(p.z)}</P>\n`});s+='    </Pnts>\n    <Faces>\n';tin.tri.forEach(t=>{s+=`     <F>${t[0]+1} ${t[1]+1} ${t[2]+1}</F>\n`});s+='    </Faces>\n   </Definition>\n  </Surface>\n </Surfaces>\n'}
+ return s+'</LandXML>\n'}
+function buildPNEZD(pts){return pts.map(p=>[p.id,(+p.y).toFixed(4),(+p.x).toFixed(4),Number.isFinite(p.z)?(+p.z).toFixed(4):'',p.code||''].map(csvCell).join(',')).join('\r\n')+'\r\n'}
+
 function buildKML(pts,name,join){const x=s=>esc(s);let pl=pts.map(p=>`<Placemark><name>${x(p.id)}</name>${p.code?`<description>${x(p.code)}</description>`:''}<Point><coordinates>${p.lon.toFixed(8)},${p.lat.toFixed(8)}${Number.isFinite(p.z)?','+p.z:''}</coordinates></Point></Placemark>`).join('\n');
  if(join&&join!=='none'){const runs=[];if(join==='all')runs.push(pts);else{let c=null,cur;pts.forEach(p=>{if(!cur||c!==p.code){cur=[];runs.push(cur);c=p.code}cur.push(p)})}
   pl+=runs.filter(r=>r.length>1).map(r=>`<Placemark><name>${x(r[0].code||'line')}</name><LineString><tessellate>1</tessellate><coordinates>${r.map(p=>p.lon.toFixed(8)+','+p.lat.toFixed(8)).join(' ')}</coordinates></LineString></Placemark>`).join('\n')}
@@ -236,7 +307,8 @@ function previewSVG(pts,labels){if(!pts.length)return '';const P=pts.slice(0,300
  return `<svg class="wt-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('preview')}"><rect width="${W}" height="${H}" fill="#0f2a20" rx="12"/>${P.map(p=>`<circle cx="${X(p.px)}" cy="${Y(p.py)}" r="2.6" fill="#d7f16f"/>${showL?`<text x="${+X(p.px)+5}" y="${+Y(p.py)-4}" font-size="9" fill="#cfe3d6">${esc(p.id)}</text>`:''}`).join('')}</svg>`}
 
 /* ================= extra UI text ================= */
-Object.assign(T.ar,{tfL:'التحويل (Transformation)',tfAuto:'تلقائي حسب الموقع — مثل ArcGIS',tfNote:(n,w,a)=>`التحويل المستخدم: ${n} (WKID ${w})${a?` — دقة ±${a} م`:''}. نفس التحويل ونفس رقمه في ArcGIS Pro وQGIS.`,tfCustom:'تُستخدم معاملات التحويل الخاصة التي أدخلتها.',dlPrj:'↓ ملف .prj لـ ArcGIS',dlGeo:'↓ GeoJSON',mapH:'موقعك على المرئية',mapHint:'اسحب للتحرك، وعجلة الماوس للتكبير. اضغط على الخريطة لاختيار نقطة.',mapHintB:'كل النقاط على المرئية. اضغط على أي نقطة لتفاصيلها.',sat:'مرئية فضائية',streets:'خريطة شوارع',zones:'حدود مناطق UTM',area:'نطاق النظام المختار',
+Object.assign(T.ar,{joinF2F:'أكواد الحقل (B/E/C)',f2fHint:'أكواد الحقل: اكتب بعد الكود B لبداية خط، وE لنهايته، وC لقفل المضلع. مثال: WALL B … WALL … WALL E. الكود بدون B/E/C يبقى نقاط فقط.',ptMode:'شكل النقطة',ptText:'نقطة + نصوص',ptBlock:'بلوك بخصائص (Attributes)',smart:'منع تداخل الكتابة',surfH:'سطح ثلاثي الأبعاد وخطوط كنتور',tinOn:'أنشئ السطح (TIN)',ciL:'فترة الكنتور (م)',meL:'أقصى طول ضلع مثلث (م)',autoL:'تلقائي',faces:'المثلثات 3DFACE في DXF',extraH:'إضافات اللوحة',frameOn:'إطار وشبكة إحداثيات',tableOn:'جدول إحداثيات',dlLX:'↓ LandXML (Civil 3D)',dlPN:'↓ PNEZD (Civil 3D)',sArea:'مساحة السطح',sZ:'المناسيب',sCont:'خطوط كنتور',sFig:'خطوط مرسومة',tinNeed:'السطح يحتاج 3 نقاط على الأقل بمنسوب.',
+ gH:'تحويل المنسوب (الجيويد)',gNone:'بدون',gh2H:'ارتفاع GPS (إليبسويد h) ← منسوب (H)',gH2h:'منسوب (H) ← ارتفاع GPS (إليبسويد h)',gZ:'المنسوب / الارتفاع',gN:n=>`ارتفاع الجيويد EGM96 هنا N = ${n} م`,gNote:'نموذج EGM96 (شبكة NGA ‏15′): دقة الاستيفاء عادة أقل من 10 سم وقد تصل لنصف متر في المناطق الجبلية. للمناسيب الرسمية استخدم نموذج الجيويد المحلي المعتمد.',gLoading:'جارٍ تحميل نموذج الجيويد…',zOut:'المنسوب الناتج',tfL:'التحويل (Transformation)',tfAuto:'تلقائي حسب الموقع — مثل ArcGIS',tfNote:(n,w,a)=>`التحويل المستخدم: ${n} (WKID ${w})${a?` — دقة ±${a} م`:''}. نفس التحويل ونفس رقمه في ArcGIS Pro وQGIS.`,tfCustom:'تُستخدم معاملات التحويل الخاصة التي أدخلتها.',dlPrj:'↓ ملف .prj لـ ArcGIS',dlGeo:'↓ GeoJSON',mapH:'موقعك على المرئية',mapHint:'اسحب للتحرك، وعجلة الماوس للتكبير. اضغط على الخريطة لاختيار نقطة.',mapHintB:'كل النقاط على المرئية. اضغط على أي نقطة لتفاصيلها.',sat:'مرئية فضائية',streets:'خريطة شوارع',zones:'حدود مناطق UTM',area:'نطاق النظام المختار',
  cursor:'المؤشر',inZone:z=>`داخل UTM Zone ${z}`,
  wOut:'⚠ النقطة خارج نطاق النظام المختار. راجع النظام، أو احتمال تكون عكست الشرقي والشمالي.',wOutB:(n,m)=>`⚠ ${n} من ${m} نقطة خارج نطاق النظام المختار. راجع النظام أو ترتيب الأعمدة.`,
  wSwap:'⚠ يبدو إنك أدخلت الشمالي مكان الشرقي (أو العرض مكان الطول). بعد التبديل النقاط تقع داخل نطاق النظام.',wSwapBtn:'بدّلهم الآن',
@@ -248,7 +320,8 @@ Object.assign(T.ar,{tfL:'التحويل (Transformation)',tfAuto:'تلقائي �
  viewH:'نافذة المعاينة',cad:'رسم CAD',onMap:'على المرئية',fit:'عرض الكل',lblT:'الكتابات',linesT:'الخطوط',full:'ملء الشاشة',
  viewHint:'نفس شكل الرسم في الأوتوكاد: عجلة الماوس للتكبير، اسحب للتحرك، ودبل كليك لعرض الكل.',mapNeed:'لعرض النقاط على المرئية حدّد «نظام إحداثيات بياناتك» بالأعلى.',
  srcH:'نظام الإحداثيات (اختياري)',srcL:'نظام إحداثيات بياناتك',dstL:'حوّل الرسم إلى',unknown:'غير محدد',noConv:'بدون تحويل',srcWhy:'تحديد النظام يفعّل العرض على المرئية، وفحص الموقع، وتصدير KML.'});
-Object.assign(T.en,{tfL:'Transformation',tfAuto:'Automatic for the location — like ArcGIS',tfNote:(n,w,a)=>`Transformation used: ${n} (WKID ${w})${a?` — ±${a} m`:''}. Same transformation and number as in ArcGIS Pro and QGIS.`,tfCustom:'Your custom datum parameters are used.',dlPrj:'↓ .prj file for ArcGIS',dlGeo:'↓ GeoJSON',mapH:'Your location on satellite imagery',mapHint:'Drag to move, scroll to zoom. Click the map to pick a point.',mapHintB:'All points on the imagery. Click any point for details.',sat:'Satellite imagery',streets:'Street map',zones:'UTM zone lines',area:'Selected system area',
+Object.assign(T.en,{joinF2F:'Field codes (B/E/C)',f2fHint:'Field codes: add B after the code to begin a line, E to end it, C to close the figure. e.g. WALL B … WALL … WALL E. Codes without B/E/C stay as points.',ptMode:'Point style',ptText:'Point + text',ptBlock:'Block with attributes',smart:'Avoid overlapping labels',surfH:'3D surface and contours',tinOn:'Build the surface (TIN)',ciL:'Contour interval (m)',meL:'Max triangle edge (m)',autoL:'Auto',faces:'3DFACE triangles in DXF',extraH:'Sheet extras',frameOn:'Frame and coordinate grid',tableOn:'Coordinate table',dlLX:'↓ LandXML (Civil 3D)',dlPN:'↓ PNEZD (Civil 3D)',sArea:'Surface area',sZ:'Elevations',sCont:'contours',sFig:'figures',tinNeed:'A surface needs at least 3 points with elevation.',
+ gH:'Height conversion (geoid)',gNone:'None',gh2H:'GPS height (ellipsoidal h) → elevation (H)',gH2h:'Elevation (H) → GPS height (ellipsoidal h)',gZ:'Elevation / height',gN:n=>`EGM96 geoid height here N = ${n} m`,gNote:'EGM96 model (NGA 15′ grid): interpolation is usually better than 10 cm and up to ~0.5 m in mountains. For official levels use your approved local geoid.',gLoading:'Loading the geoid model…',zOut:'Output elevation',tfL:'Transformation',tfAuto:'Automatic for the location — like ArcGIS',tfNote:(n,w,a)=>`Transformation used: ${n} (WKID ${w})${a?` — ±${a} m`:''}. Same transformation and number as in ArcGIS Pro and QGIS.`,tfCustom:'Your custom datum parameters are used.',dlPrj:'↓ .prj file for ArcGIS',dlGeo:'↓ GeoJSON',mapH:'Your location on satellite imagery',mapHint:'Drag to move, scroll to zoom. Click the map to pick a point.',mapHintB:'All points on the imagery. Click any point for details.',sat:'Satellite imagery',streets:'Street map',zones:'UTM zone lines',area:'Selected system area',
  cursor:'Cursor',inZone:z=>`inside UTM zone ${z}`,
  wOut:'⚠ The point is outside the selected system’s area. Check the system, or you may have swapped Easting and Northing.',wOutB:(n,m)=>`⚠ ${n} of ${m} points are outside the selected system’s area. Check the system or the column order.`,
  wSwap:'⚠ It looks like Northing was entered as Easting (or latitude as longitude). Swapped, the points fall inside the system’s area.',wSwapBtn:'Swap them now',
@@ -288,8 +361,17 @@ function dataChecks(pts,o){const ws=[];if(!pts.length)return ws;const mx=a=>a.sl
  return ws}
 function warnHTML(ws,okMsg){if(!ws.length)return okMsg?`<p class="wt-ok">${okMsg}</p>`:'';return `<div class="wt-warns">${ws.map(w=>`<div class="wt-warn${w.info?' info':''}"><span>${esc(w.msg)}</span>${w.act?`<button type="button" class="button button-dark button-small" data-fix="${w.act}">${esc(w.lbl)}</button>`:''}</div>`).join('')}</div>`}
 
+/* ===== EGM96 geoid (NGA 15' grid, data from egm96-universal, MIT): N = h - H ===== */
+const GEOID=(function(){let G=null,P=null;
+ function load(){if(G)return Promise.resolve();if(P)return P;P=fetch('assets/vendor/egm96-15.bin').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{G=new DataView(b)});return P}
+ const NR=721,NC=1440,IV=0.25;const v=(r,c)=>G.getInt16((r*NC+c)*2,false)/100;
+ function N(lat,lon){if(!G)return NaN;let lo=((lon%360)+360)%360;const la=Math.max(-90,Math.min(90,lat));let top=Math.floor((90-la)/IV);if(top>=NR-1)top=NR-2;const lc=Math.floor(lo/IV)%NC,rc=(lc+1)%NC;
+  const x=(lo-lc*IV)/IV,y=((90-top*IV)-la)/IV;const tl=v(top,lc),tr=v(top,rc),bl=v(top+1,lc),br=v(top+1,rc);const t=tl+(tr-tl)*x,b=bl+(br-bl)*x;return t+(b-t)*y}
+ return {load,N,ready:()=>!!G}})();
+
 /* ================= satellite map (Leaflet, lazy) ================= */
-let LP=null;
+let LP=null,DP=null;
+function loadD3(){if(window.d3&&d3.Delaunay)return Promise.resolve();if(DP)return DP;DP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='assets/vendor/d3-delaunay.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});return DP}
 function loadLeaflet(){if(window.L&&L.map)return Promise.resolve();if(LP)return LP;LP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='assets/vendor/leaflet/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='assets/vendor/leaflet/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});return LP}
 function GeoMap(el){const m=L.map(el,{preferCanvas:true,zoomControl:true,attributionControl:true,worldCopyJump:true}).setView([27,40],4);
  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:19,attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
@@ -314,7 +396,7 @@ function mapBoxHTML(hint){return `<div class="wt-mapcard"><div class="wt-maphead
 /* ================= CAD-style viewer (canvas) ================= */
 function CadView(host){host.innerHTML=`<div class="cad-view"><canvas></canvas><div class="cad-tools"><button type="button" data-c="fit" title="${t('fit')}">⤢</button><button type="button" data-c="in">+</button><button type="button" data-c="out">−</button><button type="button" data-c="lbl" class="on" title="${t('lblT')}">Aa</button><button type="button" data-c="lines" class="on" title="${t('linesT')}">╱</button><button type="button" data-c="full" title="${t('full')}">⛶</button></div><div class="cad-coord" dir="ltr">X —  Y —</div><div class="cad-tip" hidden></div></div>`;
  const wrap=host.firstChild,cv=wrap.querySelector('canvas'),ctx=cv.getContext('2d'),coord=wrap.querySelector('.cad-coord'),tip=wrap.querySelector('.cad-tip');
- let D={pts:[],lines:[],o:{}},s=1,cx=0,cy=0,W=0,H=0,dpr=1,showL=true,showLn=true,hover=null;const PAL=['#ffffff','#ff5555','#ffff55','#55ff55','#55ffff','#5599ff','#ff55ff','#ffaa44','#aaff77','#77ccff','#ff8899','#c0c0c0'];const colOf=new Map();
+ let D={pts:[],lines:[],o:{},x:{}},s=1,cx=0,cy=0,W=0,H=0,dpr=1,showL=true,showLn=true,hover=null;const PAL=['#ffffff','#ff5555','#ffff55','#55ff55','#55ffff','#5599ff','#ff55ff','#ffaa44','#aaff77','#77ccff','#ff8899','#c0c0c0'];const colOf=new Map();
  const col=c=>{if(!colOf.has(c))colOf.set(c,PAL[colOf.size%PAL.length]);return colOf.get(c)};
  const sx=x=>(x-cx)*s+W/2,sy=y=>H/2-(y-cy)*s,wx=X=>(X-W/2)/s+cx,wy=Y=>cy-(Y-H/2)/s;
  function size(){const r=cv.getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw()}
@@ -323,7 +405,9 @@ function CadView(host){host.innerHTML=`<div class="cad-view"><canvas></canvas><d
  function draw(){if(!W)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#212830';ctx.fillRect(0,0,W,H);
   const g=nice(90/s);ctx.strokeStyle='#2c3640';ctx.lineWidth=1;ctx.beginPath();for(let x=Math.ceil(wx(0)/g)*g;x<=wx(W);x+=g){const X=Math.round(sx(x))+.5;ctx.moveTo(X,0);ctx.lineTo(X,H)}for(let y=Math.ceil(wy(H)/g)*g;y<=wy(0);y+=g){const Y=Math.round(sy(y))+.5;ctx.moveTo(0,Y);ctx.lineTo(W,Y)}ctx.stroke();
   ctx.fillStyle='#6e7d8a';ctx.font='10px ui-monospace,Consolas,monospace';ctx.textBaseline='top';const dec=g<1?3:0;for(let x=Math.ceil(wx(0)/g)*g;x<=wx(W);x+=g*2)ctx.fillText(x.toFixed(dec),sx(x)+3,3);ctx.textBaseline='bottom';ctx.textAlign='right';for(let y=Math.ceil(wy(H)/g)*g;y<=wy(0);y+=g*2){const Y=sy(y)-2;if(Y>78&&Y<H-34)ctx.fillText(y.toFixed(dec),W-4,Y)}ctx.textAlign='left';
-  if(showLn&&D.lines.length){ctx.lineWidth=1.6;D.lines.forEach(l=>{ctx.strokeStyle=col(l.c||'');ctx.beginPath();l.p.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));ctx.stroke()})}
+  if(D.x.tin){const P=D.x.tin.P;ctx.strokeStyle='#34424e';ctx.lineWidth=0.7;ctx.beginPath();D.x.tin.tri.forEach(([a,b,c])=>{ctx.moveTo(sx(P[a].x),sy(P[a].y));ctx.lineTo(sx(P[b].x),sy(P[b].y));ctx.lineTo(sx(P[c].x),sy(P[c].y));ctx.closePath()});ctx.stroke()}
+  if(D.x.cont&&D.x.cont.length){D.x.cont.forEach(c=>{ctx.strokeStyle=c.major?'#ff7a6b':'#c9a14a';ctx.lineWidth=c.major?1.6:0.8;ctx.beginPath();c.pts.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));if(c.closed)ctx.closePath();ctx.stroke()})}
+  if(showLn&&D.lines.length){ctx.lineWidth=1.6;D.lines.forEach(l=>{ctx.strokeStyle=col(l.c||'');ctx.beginPath();l.p.forEach((p,i)=>i?ctx.lineTo(sx(p.x),sy(p.y)):ctx.moveTo(sx(p.x),sy(p.y)));if(l.closed)ctx.closePath();ctx.stroke()})}
   let vis=0;D.pts.forEach(p=>{const X=sx(p.x),Y=sy(p.y);if(X<-20||Y<-20||X>W+20||Y>H+20)return;vis++;ctx.strokeStyle=col(p.code||'');ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X-4,Y-4);ctx.lineTo(X+4,Y+4);ctx.moveTo(X+4,Y-4);ctx.lineTo(X-4,Y+4);ctx.stroke()});
   if(showL&&vis<=350){ctx.textBaseline='alphabetic';ctx.font='11px "DM Sans","IBM Plex Sans Arabic",sans-serif';D.pts.forEach(p=>{const X=sx(p.x),Y=sy(p.y);if(X<-20||Y<-20||X>W+20||Y>H+20)return;let ty=Y-6;const line=(txt,c)=>{ctx.fillStyle=c;ctx.fillText(txt,X+7,ty);ty+=13};
    if(D.o.lblId!==false&&p.id!=='')line(String(p.id),'#ffff55');ty=Y+12;if(D.o.lblZ&&Number.isFinite(p.z))line(p.z.toFixed(D.o.dec??2),'#55ff55');if(D.o.lblCode&&p.code)line(p.code,'#55ffff')})}
@@ -346,11 +430,11 @@ function CadView(host){host.innerHTML=`<div class="cad-view"><canvas></canvas><d
  wrap.querySelector('.cad-tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(c==='fit')fit();if(c==='in')zoomAt(1.4,W/2,H/2);if(c==='out')zoomAt(1/1.4,W/2,H/2);if(c==='lbl'){showL=!showL;b.classList.toggle('on',showL);draw()}if(c==='lines'){showLn=!showLn;b.classList.toggle('on',showLn);draw()}if(c==='full'){wrap.classList.toggle('is-full');document.body.classList.toggle('cad-lock',wrap.classList.contains('is-full'));setTimeout(()=>{size();fit()},30)}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&wrap.classList.contains('is-full')){wrap.classList.remove('is-full');document.body.classList.remove('cad-lock');setTimeout(()=>{size();fit()},30)}});
  if(window.ResizeObserver)new ResizeObserver(()=>size()).observe(cv);
- let sig='';return {set(pts,lines,o){D={pts,lines,o};const ns=pts.length+':'+(pts[0]?pts[0].x+','+pts[0].y:'')+':'+(pts.length?pts[pts.length-1].x:'');size();if(ns!==sig){sig=ns;colOf.clear();fit()}else draw()},fit}}
+ let sig='';return {set(pts,lines,o,x){D={pts,lines,o,x:x||{}};const ns=pts.length+':'+(pts[0]?pts[0].x+','+pts[0].y:'')+':'+(pts.length?pts[pts.length-1].x:'');size();if(ns!==sig){sig=ns;colOf.clear();fit()}else draw()},fit}}
 function runsOf(pts,join){if(join==='none'||!join)return [];if(join==='all')return [{c:'',p:pts}];const runs=[];let cur=null;pts.forEach(p=>{if(!cur||cur.c!==p.code){cur={c:p.code,p:[]};runs.push(cur)}cur.p.push(p)});return runs.filter(r=>r.p.length>1)}
 
 /* ================= TOOL 1: coordinate converter ================= */
-const CV={mode:'single',from:{id:'wgs84',zone:36},to:{id:'eg-red',zone:36},a:'30.044420',b:'31.235712',imp:{rows:null,roles:[]},res:null,showAdv:false};
+const CV={geoid:'',z:'',mode:'single',from:{id:'wgs84',zone:36},to:{id:'eg-red',zone:36},a:'30.044420',b:'31.235712',imp:{rows:null,roles:[]},res:null,showAdv:false};
 function convertSingle(){const r=convertSingle0();if(r&&r.wgs){const ch=autoTF(CV.from,r.wgs[0],r.wgs[1])|autoTF(CV.to,r.wgs[0],r.wgs[1]);if(ch)return convertSingle0()}return r}
 function convertSingle0(){const tx=makeTx(CV.from,CV.to);if(!tx)return null;const A=tx.A;const a=A.geo?parseAngle(CV.b):num(CV.a),b=A.geo?parseAngle(CV.a):num(CV.b);if(!Number.isFinite(a)||!Number.isFinite(b))return {tx,err:true};
  try{const [x,y]=tx.fwd(a,b);if(!Number.isFinite(x)||!Number.isFinite(y))throw 0;let wgs=null;try{wgs=proj4(A.proj,WGS,[a,b]);if(!Number.isFinite(wgs[0]))wgs=null}catch{}return {tx,x,y,wgs,ix:a,iy:b}}catch{return {tx,err:true}}}
@@ -361,16 +445,19 @@ function renderConvert(root){if(!root._dyn||!root.contains(root._dyn)){root.inne
   const out=r&&!r.err?(geoOut?[[t('lat'),fx(r.y,8),dms(r.y,true)],[t('lon'),fx(r.x,8),dms(r.x,false)]]:[[t('east'),fx(r.x,3)],[t('northing'),fx(r.y,3)]]):null;
   if(r&&!r.err){const L1=locate(CV.from,[{x:r.ix,y:r.iy}]);ws=L1.ws;if(!ws.length&&!areaOf(CV.from)&&r.wgs){const b2=areaOf(CV.to);if(b2&&crsById(CV.to.id).id!=='utm'&&!inBox(b2,r.wgs[0],r.wgs[1])){ws=[A.geo&&inBox(b2,r.wgs[1],r.wgs[0])?{msg:t('wSwap'),act:'swapxy',lbl:t('wSwapBtn')}:{msg:t('wOut')}]}else if(crsById(CV.to.id).zones){const z=utmZone(r.wgs[0]),c2=crsById(CV.to.id),cur=+(CV.to.zone||36);if(z!==cur&&(c2.zones==='all'||c2.zones.includes(z)))ws=[{msg:t('wZone')(cur,z),act:'tzone:'+z,lbl:t('wZoneBtn')(z)}]}}
    if(r.wgs)mapPts=[{lat:r.wgs[1],lon:r.wgs[0],html:`<b>${esc(B.label)}</b><br><span dir="ltr">${out.map(o=>o[1]).join(' , ')}</span><br><small dir="ltr">${r.wgs[1].toFixed(7)}, ${r.wgs[0].toFixed(7)}</small>`}]}
-  body=`<div class="wt-single"><div class="wt-inputs"><label>${geoIn?t('lat'):t('east')}<input data-k="a" dir="ltr" inputmode="decimal" value="${esc(CV.a)}" placeholder="${geoIn?esc(t('latHint')):'615000.000'}"></label><label>${geoIn?t('lon'):t('northing')}<input data-k="b" dir="ltr" inputmode="decimal" value="${esc(CV.b)}"></label></div>
-  <div class="wt-result"><span class="section-kicker">${t('result')} · ${esc(B?B.label:'')}</span>${out?`<div class="wt-out">${out.map(([k,v,d])=>`<div><small>${k}</small><b dir="ltr">${v}</b>${d?`<small dir="ltr">${d}</small>`:''}</div>`).join('')}</div>
+  const zr=(r&&!r.err&&r.wgs&&CV.geoid)?zConv(num(CV.z),r.wgs[1],r.wgs[0]):null;
+  body=`<div class="wt-single"><div class="wt-inputs"><label>${geoIn?t('lat'):t('east')}<input data-k="a" dir="ltr" inputmode="decimal" value="${esc(CV.a)}" placeholder="${geoIn?esc(t('latHint')):'615000.000'}"></label><label>${geoIn?t('lon'):t('northing')}<input data-k="b" dir="ltr" inputmode="decimal" value="${esc(CV.b)}"></label>${geoidCtl()}${CV.geoid?`<label>${t('gZ')}<input data-k="z" dir="ltr" inputmode="decimal" value="${esc(CV.z)}" placeholder="0.000"></label>`:''}</div>
+  <div class="wt-result"><span class="section-kicker">${t('result')} · ${esc(B?B.label:'')}</span>${out?`<div class="wt-out">${out.map(([k,v,d])=>`<div><small>${k}</small><b dir="ltr">${v}</b>${d?`<small dir="ltr">${d}</small>`:''}</div>`).join('')}${zr&&Number.isFinite(zr.N)?`<div><small>${t('zOut')}</small><b dir="ltr">${Number.isFinite(zr.z)?zr.z.toFixed(3):'—'}</b><small>${t('gN')(zr.N.toFixed(3))}</small></div>`:''}</div>
    <div class="wt-out-acts"><button type="button" class="button button-dark button-small" data-act="copy" data-v="${out.map(o=>o[1]).join('\t')}">${t('copy')}</button>${r.wgs?`<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.wgs[1].toFixed(7)},${r.wgs[0].toFixed(7)}">${t('map')} ↗</a><small class="wt-sug">${t('inZone')(utmZone(r.wgs[0])+(r.wgs[1]<0?'S':'N'))}</small>`:''}</div>`:'<p class="wt-muted">—</p>'}</div></div>${warnHTML(ws)}`}
  else{const st=CV.imp;if(CV.res){const L1=locate(CV.from,CV.res.pts);ws=L1.ws.concat(dataChecks(CV.res.pts,{}).filter(w=>w.act!=='swapxy'||!L1.ws.length));mapPts=CV.res.pts.slice(0,5000).map(p=>({lat:p.lat,lon:p.lon,id:p.id,html:`<b>${esc(p.id)}</b><br><span dir="ltr">${geoOut?fx(p.oy,8)+' , '+fx(p.ox,8):fx(p.ox,3)+' , '+fx(p.oy,3)}</span>`}))}
-  body=importerHTML(st,geoIn,['skip','id','x','y','z','keep','code'])+(st.rows?`<div class="wt-run"><button type="button" class="button button-dark" data-act="run">${t('convert')} →</button></div>`:'')+(CV.res?warnHTML(ws,t('okCheck'))+resultBlock():'')}
+  body=importerHTML(st,geoIn,['skip','id','x','y','z','keep','code'])+(st.rows?`${geoidCtl()}<div class="wt-run"><button type="button" class="button button-dark" data-act="run">${t('convert')} →</button></div>`:'')+(CV.res?warnHTML(ws,t('okCheck'))+resultBlock():'')}
  dyn.innerHTML=`<div class="wt-card"><div class="wt-tabs" role="tablist"><button type="button" data-mode="single" class="${CV.mode==='single'?'on':''}">${t('single')}</button><button type="button" data-mode="batch" class="${CV.mode==='batch'?'on':''}">${t('batch')}</button></div>
  <div class="wt-crs">${crsPicker('from','from',CV.from)}<button type="button" class="wt-swap" data-act="swap" title="${t('swap')}" aria-label="${t('swap')}">⇄</button>${crsPicker('to','to',CV.to)}</div>
  <details class="wt-adv"${CV.showAdv?' open':''}><summary>${t('adv')}</summary><p class="wt-muted">${t('advTowHint')}</p><div class="wt-inputs"><label>${t('advTow')} — ${t('from')}<input data-k="towfrom" dir="ltr" value="${esc(CV.from.tow||'')}" placeholder="-130,110,-13"></label><label>${t('advTow')} — ${t('to')}<input data-k="towto" dir="ltr" value="${esc(CV.to.tow||'')}" placeholder="-130,110,-13"></label></div></details>
- ${body}${accNote(A,B)}<p class="wt-privacy">${t('privacy')}</p></div>`;
+ ${body}${accNote(A,B)}${CV.geoid?`<p class="wt-acc">ℹ ${t('gNote')}</p>`:''}<p class="wt-privacy">${t('privacy')}</p></div>`;
  bindConvert(root);updateConvMap(root,mapPts)}
+function geoidCtl(){return `<div class="wt-geoid"><label>${t('gH')}<select data-k="geoid"><option value="">${t('gNone')}</option><option value="h2H"${CV.geoid==='h2H'?' selected':''}>${t('gh2H')}</option><option value="H2h"${CV.geoid==='H2h'?' selected':''}>${t('gH2h')}</option></select></label>${CV.geoid&&!GEOID.ready()?`<small class="wt-muted">${t('gLoading')}</small>`:''}</div>`}
+function zConv(z,lat,lon){if(!CV.geoid||!GEOID.ready()||!Number.isFinite(z))return {z:NaN,N:NaN};const N=GEOID.N(lat,lon);return {z:CV.geoid==='h2H'?z-N:z+N,N}}
 function updateConvMap(root,pts){const box=root._mapbox;if(!box.firstChild)box.innerHTML=mapBoxHTML(CV.mode==='single'?t('mapHint'):t('mapHintB'));else box.querySelector('.wt-maphead small').textContent=CV.mode==='single'?t('mapHint'):t('mapHintB');
  loadLeaflet().then(()=>{if(!root._map){root._map=GeoMap(box.querySelector('.wt-map-el'));root._map.m.on('click',e=>{if(CV.mode!=='single')return;const A=resolve(CV.from);if(!A)return;try{const q=proj4(WGS,A.proj,[L.Util.wrapNum(e.latlng.lng,[-180,180],true),e.latlng.lat]);if(A.geo){CV.a=q[1].toFixed(8);CV.b=q[0].toFixed(8)}else{CV.a=q[0].toFixed(3);CV.b=q[1].toFixed(3)}root._mapNoFly=true;renderConvert(root)}catch{}})}
   const gm=root._map;const c=crsById(CV.from.id);gm.setArea(areaOf(CV.from),c?(c[LANG()]||c.en):'');const key=JSON.stringify(pts.map(p=>[p.lat.toFixed(7),p.lon.toFixed(7)]).slice(0,50))+pts.length;
@@ -380,13 +467,13 @@ function resultBlock(){const R=CV.res;const B=resolve(CV.to);const geoOut=B&&B.g
  <div class="wt-table-wrap"><table class="wt-table"><thead><tr><th>${t('id')}</th><th dir="ltr">X in</th><th dir="ltr">Y in</th><th>${geoOut?t('lon'):t('east')}</th><th>${geoOut?t('lat'):t('northing')}</th></tr></thead><tbody>${rows.map(p=>`<tr><td>${esc(p.id)}</td><td dir="ltr">${p.x}</td><td dir="ltr">${p.y}</td><td dir="ltr">${geoOut?fx(p.ox,8):fx(p.ox,3)}</td><td dir="ltr">${geoOut?fx(p.oy,8):fx(p.oy,3)}</td></tr>`).join('')}</tbody></table></div>
  <div class="wt-dl"><button type="button" class="button button-dark" data-act="csv">${t('dlCsv')}</button>${geoOut?'':`<button type="button" class="button button-light" data-act="dxf">${t('dlDxf')}</button>`}<button type="button" class="button button-light" data-act="kml">${t('dlKml')}</button><button type="button" class="button button-light" data-act="geojson">${t('dlGeo')}</button>${B&&B.wkt?`<button type="button" class="button button-light" data-act="prj">${t('dlPrj')}</button>`:''}</div></div>`}
 function runBatch(){const st=CV.imp;let A=resolve(CV.from);const {out,skipped}=collect(st,A.geo);if(out.length){try{const f=proj4(A.proj,WGS);const m=out[Math.floor(out.length/2)];const w=f.forward([m.x,m.y]);if(autoTF(CV.from,w[0],w[1])|autoTF(CV.to,w[0],w[1]))A=resolve(CV.from)}catch{}}const tx=makeTx(CV.from,CV.to);if(!tx)return;
- const toW=proj4(A.proj,WGS);const pts=[];out.forEach(p=>{try{const [ox,oy]=tx.fwd(p.x,p.y);if(!Number.isFinite(ox)||!Number.isFinite(oy))throw 0;const w=toW.forward([p.x,p.y]);pts.push({...p,ox,oy,lon:w[0],lat:w[1]})}catch{}});
+ const toW=proj4(A.proj,WGS);const pts=[];out.forEach(p=>{try{const [ox,oy]=tx.fwd(p.x,p.y);if(!Number.isFinite(ox)||!Number.isFinite(oy))throw 0;const w=toW.forward([p.x,p.y]);const zc=zConv(p.z,w[1],w[0]);pts.push({...p,ox,oy,lon:w[0],lat:w[1],zo:zc.z,N:zc.N})}catch{}});
  CV.res={pts,skipped:skipped+(out.length-pts.length)}}
 function exportBatch(kind){const R=CV.res;if(!R||!R.pts.length)return;const B=resolve(CV.to);const st=CV.imp;const base=(st.fileName||'trigpoint-points')+'-converted';const hdrKeep=st.roles.map((r,i)=>r==='keep'?(st.header?st.rows[0][i]:'col'+(i+1)):null).filter(x=>x!==null);
- if(kind==='csv'){const head=['ID','X_in','Y_in',B.geo?'Lon':'X_out',B.geo?'Lat':'Y_out','Z','Code'].concat(B.geo?['Lat_DMS','Lon_DMS']:[]).concat(hdrKeep);
-  const lines=[head.join(',')].concat(R.pts.map(p=>[p.id,p.x,p.y,B.geo?fx(p.ox,8):fx(p.ox,3),B.geo?fx(p.oy,8):fx(p.oy,3),Number.isFinite(p.z)?p.z:'',p.code].concat(B.geo?[dms(p.oy,true),dms(p.ox,false)]:[]).concat(p.keep).map(csvCell).join(',')));
+ if(kind==='csv'){const gz=CV.geoid&&R.pts.some(p=>Number.isFinite(p.N));const head=['ID','X_in','Y_in',B.geo?'Lon':'X_out',B.geo?'Lat':'Y_out','Z','Code'].concat(gz?[CV.geoid==='h2H'?'H_orthometric':'h_ellipsoidal','N_EGM96']:[]).concat(B.geo?['Lat_DMS','Lon_DMS']:[]).concat(hdrKeep);
+  const lines=[head.join(',')].concat(R.pts.map(p=>[p.id,p.x,p.y,B.geo?fx(p.ox,8):fx(p.ox,3),B.geo?fx(p.oy,8):fx(p.oy,3),Number.isFinite(p.z)?p.z:'',p.code].concat(gz?[Number.isFinite(p.zo)?p.zo.toFixed(3):'',Number.isFinite(p.N)?p.N.toFixed(3):'']:[]).concat(B.geo?[dms(p.oy,true),dms(p.ox,false)]:[]).concat(p.keep).map(csvCell).join(',')));
   download(base+'.csv','﻿'+lines.join('\r\n'),'text/csv;charset=utf-8')}
- if(kind==='dxf'){if(B.geo)return;download(base+'.dxf',buildDXF(R.pts.map(p=>({...p,x:p.ox,y:p.oy})),{h:1,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none',dec:2}),'application/dxf')}
+ if(kind==='dxf'){if(B.geo)return;download(base+'.dxf',buildDXF(R.pts.map(p=>({...p,x:p.ox,y:p.oy,z:Number.isFinite(p.zo)?p.zo:p.z})),{h:1,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none',dec:2}),'application/dxf')}
  if(kind==='kml')download(base+'.kml',buildKML(R.pts,base,'none'),'application/vnd.google-earth.kml+xml');
  if(kind==='geojson')download(base+'.geojson',buildGeoJSON(R.pts,p=>({x_out:+fx(p.ox,B.geo?8:3),y_out:+fx(p.oy,B.geo?8:3)})),'application/geo+json');
  if(kind==='prj'&&B.wkt)download(base+'.prj',B.wkt,'text/plain');
@@ -402,6 +489,8 @@ function bindConvert(root){const re=()=>renderConvert(root);const dyn=root._dyn;
   const lb=sd.querySelector('[data-act="loadcustom"]');if(lb)lb.onclick=async()=>{await loadCustom(st);CV.res=null;re()}});
  dyn.querySelector('[data-act="swap"]').onclick=()=>{const r=CV.mode==='single'?convertSingle():null;const f=CV.from;CV.from=CV.to;CV.to=f;if(r&&!r.err){const g=resolve(CV.from).geo;CV.a=g?fx(r.y,8):fx(r.x,3);CV.b=g?fx(r.x,8):fx(r.y,3)}CV.res=null;if(CV.imp.rows){CV.imp.geo=resolve(CV.from)?.geo;CV.imp.roles=guessRoles(CV.imp.rows,CV.imp.header,CV.imp.geo)}re()};
  dyn.querySelector('.wt-adv').ontoggle=e=>CV.showAdv=e.target.open;
+ dyn.querySelector('[data-k="geoid"]')?.addEventListener('change',e=>{CV.geoid=e.target.value;if(CV.geoid&&!GEOID.ready())GEOID.load().then(()=>{if(CV.res)runBatch();re()}).catch(()=>{});if(CV.res)runBatch();re()});
+ const zi=dyn.querySelector('[data-k="z"]');if(zi)zi.oninput=()=>{CV.z=zi.value;clearTimeout(zi._t);zi._t=setTimeout(()=>{const pos=zi.selectionStart;re();const n=dyn.querySelector('[data-k="z"]');n.focus();try{n.setSelectionRange(pos,pos)}catch{}},300)};
  ['towfrom','towto'].forEach(k=>{const i=dyn.querySelector(`[data-k="${k}"]`);i.onchange=()=>{CV[k==='towfrom'?'from':'to'].tow=i.value.trim();if(CV.res)runBatch();re()}});
  ['a','b'].forEach(k=>{const i=dyn.querySelector(`[data-k="${k}"]`);if(i)i.oninput=()=>{CV[k]=i.value;clearTimeout(i._t);i._t=setTimeout(()=>{const pos=i.selectionStart;re();const n=dyn.querySelector(`[data-k="${k}"]`);n.focus();try{n.setSelectionRange(pos,pos)}catch{}},300)}});
  dyn.querySelector('[data-act="copy"]')?.addEventListener('click',e=>{navigator.clipboard?.writeText(e.currentTarget.dataset.v);e.currentTarget.textContent=t('copied')});
@@ -413,7 +502,7 @@ function bindConvert(root){const re=()=>renderConvert(root);const dyn=root._dyn;
   ['csv','dxf','kml','geojson','prj'].forEach(k=>dyn.querySelector(`[data-act="${k}"]`)?.addEventListener('click',()=>exportBatch(k)))}}
 
 /* ================= TOOL 2: Excel → AutoCAD ================= */
-const XC={imp:{rows:null,roles:[]},o:{h:1,dec:2,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none'},src:{id:'',zone:36},dst:{id:'',zone:36},view:'cad',res:null};
+const XC={imp:{rows:null,roles:[]},o:{h:1,dec:2,lblId:true,lblZ:true,lblCode:true,byCode:true,pt3d:true,join:'none',ptMode:'text',smart:true,tin:false,ci:0,maxEdge:0,tinFaces:true,frame:false,table:false},src:{id:'',zone:36},dst:{id:'',zone:36},view:'cad',res:null};
 const xcGeo=()=>!!(XC.src.id&&resolve(XC.src)?.geo);
 function xcPoints(){const st=XC.imp;const geo=xcGeo();st.geo=geo;const {out,skipped}=collect(st,geo);let pts=out,lost=0;let A=XC.src.id?resolve(XC.src):null;if(A&&out.length){try{const m=out[Math.floor(out.length/2)];const w=proj4(A.proj,WGS).forward([m.x,m.y]);if(autoTF(XC.src,w[0],w[1])|(XC.dst.id?autoTF(XC.dst,w[0],w[1]):0))A=resolve(XC.src)}catch{}}
  if(A){let toW=null;try{toW=proj4(A.proj,WGS)}catch{}const tx=XC.dst.id?makeTx(XC.src,XC.dst):null;const dstGeo=tx&&tx.B.geo;pts=[];
@@ -423,15 +512,20 @@ function srcPicker(key,st,lead){const c=crsById(st.id);return `<div class="wt-cr
  ${c&&c.zones?`<div class="wt-zone"><label>${t('zone')} <select data-k="zone">${zoneOptions(c,st.zone)}</select></label>${c.zones==='all'?`<label class="wt-hemi"><select data-k="south"><option value="">${t('north')}</option><option value="1"${st.south?' selected':''}>${t('south')}</option></select></label>`:''}</div>`:''}
  ${c&&c.id==='custom'?`<div class="wt-custom"><input data-k="customIn" dir="ltr" placeholder="${esc(t('customHint'))}" value="${esc(st.customIn||'')}"><button type="button" class="button button-light button-small" data-act="loadcustom">${t('customLoad')}</button><small class="wt-msg">${esc(st.customMsg||'')}</small></div>`:''}${tfSelect(c,st)}${c&&c.epsg?`<small class="wt-epsg" dir="ltr">EPSG / WKID ${epsgOf(c,st)}</small>`:''}</div>`}
 function renderXC(root){if(!root._top||!root.contains(root._top)){root.innerHTML='<div class="wt-top"></div><div class="wt-viewbox"></div><div class="wt-bottom"></div>';[root._top,root._vb,root._bot]=root.children;root._cad=null;root._map=null}
- const st=XC.imp;const o=XC.o;let R=null;if(st.rows&&st.roles.includes('x')&&st.roles.includes('y'))R=xcPoints();XC.res=R;
+ const st=XC.imp;const o=XC.o;let R=null;if(st.rows&&st.roles.includes('x')&&st.roles.includes('y'))R=xcPoints();XC.res=R;XC.tin=null;XC.cont=[];XC.runs=[];
+ if(R&&R.pts.length){XC.runs=o.join==='f2f'?f2fRuns(R.pts).runs:runsOf(R.pts,o.join);if(o.tin&&window.d3&&d3.Delaunay){XC.tin=buildTIN(R.pts,o.maxEdge);if(XC.tin)XC.cont=buildContours(XC.tin,o.ci>0?o.ci:autoInterval(XC.tin),5)}else if(o.tin)loadD3().then(()=>renderXC(root))}
  let ws=[];if(R){if(XC.src.id&&R.raw.length){const L1=locate(XC.src,R.raw);ws=L1.ws}ws=ws.concat(dataChecks(R.raw,o).filter(w=>!(w.act==='swapxy'&&ws.some(v=>v.act==='swapxy'))));if(XC.src.id&&ws.some(w=>w.act==='swapxy'))ws=ws.filter((w,i,a)=>!(w.act==='swapxy'&&a.findIndex(v=>v.act==='swapxy')!==i))}
  const chk=(k,l)=>`<label class="wt-chk"><input type="checkbox" data-o="${k}"${o[k]?' checked':''}> ${l}</label>`;
  root._top.innerHTML=`<div class="wt-card">${importerHTML(st,xcGeo(),['skip','id','x','y','z','code'])}
  <div class="wt-opts"><div><span class="section-kicker">${t('labels')}</span><div class="wt-chks">${chk('lblId',t('lblId'))}${chk('lblZ',t('lblZ'))}${chk('lblCode',t('lblCode'))}</div></div>
  <div><span class="section-kicker">${t('opt')}</span><div class="wt-chks">${chk('byCode',t('byCode'))}${chk('pt3d',t('pt3d'))}</div>
- <div class="wt-inputs wt-3"><label>${t('h')}<input type="number" min="0.01" step="0.1" data-o="h" value="${o.h}"></label><label>${t('dec')}<input type="number" min="0" max="4" step="1" data-o="dec" value="${o.dec}"></label><label>${t('join')}<select data-o="join"><option value="none">${t('joinNone')}</option><option value="all"${o.join==='all'?' selected':''}>${t('joinAll')}</option><option value="code"${o.join==='code'?' selected':''}>${t('joinCode')}</option></select></label></div></div></div>
+ <div class="wt-inputs wt-3"><label>${t('h')}<input type="number" min="0.01" step="0.1" data-o="h" value="${o.h}"></label><label>${t('dec')}<input type="number" min="0" max="4" step="1" data-o="dec" value="${o.dec}"></label><label>${t('join')}<select data-o="join"><option value="none">${t('joinNone')}</option><option value="all"${o.join==='all'?' selected':''}>${t('joinAll')}</option><option value="code"${o.join==='code'?' selected':''}>${t('joinCode')}</option><option value="f2f"${o.join==='f2f'?' selected':''}>${t('joinF2F')}</option></select></label></div>
+ ${o.join==='f2f'?`<p class="wt-muted">${t('f2fHint')}</p>`:''}
+ <div class="wt-inputs"><label>${t('ptMode')}<select data-o="ptMode"><option value="text">${t('ptText')}</option><option value="block"${o.ptMode==='block'?' selected':''}>${t('ptBlock')}</option></select></label><div class="wt-chks" style="align-self:end">${chk('smart',t('smart'))}</div></div></div></div>
+ <div class="wt-opts wt-opts2"><div><span class="section-kicker">${t('surfH')}</span><div class="wt-chks">${chk('tin',t('tinOn'))}${o.tin?chk('tinFaces',t('faces')):''}</div>${o.tin?`<div class="wt-inputs"><label>${t('ciL')}<input type="number" min="0" step="0.1" data-o="ci" value="${o.ci||''}" placeholder="${t('autoL')}${XC.tin?' · '+autoInterval(XC.tin):''}"></label><label>${t('meL')}<input type="number" min="0" step="1" data-o="maxEdge" value="${o.maxEdge||''}" placeholder="${t('autoL')}${XC.tin?' · '+XC.tin.lim.toFixed(1):''}"></label></div>`:''}</div>
+ <div><span class="section-kicker">${t('extraH')}</span><div class="wt-chks">${chk('frame',t('frameOn'))}${chk('table',t('tableOn'))}</div></div></div>
  <div class="wt-srcbox"><span class="section-kicker">${t('srcH')}</span><p class="wt-muted">${t('srcWhy')}</p><div class="wt-crs">${srcPicker('src',XC.src,t('unknown'))}<span class="wt-arrow">→</span>${srcPicker('dst',XC.dst,t('noConv'))}</div>${XC.src.id&&XC.dst.id?accNote(resolve(XC.src),resolve(XC.dst)):''}</div>
- ${R?`<div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}</div>${warnHTML(ws,t('okCheck'))}`:''}</div>`;
+ ${R?`<div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}${XC.runs.length?` · <b>${XC.runs.length}</b> ${t('sFig')}`:''}${XC.tin?` · ${t('sZ')} ${XC.tin.zmin.toFixed(2)} → ${XC.tin.zmax.toFixed(2)} · ${t('sArea')} ${Math.round(XC.tin.area).toLocaleString()} m² · <b>${XC.cont.length}</b> ${t('sCont')}`:''}</div>${o.tin&&!XC.tin&&window.d3?`<p class="wt-muted">${t('tinNeed')}</p>`:''}${warnHTML(ws,t('okCheck'))}`:''}</div>`;
  /* viewer */
  if(R&&R.pts.length){if(!root._vb.firstChild){root._vb.innerHTML=`<div class="wt-viewcard"><div class="wt-viewhead"><b>${t('viewH')}</b><div class="wt-tabs"><button type="button" data-view="cad">${t('cad')}</button><button type="button" data-view="map">🛰 ${t('onMap')}</button></div></div><small class="wt-muted wt-vhint"></small><div class="wt-cadhost"></div><div class="wt-maphost"></div></div>`;
    root._vb.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{XC.view=b.dataset.view;renderXC(root)})}
@@ -439,25 +533,27 @@ function renderXC(root){if(!root._top||!root.contains(root._top)){root.innerHTML
   vb.querySelectorAll('[data-view]').forEach(b=>{b.classList.toggle('on',b.dataset.view===XC.view);if(b.dataset.view==='map')b.title=canMap?'':t('mapNeed')});
   vb.querySelector('.wt-vhint').textContent=XC.view==='cad'?t('viewHint'):(canMap?t('mapHintB'):t('mapNeed'));
   const ch=vb.querySelector('.wt-cadhost'),mh=vb.querySelector('.wt-maphost');ch.hidden=XC.view!=='cad';mh.hidden=XC.view!=='map';
-  const runs=runsOf(R.pts,o.join);
-  if(XC.view==='cad'){if(!root._cad)root._cad=CadView(ch);root._cad.set(R.pts,runs,o)}
+  const runs=XC.runs;
+  if(XC.view==='cad'){if(!root._cad)root._cad=CadView(ch);root._cad.set(R.pts,runs,o,{tin:XC.tin,cont:XC.cont})}
   else{if(!mh.firstChild)mh.innerHTML='<div class="wt-map-el"></div>';loadLeaflet().then(()=>{if(!root._map)root._map=GeoMap(mh.querySelector('.wt-map-el'));const gm=root._map;const c=crsById(XC.src.id);gm.setArea(areaOf(XC.src),c?(c[LANG()]||c.en):'');
    const P=R.pts.filter(p=>Number.isFinite(p.lat)).slice(0,5000);const key=P.length+':'+(P[0]?P[0].lat:'');gm.setPoints(P.map(p=>({lat:p.lat,lon:p.lon,id:p.id,html:`<b>${esc(p.id)}</b>${p.code?' · '+esc(p.code):''}<br><span dir="ltr">X ${fx(p.sx,3)} · Y ${fx(p.sy,3)}${Number.isFinite(p.z)?' · Z '+p.z:''}</span>`})),{fly:key!==root._mapKey,lines:runs.map(r=>r.p.filter(p=>Number.isFinite(p.lat)).map(p=>[p.lat,p.lon]))});root._mapKey=key;gm.invalidate()}).catch(()=>{})}}
  else root._vb.innerHTML='',root._cad=null,root._map=null;
  const dstGeo=XC.dst.id&&resolve(XC.dst)?.geo;
- root._bot.innerHTML=R?`<div class="wt-card wt-bot"><div class="wt-dl"><button type="button" class="button button-dark" data-act="dxf"${R.pts.length&&!dstGeo?'':' disabled'}>${t('dlDxf')}</button><button type="button" class="button button-light" data-act="kml"${R.pts.length&&XC.src.id?'':' disabled'}>${t('dlKml')}</button><button type="button" class="button button-light" data-act="csv"${R.pts.length?'':' disabled'}>${t('dlCsv')}</button>${XC.src.id?`<button type="button" class="button button-light" data-act="geojson">${t('dlGeo')}</button>`:''}${(()=>{const D=XC.dst.id?resolve(XC.dst):XC.src.id?resolve(XC.src):null;return D&&D.wkt&&!D.geo?`<button type="button" class="button button-light" data-act="prj">${t('dlPrj')}</button>`:''})()}</div>${XC.src.id?'':`<small class="wt-muted">${t('kmlNeed')}</small>`}
+ root._bot.innerHTML=R?`<div class="wt-card wt-bot"><div class="wt-dl"><button type="button" class="button button-dark" data-act="dxf"${R.pts.length&&!dstGeo?'':' disabled'}>${t('dlDxf')}</button><button type="button" class="button button-light" data-act="landxml">${t('dlLX')}</button><button type="button" class="button button-light" data-act="pnezd">${t('dlPN')}</button><button type="button" class="button button-light" data-act="kml"${R.pts.length&&XC.src.id?'':' disabled'}>${t('dlKml')}</button><button type="button" class="button button-light" data-act="csv"${R.pts.length?'':' disabled'}>${t('dlCsv')}</button>${XC.src.id?`<button type="button" class="button button-light" data-act="geojson">${t('dlGeo')}</button>`:''}${(()=>{const D=XC.dst.id?resolve(XC.dst):XC.src.id?resolve(XC.src):null;return D&&D.wkt&&!D.geo?`<button type="button" class="button button-light" data-act="prj">${t('dlPrj')}</button>`:''})()}</div>${XC.src.id?'':`<small class="wt-muted">${t('kmlNeed')}</small>`}
  <div class="wt-tip"><b>${t('tipH')}</b><p>${t('tip')}</p></div><p class="wt-privacy">${t('privacy')}</p></div>`:`<p class="wt-privacy">${t('privacy')}</p>`;
  bindXC(root)}
 function bindXC(root){const re=()=>renderXC(root);const top=root._top,bot=root._bot;
  bindImporter(top,XC.imp,(keepFocus)=>{re();if(keepFocus){const ta=top.querySelector('[data-k="paste"]');ta?.focus();ta&&(ta.selectionStart=ta.selectionEnd=ta.value.length)}});
  top.querySelector('[data-act="sample"]')?.addEventListener('click',()=>{XC.imp.paste='PT\tE\tN\tZ\tCODE\n1\t615000.00\t810000.00\t20.15\tBM\n2\t615012.40\t810003.10\t20.32\tEP\n3\t615024.85\t810006.05\t20.41\tEP\n4\t615037.10\t810009.20\t20.47\tEP\n5\t615010.20\t809985.60\t19.88\tTREE\n6\t615030.75\t809990.30\t19.95\tTREE\n7\t615000.50\t809970.00\t19.70\tWALL\n8\t615040.00\t809970.40\t19.82\tWALL';XC.imp.rows=parseText(XC.imp.paste);XC.imp.sheets=null;afterRows(XC.imp);if(!XC.src.id)XC.src={id:'eg-red',zone:36};re()});
- top.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const k=i.dataset.o;XC.o[k]=i.type==='checkbox'?i.checked:(k==='join'?i.value:Math.max(+i.value||0,k==='h'?0.01:0));re()});
+ top.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const k=i.dataset.o;XC.o[k]=i.type==='checkbox'?i.checked:(k==='join'||k==='ptMode'?i.value:Math.max(+i.value||0,k==='h'?0.01:0));if(k==='tin'&&i.checked)loadD3().then(re);else re()});
  top.querySelectorAll('.wt-crs-side').forEach(sd=>{const st=XC[sd.dataset.side];sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;const was=xcGeo();if(k==='id'){st.id=s.value;st.tf='';st._auto=null;const c=crsById(st.id);if(c&&c.zones&&c.zones!=='all'&&!c.zones.includes(+st.zone))st.zone=c.zones[0]}else if(k==='south')st.south=!!s.value;else st[k]=s.value;
   if(sd.dataset.side==='src'&&XC.imp.rows&&xcGeo()!==was){XC.imp.geo=xcGeo();XC.imp.roles=guessRoles(XC.imp.rows,XC.imp.header,XC.imp.geo)}re()});
   const ci=sd.querySelector('[data-k="customIn"]');if(ci)ci.oninput=()=>st.customIn=ci.value;const lb=sd.querySelector('[data-act="loadcustom"]');if(lb)lb.onclick=async()=>{await loadCustom(st);re()}});
  top.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{applyFix(b.dataset.fix,XC.src,XC.imp);re()});
  const base=()=>(XC.imp.fileName||'trigpoint-points');
- bot.querySelector('[data-act="dxf"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'.dxf',buildDXF(R.pts,XC.o),'application/dxf');count('dl:tool:xyz2cad')});
+ bot.querySelector('[data-act="dxf"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'.dxf',buildDXF(R.pts,XC.o,{runs:XC.runs,tin:XC.tin,contours:XC.cont,step:XC.o.ci>0?XC.o.ci:XC.tin?autoInterval(XC.tin):1}),'application/dxf');count('dl:tool:xyz2cad')});
+ bot.querySelector('[data-act="landxml"]')?.addEventListener('click',()=>{const R=XC.res;if(!R)return;const D=XC.dst.id?resolve(XC.dst):XC.src.id?resolve(XC.src):null;download(base()+'.xml',buildLandXML(R.pts,XC.tin,{epsg:D&&!D.geo?D.epsg:'',name:D?D.label:'',project:base()}),'application/xml');count('dl:tool:xyz2cad')});
+ bot.querySelector('[data-act="pnezd"]')?.addEventListener('click',()=>{const R=XC.res;if(!R)return;download(base()+'-PNEZD.csv',buildPNEZD(R.pts),'text/csv;charset=utf-8');count('dl:tool:xyz2cad')});
  bot.querySelector('[data-act="kml"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length||!XC.src.id)return;download(base()+'.kml',buildKML(R.pts.filter(p=>Number.isFinite(p.lat)),base(),XC.o.join),'application/vnd.google-earth.kml+xml');count('dl:tool:xyz2cad')});
  bot.querySelector('[data-act="geojson"]')?.addEventListener('click',()=>{const R=XC.res;if(!R)return;download(base()+'.geojson',buildGeoJSON(R.pts,p=>({x:+fx(p.x,3),y:+fx(p.y,3)})),'application/geo+json');count('dl:tool:xyz2cad')});
  bot.querySelector('[data-act="prj"]')?.addEventListener('click',()=>{const D=XC.dst.id?resolve(XC.dst):resolve(XC.src);if(D&&D.wkt)download(base()+'.prj',D.wkt,'text/plain')});
@@ -565,7 +661,7 @@ function renderFmt(root){if(!root._dyn||!root.contains(root._dyn)){root.innerHTM
   }${ok?`<button type="button" class="button button-dark button-small" data-copy="${esc(V[k])}">${t('copy')}</button>`:''}</div></div>`;
  dyn.innerHTML=`<div class="wt-card"><label class="fm-in"><span class="wt-lbl">${t('fIn')}</span><input data-k="q" dir="ltr" autocomplete="off" spellcheck="false" value="${esc(FS.q)}" placeholder="${esc(t('fHint'))}"></label>
  <div class="fm-ex"><small>${t('fEx')}:</small>${EX.map(([l,v])=>`<button type="button" class="fm-chip" data-ex="${esc(v)}">${l}</button>`).join('')}</div>
- ${ok?`<div class="fm-det"><span>${t('fDet')}: <b>${F[r.fmt]?F[r.fmt][0]:r.fmt}</b></span><span dir="ltr">${r.lat.toFixed(7)}, ${r.lon.toFixed(7)}</span>${r.prec&&r.prec>1?`<small>${t('fCell')(r.prec<1000?Math.round(r.prec):Math.round(r.prec/100)*100)}</small>`:''}<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.lat.toFixed(7)},${r.lon.toFixed(7)}">${t('map')} ↗</a></div>`:FS.q.trim()&&!(r&&r.err)?`<p class="wt-err">${t('fNone')}</p>`:''}
+ ${ok?`<div class="fm-det"><span>${t('fDet')}: <b>${F[r.fmt]?F[r.fmt][0]:r.fmt}</b></span><span dir="ltr">${r.lat.toFixed(7)}, ${r.lon.toFixed(7)}</span>${r.prec&&r.prec>1?`<small>${t('fCell')(r.prec<1000?Math.round(r.prec):Math.round(r.prec/100)*100)}</small>`:''}<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.lat.toFixed(7)},${r.lon.toFixed(7)}">${t('map')} ↗</a>${GEOID.ready()?`<small>${t('gN')(GEOID.N(r.lat,r.lon).toFixed(3))}</small>`:`<button type="button" class="fm-chip" data-act="geoidN">N (EGM96)</button>`}</div>`:FS.q.trim()&&!(r&&r.err)?`<p class="wt-err">${t('fNone')}</p>`:''}
  ${warnHTML(notes)}
  <div class="fm-grid">${FK.map(card).join('')}
   <div class="fm-card fm-local"><div class="fm-h"><b>${t('fLocal')}</b><small>${esc(resolve(FS.local)?.label||'')}</small></div><div class="fm-v" dir="ltr">${ok?esc(local):'—'}</div><div class="fm-a fm-localpick">${crsPicker('to','to',FS.local).replace('data-side="to"','data-side="local"')}${ok&&local?`<button type="button" class="button button-dark button-small" data-copy="${esc(local)}">${t('copy')}</button>`:''}</div></div></div>
@@ -587,6 +683,7 @@ function runFmtBatch(){const lines=FS.batch.split(/\r?\n/).map(s=>s.trim()).filt
 function bindFmt(root){const dyn=root._dyn;const re=()=>renderFmt(root);
  const q=dyn.querySelector('[data-k="q"]');q.oninput=()=>{FS.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{const pos=q.selectionStart;re();const n=dyn.querySelector('[data-k="q"]');n.focus();try{n.setSelectionRange(pos,pos)}catch{}},250)};
  dyn.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{FS.q=b.dataset.ex;re()});
+ dyn.querySelector('[data-act="geoidN"]')?.addEventListener('click',()=>GEOID.load().then(re).catch(()=>{}));
  dyn.querySelectorAll('[data-p]').forEach(s=>s.onchange=()=>{FS.p[s.dataset.p]=+s.value;if(FS.bres)runFmtBatch();re()});
  dyn.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.copy);b.textContent=t('copied')});
  const sd=dyn.querySelector('.wt-crs-side[data-side="local"]');if(sd){sd.querySelectorAll('select[data-k]').forEach(s=>s.onchange=()=>{const k=s.dataset.k;if(k==='id'){FS.local.id=s.value;FS.local.tf='';FS.local._auto=null;const c=crsById(s.value);if(c&&c.zones&&c.zones!=='all'&&!c.zones.includes(+FS.local.zone))FS.local.zone=c.zones[0]}else if(k==='south')FS.local.south=!!s.value;else FS.local[k]=s.value;re()});
@@ -618,7 +715,7 @@ if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&(location.proto
 /* ================= mount ================= */
 const MOUNT={geoconvert:renderConvert,xyz2cad:renderXC,geoformats:renderFmt};
 function mount(){let el=document.getElementById('webtool');const main=document.getElementById('tool-content');if(!el&&main){const sec=document.createElement('section');sec.className='shell webtool-wrap';sec.innerHTML='<div id="webtool"></div>';const hero=main.querySelector('.tool-hero');hero?hero.after(sec):main.prepend(sec);el=sec.firstChild}const id=document.body.dataset.tool;if(el&&MOUNT[id]){MOUNT[id](el);installBar()}}
-window.TPWeb={mount,_test:{FMT:typeof FMT!=='undefined'?FMT:null,parseText,parseAngle,num,guessRoles,buildDXF,buildKML,resolve,makeTx,CRS,dms,readXlsx,tfList,TF,epsgOf}};
+window.TPWeb={mount,_test:{f2fRuns,buildTIN,buildContours,layoutLabels,buildLandXML,buildPNEZD,GEOID,FMT:typeof FMT!=='undefined'?FMT:null,parseText,parseAngle,num,guessRoles,buildDXF,buildKML,resolve,makeTx,CRS,dms,readXlsx,tfList,TF,epsgOf}};
 document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0));
 })();
 /* keep the tool alive across language switches (tools.js re-renders the page) */

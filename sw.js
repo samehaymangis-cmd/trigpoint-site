@@ -1,7 +1,7 @@
 /* Trigpoint Studio service worker — lets the two online tools work offline once opened or installed.
    Pages: network first (always fresh when online). Versioned JS/CSS, vendor libs, icons, fonts: cache first.
    Everything else (other pages, map tiles, the counter) goes straight to the network. */
-const V='tp-tools-v2';
+const V='tp-tools-v3';
 const PAGES=['/tools/geoconvert','/tools/xyz2cad','/tools/geoformats'];
 const EXTRA=['/assets/vendor/leaflet/leaflet.css','/assets/vendor/leaflet/leaflet.js','/favicon.svg','/assets/pwa/geoconvert-any-192.png','/assets/pwa/xyz2cad-any-192.png','/assets/pwa/geoformats-any-192.png','/assets/vendor/openlocationcode.js'];
 async function precache(){const c=await caches.open(V);
