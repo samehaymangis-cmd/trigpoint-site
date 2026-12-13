@@ -443,9 +443,23 @@ function bindXC(root){const re=()=>renderXC(root);const top=root._top,bot=root._
  bot.querySelector('[data-act="kml"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length||!XC.src.id)return;download(base()+'.kml',buildKML(R.pts.filter(p=>Number.isFinite(p.lat)),base(),XC.o.join),'application/vnd.google-earth.kml+xml');count('dl:tool:xyz2cad')});
  bot.querySelector('[data-act="csv"]')?.addEventListener('click',()=>{const R=XC.res;if(!R||!R.pts.length)return;download(base()+'-clean.csv','﻿'+['ID,X,Y,Z,Code'].concat(R.pts.map(p=>[p.id,fx(p.x,3),fx(p.y,3),Number.isFinite(p.z)?p.z:'',p.code].map(csvCell).join(','))).join('\r\n'),'text/csv;charset=utf-8');count('dl:tool:xyz2cad')})}
 
+/* ================= install as an app (PWA) ================= */
+Object.assign(T.ar,{instH:'اشتغل بيها من غير إنترنت',instP:'ثبّت الأداة على جهازك كتطبيق: أيقونة على الشاشة، وتفتح وتشتغل حتى في موقع العمل بدون نت.',instB:'⬇ ثبّت الأداة',instIOS:'على آيفون وآيباد: اضغط زر المشاركة ⎋ ثم «إضافة إلى الشاشة الرئيسية».',instOther:'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',instOk:'✓ الأداة مثبّتة على جهازك وتعمل بدون إنترنت.',instDone:'تم التثبيت ✓'});
+Object.assign(T.en,{instH:'Use it without internet',instP:'Install the tool as an app: an icon on your screen that opens and works even on site with no connection.',instB:'⬇ Install the tool',instIOS:'On iPhone and iPad: tap Share ⎋, then “Add to Home Screen”.',instOther:'From the browser menu ⋮ choose “Install app” or “Add to Home screen”.',instOk:'✓ Installed on this device and works offline.',instDone:'Installed ✓'});
+let deferredPrompt=null,installed=false;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installBar()});
+window.addEventListener('appinstalled',()=>{installed=true;deferredPrompt=null;installBar()});
+const standalone=()=>window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installBar(){const el=document.getElementById('webtool');if(!el)return;let bar=document.getElementById('wt-install');if(!bar){bar=document.createElement('div');bar.id='wt-install';bar.className='wt-install';el.parentNode.insertBefore(bar,el)}
+ if(standalone()){bar.innerHTML=`<p class="wt-ok">${t('instOk')}</p>`;return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ bar.innerHTML=`<div class="wt-inst-ico">📲</div><div><b>${t('instH')}</b><p>${t('instP')}</p>${installed?'':deferredPrompt?'':`<small>${ios?t('instIOS'):t('instOther')}</small>`}</div>${installed?`<span class="wt-inst-done">${t('instDone')}</span>`:deferredPrompt?`<button type="button" class="button button-lime" data-install>${t('instB')}</button>`:''}`;
+ bar.querySelector('[data-install]')?.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();const r=await deferredPrompt.userChoice;if(r&&r.outcome==='accepted'){installed=true;count('dl:tool:'+document.body.dataset.tool)}deferredPrompt=null;installBar()})}
+if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost'){if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+
 /* ================= mount ================= */
 const MOUNT={geoconvert:renderConvert,xyz2cad:renderXC};
-function mount(){let el=document.getElementById('webtool');const main=document.getElementById('tool-content');if(!el&&main){const sec=document.createElement('section');sec.className='shell webtool-wrap';sec.innerHTML='<div id="webtool"></div>';const hero=main.querySelector('.tool-hero');hero?hero.after(sec):main.prepend(sec);el=sec.firstChild}const id=document.body.dataset.tool;if(el&&MOUNT[id])MOUNT[id](el)}
+function mount(){let el=document.getElementById('webtool');const main=document.getElementById('tool-content');if(!el&&main){const sec=document.createElement('section');sec.className='shell webtool-wrap';sec.innerHTML='<div id="webtool"></div>';const hero=main.querySelector('.tool-hero');hero?hero.after(sec):main.prepend(sec);el=sec.firstChild}const id=document.body.dataset.tool;if(el&&MOUNT[id]){MOUNT[id](el);installBar()}}
 window.TPWeb={mount,_test:{parseText,parseAngle,num,guessRoles,buildDXF,buildKML,resolve,makeTx,CRS,dms,readXlsx}};
 document.addEventListener('DOMContentLoaded',()=>setTimeout(mount,0));
 })();

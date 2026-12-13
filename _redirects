@@ -1,0 +1,7 @@
+# Excel tools replaced by the online versions (13 Dec 2026)
+/tools/excel2cad        /tools/xyz2cad     301
+/tools/excel2cad.html   /tools/xyz2cad     301
+/tools/coordconv        /tools/geoconvert  301
+/tools/coordconv.html   /tools/geoconvert  301
+/assets/tools/Trigpoint-Excel-to-AutoCAD-Points.zip  /tools/xyz2cad     301
+/assets/tools/Coordinate-Converter-Excel.zip         /tools/geoconvert  301

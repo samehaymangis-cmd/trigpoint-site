@@ -203,3 +203,6 @@
 .wt-srcbox{background:#f6f8f4;border:1px solid #e3e9e1;border-radius:14px;padding:14px;display:grid;gap:8px}.wt-srcbox .wt-crs-side{background:#fff}
 .wt-bot{gap:12px}
 @media(max-width:760px){.wt-map-el{height:360px}.cad-view{height:380px}}
+.wt-install{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#124735,#1f644b);color:#fff;border-radius:18px;padding:14px 18px;margin-bottom:14px}.wt-install b{font-size:15px}.wt-install p{margin:2px 0 0;color:#d5e3da;font-size:13px;line-height:1.7}.wt-install small{display:block;margin-top:4px;color:var(--lime);font-size:12px}
+.wt-install>div:nth-child(2){flex:1}.wt-inst-ico{font-size:30px}.wt-install .button{white-space:nowrap}.wt-inst-done{color:var(--lime);font-weight:700}.wt-install .wt-ok{flex:1}
+@media(max-width:760px){.wt-install{flex-wrap:wrap}.wt-install .button{width:100%}.wt-inst-ico{display:none}}
