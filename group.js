@@ -32,6 +32,7 @@ function groupOut(){const o=document.getElementById('grp-out');if(!o)return;cons
 function renderGroup(el){el.innerHTML=groupHTML();groupOut()}
 function decorateGroup(){
  if(document.body.dataset.page==='home'){let g=document.getElementById('group-section');if(!g){g=document.createElement('section');g.id='group-section';g.className='shell group-section';const b=document.getElementById('bundle-section');if(b)b.after(g);else document.getElementById('apps')?.appendChild(g);const w=document.createElement('div');w.id='group';g.before(w)}renderGroup(g)}
+ if(typeof spotNow==='function'&&spotNow()!=='group'){document.querySelectorAll('.group-tip').forEach(x=>x.remove());return}
  document.querySelectorAll('.buy-actions').forEach(ba=>{let t=ba.parentElement.querySelector('.group-tip');if(!t){t=document.createElement('a');t.className='group-tip';t.href='./#group';ba.after(t)}t.innerHTML=`👥 ${gt('tip')} · <u>${gt('tipLink')}</u>`});
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-grp-app]');if(a){GS.app=a.dataset.grpApp;document.querySelectorAll('[data-grp-app]').forEach(b=>b.classList.toggle('on',b===a));groupOut();return}

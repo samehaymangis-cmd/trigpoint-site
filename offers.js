@@ -3,6 +3,11 @@
    All offers are handled manually on WhatsApp: none stacks with another; the largest discount applies. */
 const SEASON={id:'ramadan-eid-1448',start:'2027-02-27',end:'2027-03-12',eidFrom:'2027-03-09',tz:'+03:00',tiers:{1:30,2:40,3:50}};
 /* dates are astronomical forecasts (Ramadan 1448 ≈ 8 Feb 2027, Eid al-Fitr 9–10 Mar 2027); adjust here if the moon sighting shifts them */
+/* Spotlight calendar: one offer in focus at a time, with quiet gaps between.
+   Permanent offers stay available (assistant, FAQ, "All offers") but are not pushed outside their window. */
+const SPOT_CAL=[{id:'student',from:'2026-12-15',to:'2027-01-10'},{id:'group',from:'2027-01-21',to:'2027-02-10'},{id:'season',from:SEASON.start,to:SEASON.end},{id:'invite',from:'2027-04-05',to:'2027-04-25'},{id:'student',from:'2027-06-01',to:'2027-06-30'},{id:'group',from:'2027-09-05',to:'2027-09-25'}];
+function spotNow(){let q='';try{q=new URLSearchParams(location.search).get('spot')||''}catch{}if(q)return q==='none'?null:q;if(seasonState())return 'season';
+ const n=Date.now();const c=SPOT_CAL.find(x=>n>=new Date(x.from+'T00:00:00'+SEASON.tz).getTime()&&n<=new Date(x.to+'T23:59:59'+SEASON.tz).getTime());return c?c.id:null}
 function seasonState(){let q='';try{q=new URLSearchParams(location.search).get('preview')||''}catch{}
  const now=q==='ramadan'?new Date(SEASON.start+'T12:00:00'+SEASON.tz):q==='eid'?new Date(SEASON.eidFrom+'T12:00:00'+SEASON.tz):new Date();
  const s=new Date(SEASON.start+'T00:00:00'+SEASON.tz),e=new Date(SEASON.end+'T23:59:59'+SEASON.tz),eid=new Date(SEASON.eidFrom+'T00:00:00'+SEASON.tz);
@@ -60,6 +65,13 @@ function decorateOffers(){
  if(st&&typeof BUNDLE==='object'){Object.assign(BUNDLE,SEASON.tiers)}
  if(document.body.dataset.page==='home'){
   let o=document.getElementById('offers-section');if(!o){o=document.createElement('section');o.id='offers-section';o.className='section shell offers-section';const g=document.getElementById('group-section');if(g)g.after(o);else document.getElementById('faq')?.before(o)}o.innerHTML=offersHTML();
+  const sp=spotNow();const MORE={ar:'كل العروض المتاحة',ur:'تمام دستیاب آفرز',en:'All available offers',tr:'Tüm teklifler',fr:'Toutes les offres',de:'Alle Angebote',es:'Todas las ofertas'};
+  let more=document.getElementById('more-offers');if(!more){more=document.createElement('details');more.id='more-offers';more.className='shell more-offers';o.before(more)}more.innerHTML=`<summary>🏷️ ${MORE[currentLang]||MORE.en}</summary>`;
+  const g=document.getElementById('group-section');
+  if(sp==='group'){if(g)more.before(g)}else if(g)more.appendChild(g);
+  more.appendChild(o);
+  if(sp==='student'||sp==='invite'){const i=sp==='student'?2:0;const x=ot('o')[i];let b=document.getElementById('spot-section');if(!b){b=document.createElement('section');b.id='spot-section';b.className='shell season-section';more.before(b)}b.innerHTML=`<div class="season-card spot-${sp}"><div><span class="section-kicker">${x.ic} ${ot('kicker')}</span><h2>${x.t} — <em>${x.b}</em></h2><p>${x.d}</p></div><div><button type="button" class="button button-lime" data-offer-wa="${i}">${x.cta} <span>→</span></button></div></div>`}else document.getElementById('spot-section')?.remove();
+  more.style.display=sp==='season'?'none':'';
   let s=document.getElementById('season-section');if(st){if(!s){s=document.createElement('section');s.id='season-section';s.className='shell season-section';const t=document.getElementById('trust-wrap');(t||document.querySelector('.hero'))?.after(s)}s.innerHTML=seasonHTML(st)}else if(s)s.remove();
   const camp=document.querySelector('.campaign');if(camp&&st){const b=camp.querySelector('.offer-badge');if(b)b.textContent='−'+SEASON.tiers[1]+'%';const tt=camp.querySelector('[data-i="offerTitle"]');if(tt)tt.textContent=ot('s')[st.phase].b;const link=camp.querySelector('a');if(link)link.setAttribute('href','#season-section')}}
  if(st){let bar=document.getElementById('season-bar');if(!bar){bar=document.createElement('a');bar.id='season-bar';bar.className='season-bar';bar.href=(document.body.dataset.page==='home'?'':'./')+'#season-section';document.body.prepend(bar)}const T=SEASON.tiers;bar.textContent=`${ot('s')[st.phase].b} · −${T[1]}% / −${T[2]}% / −${T[3]}%`}
@@ -75,4 +87,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-offer-wa]'
  const _rc=refreshCartUI;refreshCartUI=function(){_rc();cartOfferFields()};
  const _sl=setLanguage;setLanguage=function(l,s=true){_sl(l,s);decorateOffers();cartOfferFields()};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',decorateOffers);else decorateOffers();
+ window.addEventListener('load',()=>setTimeout(()=>{decorateOffers();if(typeof decorateGroup==='function')decorateGroup()},60));
 })();

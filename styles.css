@@ -244,3 +244,5 @@
 .cart-code-l[hidden]{display:none}
 @media(max-width:720px){.offer-grid{grid-template-columns:1fr}.season-card{grid-template-columns:1fr;padding:22px 20px}}
 .grp-res.one{grid-template-columns:1fr}
+.more-offers{margin-top:22px;border:1px solid #e3e6ea;border-radius:16px;background:#fff;padding:0}.more-offers>summary{cursor:pointer;padding:16px 20px;font-weight:800;font-size:15px;list-style:none}.more-offers>summary::-webkit-details-marker{display:none}.more-offers>summary:after{content:"▾";float:inline-end;opacity:.6}.more-offers[open]>summary:after{content:"▴"}.more-offers .group-section{margin:0 14px 14px}.more-offers .offers-section{padding:10px 18px 18px;margin:0}
+.season-card.spot-student{background:linear-gradient(135deg,#0b3a5c,#1a6fa0 60%,#2fa3a0)}.season-card.spot-invite{background:linear-gradient(135deg,#3a0d2e,#8a2a5c 60%,#d46a3c)}.season-card .button{justify-self:start}
