@@ -5,3 +5,14 @@
 /tools/coordconv.html   /tools/geoconvert  301
 /assets/tools/Trigpoint-Excel-to-AutoCAD-Points.zip  /tools/xyz2cad     301
 /assets/tools/Coordinate-Converter-Excel.zip         /tools/geoconvert  301
+# Old LISP zips replaced by the Trigpoint Edition packages
+/assets/tools/ECoor-Extract-Coordinates.zip   /tools/ecoor    301
+/assets/tools/POA1-Coordinates-Table.zip      /tools/poa      301
+/assets/tools/AreaRon-Polyline-Areas.zip      /tools/arearon  301
+/assets/tools/Auto-Dim-Polylines.zip          /tools/autodim  301
+/assets/tools/DrawGrid-Survey-Grid.zip        /tools/dgrid    301
+/assets/tools/Trigpoint-GeoKML-Export.zip     /tools/geokml   301
+/assets/tools/Trigpoint-KML-DWG-for-AutoCAD-LT.zip  /tools/kml  301
+/assets/tools/Trigpoint-LEGEND-Map-Legend.zip /tools/legend   301
+/assets/tools/Trigpoint-SOSA-Arabic-Text.zip  /tools/sosa     301
+/assets/tools/DWG-KML-VLX.zip                 /tools/dwgkmlvlx 301

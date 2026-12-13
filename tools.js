@@ -4,36 +4,36 @@ window.FREE_TOOLS = [
   ar:['محوّل الإحداثيات أونلاين','UTM والأحزمة المصرية وأنظمة الخليج، لنقطة أو لملف كامل'],en:['Online coordinate converter','UTM, Egypt belts and Gulf systems, for one point or a whole file']},
  {id:'xyz2cad',own:true,featured:true,web:true,cat:'excel',app:'waypoint107',cmds:['Online'],compat:'AutoCAD · LT · Civil 3D · BricsCAD',size:'',
   ar:['من الإكسل إلى الأوتوكاد أونلاين','ارفع ملف النقاط واحصل على DXF بالأرقام والمناسيب والطبقات'],en:['Excel to AutoCAD online','Upload survey points and get a DXF with IDs, levels and layers']},
- {id:'legend',own:true,featured:true,cat:'lisp',app:'benchmark-gisp',zip:'Trigpoint-LEGEND-Map-Legend.zip',size:'43 KB',cmds:['LEGEND','EXPORTLAYERS','SOSA_CHART'],compat:'AutoCAD 2007+ · LT 2024+',
+ {id:'legend',own:true,featured:true,cat:'lisp',app:'benchmark-gisp',zip:'Trigpoint-LEGEND-Map-Legend-v5.9.1.zip',size:'43 KB',cmds:['LEGEND','EXPORTLAYERS','SOSA_CHART'],compat:'AutoCAD 2007+ · LT 2024+',
   ar:['مفتاح الخريطة التلقائي (LEGEND)','ينشئ مفتاح خريطة ثنائي اللغة عربي/إنجليزي من طبقات الرسم في ثوانٍ، مع لوحة فحص للجودة وترجمة تلقائية وتصدير الطبقات إلى CSV.'],
   en:['Automatic map legend (LEGEND)','Builds a bilingual Arabic/English map legend from your drawing layers in seconds, with a QA panel, auto translation and layer export to CSV.']},
- {id:'kml',own:true,featured:true,cat:'gis',app:'benchmark-gisp',zip:'Trigpoint-KML-DWG-for-AutoCAD-LT.zip',size:'24 KB',cmds:['ILT','KML2DWG','DWG2KML'],compat:'AutoCAD LT 2024+ · AutoCAD',
+ {id:'kml',own:true,featured:true,cat:'gis',app:'benchmark-gisp',zip:'Trigpoint-KML-DWG-for-AutoCAD-LT-2026-12.zip',size:'23 KB',cmds:['ILT','KML2DWG','DWG2KML'],compat:'AutoCAD LT 2024+ · AutoCAD',
   ar:['KML ↔ DWG وShapefile','استيراد ملفات Google Earth للأوتوكاد وتصدير الرسم إلى KML وShapefile، بواجهة عربية، ويدعم UTM وأحزمة مصر 1907 (الأحمر والبنفسجي والأزرق). يعمل حتى على AutoCAD LT.'],
   en:['KML ↔ DWG and Shapefile','Import Google Earth KML into AutoCAD and export drawings to KML and Shapefile, with an Arabic dialog. Supports UTM and the Egypt 1907 belts. Works even on AutoCAD LT.']},
- {id:'sosa',own:true,featured:true,credit:'م. تامر الشوادفي · Eng. Tamer Elshawadfy',cat:'lisp',app:'benchmark-gisp',zip:'Trigpoint-SOSA-Arabic-Text.zip',size:'47 KB',cmds:['SOSA','SOSAFIX','SOSASEND'],compat:'AutoCAD',
+ {id:'sosa',own:true,featured:true,credit:'م. تامر الشوادفي',creditEn:'Eng. Tamer Elshawadfy',cat:'lisp',app:'benchmark-gisp',zip:'Trigpoint-SOSA-Arabic-Text-2026-12.zip',size:'43 KB',cmds:['SOSA','SOSAFIX','SOSASEND'],compat:'AutoCAD',
   ar:['الكتابة بخط SOSA بسهولة','اكتب بالعربي عادي وتظهر الكتابة بخط SOSA.SHX الأصلي متصلة صحيحًا، ويقرؤها أي جهاز عليه الخط. الخط مرفق.'],
   en:['Arabic SOSA text, the easy way','Type Arabic normally and get the original SOSA.SHX font, correctly joined and readable anywhere the font exists. Font included.']},
- {id:'geokml',own:true,credit:'م. تامر الشوادفي · Eng. Tamer Elshawadfy',cat:'gis',app:'benchmark-gisp',zip:'Trigpoint-GeoKML-Export.zip',size:'4 KB',cmds:['GEOKML'],compat:'AutoCAD',
-  ar:['تصدير سريع إلى Google Earth','حدّد النقاط والخطوط والمضلعات (UTM) فتُفتح مباشرة في Google Earth كملف KML.'],
-  en:['Quick export to Google Earth','Select points, lines and polygons (UTM) and open them straight in Google Earth as KML.']},
- {id:'dwgkmlvlx',cat:'gis',app:'benchmark-gisp',zip:'DWG-KML-VLX.zip',size:'180 KB',cmds:['APPLOAD'],compat:'AutoCAD',credit:'—',
+ {id:'geokml',own:true,credit:'م. تامر الشوادفي + Trigpoint Studio',creditEn:'Eng. Tamer Elshawadfy + Trigpoint Studio',cat:'gis',app:'benchmark-gisp',zip:'Trigpoint-GeoKML-v2.zip',size:'5 KB',cmds:['GEOKML'],compat:'AutoCAD 2021+ · LT 2024+',
+  ar:['GeoKML v2: تصدير دقيق إلى Google Earth','حدّد النقاط والخطوط والمضلعات والدوائر (UTM) فتُفتح في Google Earth، كل طبقة في مجلد، بدقة أفضل من 1 مم.'],
+  en:['GeoKML v2: accurate export to Google Earth','Select points, lines, polygons and circles (UTM) and open them in Google Earth, one folder per layer, better than 1 mm.']},
+ {id:'dwgkmlvlx',cat:'gis',app:'benchmark-gisp',zip:'DWG-KML-VLX-community.zip',size:'180 KB',cmds:['APPLOAD'],compat:'AutoCAD',credit:'غير معروف (يُعتقد أن اسمها الأصلي IRT)',creditEn:'Unknown (believed to be IRT)',
   ar:['DWG ↔ KML (نسخة VLX)','أداة متداولة ومجرّبة لتحويل الرسم من الأوتوكاد إلى Google Earth والعكس. حمّلها بـ APPLOAD وتابع سطر الأوامر. للأوتوكاد الكامل.'],
   en:['DWG ↔ KML (VLX edition)','A widely used tool to convert AutoCAD drawings to Google Earth KML and back. Load it with APPLOAD and follow the command line. Full AutoCAD.']},
- {id:'ecoor',cat:'lisp',app:'waypoint107',zip:'ECoor-Extract-Coordinates.zip',size:'8 KB',cmds:['COOR','COORN','COORNP','COORT'],compat:'AutoCAD',credit:'Vladimir Azarko (VVA) · CADTutor',
-  ar:['استخراج الإحداثيات (ECoor)','صدّر إحداثيات النقاط والبولي لاين إلى Excel أو ملف نصي، مع ترقيم النقاط على الرسم.'],
-  en:['Extract coordinates (ECoor)','Export point and polyline coordinates to Excel or a text file, numbering the points on the drawing.']},
- {id:'poa',cat:'lisp',app:'baseline-pmp',zip:'POA1-Coordinates-Table.zip',size:'2 KB',cmds:['POA1'],compat:'AutoCAD',
-  ar:['جدول إحداثيات الحدود','ارسم الضلع بين نقطتين واكتب إحداثياتهما على الرسم وفي جدول مرقّم.'],
-  en:['Boundary coordinate table','Draw the side between two points, label their coordinates and build a numbered table.']},
- {id:'arearon',cat:'lisp',app:'baseline-pmp',zip:'AreaRon-Polyline-Areas.zip',size:'3 KB',cmds:['AREARON'],compat:'AutoCAD',credit:'Ronald Maneja · Cadalyst',
-  ar:['كتابة المساحات تلقائيًا','يكتب مساحة كل قطعة (بولي لاين مغلق) داخلها على طبقة مستقلة، لعدد كبير من القطع مرة واحدة.'],
-  en:['Write areas automatically','Writes the area of every closed polyline inside it, on its own layer, for many plots at once.']},
- {id:'autodim',cat:'lisp',app:'baseline-pmp',zip:'Auto-Dim-Polylines.zip',size:'3 KB',cmds:['AD'],compat:'AutoCAD',credit:'Stefan M. · KimProjects',
-  ar:['أبعاد الأضلاع تلقائيًا','أبعاد لكل أضلاع البولي لاين من رأس إلى رأس، مع أطوال الأقواس.'],
-  en:['Automatic side dimensions','Dimensions every polyline side vertex to vertex, including arc lengths.']},
- {id:'dgrid',cat:'lisp',app:'waypoint107',zip:'DrawGrid-Survey-Grid.zip',size:'3 KB',cmds:['DGRID'],compat:'AutoCAD',credit:'SurveyDrawing.net',
-  ar:['شبكة الإحداثيات (Grid)','ارسم شبكة إحداثيات بالفترة التي تختارها مع كتابة القيم على الأطراف للوحات المساحية.'],
-  en:['Coordinate grid','Draw a coordinate grid at your interval with edge labels for survey sheets.']}
+ {id:'ecoor',own:true,cat:'lisp',app:'waypoint107',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPCOORD'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من ECoor (Vladimir Azarko)',creditEn:'Trigpoint Studio · inspired by ECoor (Vladimir Azarko)',
+  ar:['استخراج الإحداثيات (TPCOORD)','ترقيم النقاط ورؤوس البولي لاين والبلوكات على الرسم، مع جدول إحداثيات وملف CSV للإكسل.'],
+  en:['Extract coordinates (TPCOORD)','Number points, polyline vertices and blocks on the drawing, with a coordinate table and a CSV for Excel.']},
+ {id:'poa',own:true,cat:'lisp',app:'baseline-pmp',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPXY'],credit:'Trigpoint Studio · مستوحاة من POA1',creditEn:'Trigpoint Studio · inspired by POA1',compat:'AutoCAD 2015+ · LT 2024+',
+  ar:['كتابة إحداثيات النقاط (TPXY)','اختر النقاط واكتب E و N بجوار كل نقطة بخط إشارة، ثم جدول إحداثيات مرقّم.'],
+  en:['Label point coordinates (TPXY)','Pick points and write E / N next to each with a leader, then a numbered coordinate table.']},
+ {id:'arearon',own:true,cat:'lisp',app:'baseline-pmp',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPAREA'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من AreaRon (Ronald Maneja)',creditEn:'Trigpoint Studio · inspired by AreaRon (Ronald Maneja)',
+  ar:['مساحات القطع تلقائيًا (TPAREA)','رقم كل قطعة ومساحتها داخلها بالمتر المربع أو الفدان والقيراط والسهم، مع جدول وإجمالي، وحساب دقيق للأقواس.'],
+  en:['Lot areas automatically (TPAREA)','Each lot number and area inside it, in m² or feddan-qirat-sahm, with a table and total, arcs computed exactly.']},
+ {id:'autodim',own:true,cat:'lisp',app:'baseline-pmp',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPDIM'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من AutoDimension (Stefan M.)',creditEn:'Trigpoint Studio · inspired by AutoDimension (Stefan M.)',
+  ar:['أطوال الأضلاع تلقائيًا (TPDIM)','طول كل ضلع كنص مقروء أو كأبعاد Aligned، خارج القطعة أو داخلها، وطول القوس للأقواس.'],
+  en:['Side lengths automatically (TPDIM)','Every side length as readable text or aligned dimensions, outside or inside the lot, with arc lengths.']},
+ {id:'dgrid',own:true,cat:'lisp',app:'waypoint107',zip:'Trigpoint-Survey-Tools-v1.1.zip',size:'10 KB',cmds:['TPGRID'],compat:'AutoCAD 2015+ · LT 2024+',credit:'Trigpoint Studio · مستوحاة من DrawGrid (SurveyDrawing.net)',creditEn:'Trigpoint Studio · inspired by DrawGrid (SurveyDrawing.net)',
+  ar:['شبكة الإحداثيات (TPGRID)','شبكة إحداثيات بخطوط كاملة أو علامات + بالفترة التي تختارها، مع كتابة E و N على الأطراف.'],
+  en:['Coordinate grid (TPGRID)','A coordinate grid with full lines or + marks at your interval, with E / N labels on the edges.']}
 ];
 
 if(typeof APPS!=='undefined')APPS.forEach(a=>{a.icon='assets/icons/'+a.id+'.png'});
@@ -65,7 +65,7 @@ function actionBtn(t,small){const cls=`button button-dark ${small?'button-small'
  if(t.web)return `<a class="${cls} tool-web" href="${toolPage(t)}#webtool">▶ ${tt('useOnline')}</a>`;
  return t.kind==='ext'?`<a class="${cls}" href="${t.url}" target="_blank" rel="noopener" data-ext="${t.id}">↗ ${tt('official')}</a>`:`<a class="${cls}" href="${toolHref(t)}" download data-tool="${t.id}">↓ ${tt('dl')}</a>`}
 function toolCardHTML(t,compact){t=t.kind?t:{...t,kind:'own'};const [h,d]=toolTxt(t);const a=appOf(t);
- return `<article class="tool-card${t.kind==='ext'?' is-ext':''}" data-cat="${t.cat}"><a class="tool-cover" href="${toolPage(t)}"><img loading="lazy" src="${cover(t)}" alt="${h}"></a><div class="tool-top"><span class="tool-ico tool-${t.cat}">${TOOL_ICON[t.cat]||'◎'}</span><span class="tool-cat">${tt(t.cat)}</span>${t.own?'<span class="tool-own">Trigpoint</span>':''}${t.kind==='ext'?`<span class="tool-lic">${t.license}</span>`:''}</div><h3><a href="${toolPage(t)}">${h}</a></h3><p>${d}</p>${compact?'':(t.kind==='ext'?`<div class="tool-meta"><span>${tt('by')}: ${t.maker}</span><span dir="ltr">${t.platform}</span></div>`:(t.web?`<div class="tool-meta"><span class="tool-online">● ${tt('online')}</span><span dir="ltr">${t.compat}</span>`:`<div class="tool-meta"><span dir="ltr">${t.compat}</span><span>ZIP · ${t.size}</span>`)+`${t.credit&&t.credit!=='—'?`<span>${tt('by')}: ${t.credit}</span>`:''}</div>`)}${a?`<a class="tool-app" href="${assetUrl(a.slug)}"><img src="${assetUrl(a.icon||a.image)}" alt="">${a.name}</a>`:''}<div class="tool-acts">${actionBtn(t,true)}<a class="text-link" href="${toolPage(t)}">${tt('details')} <span>↗</span></a></div></article>`}
+ return `<article class="tool-card${t.kind==='ext'?' is-ext':''}" data-cat="${t.cat}"><a class="tool-cover" href="${toolPage(t)}"><img loading="lazy" src="${cover(t)}" alt="${h}"></a><div class="tool-top"><span class="tool-ico tool-${t.cat}">${TOOL_ICON[t.cat]||'◎'}</span><span class="tool-cat">${tt(t.cat)}</span>${t.own?'<span class="tool-own">Trigpoint</span>':''}${t.kind==='ext'?`<span class="tool-lic">${t.license}</span>`:''}</div><h3><a href="${toolPage(t)}">${h}</a></h3><p>${d}</p>${compact?'':(t.kind==='ext'?`<div class="tool-meta"><span>${tt('by')}: ${t.maker}</span><span dir="ltr">${t.platform}</span></div>`:(t.web?`<div class="tool-meta"><span class="tool-online">● ${tt('online')}</span><span dir="ltr">${t.compat}</span>`:`<div class="tool-meta"><span dir="ltr">${t.compat}</span><span>ZIP · ${t.size}</span>`)+`${t.credit&&t.credit!=='—'?`<span>${tt('by')}: ${isAr()?t.credit:(t.creditEn||t.credit)}</span>`:''}</div>`)}${a?`<a class="tool-app" href="${assetUrl(a.slug)}"><img src="${assetUrl(a.icon||a.image)}" alt="">${a.name}</a>`:''}<div class="tool-acts">${actionBtn(t,true)}<a class="text-link" href="${toolPage(t)}">${tt('details')} <span>↗</span></a></div></article>`}
 
 /* ============ pop-up after a download / official link ============ */
 function toolModal(t,ext){const app=appOf(t);if(!app)return;const P=APP_PROMO[app.id][isAr()?'ar':'en'];const others=APPS.filter(a=>a.id!==app.id);
@@ -102,7 +102,7 @@ function renderToolsPage(){const main=document.getElementById('tools-content');i
 /* ============ single tool page ============ */
 function renderToolPage(){const main=document.getElementById('tool-content');if(!main)return;const t=findTool(document.body.dataset.tool);if(!t)return;const d=doc(t.id);const app=appOf(t);
  const rel=ALL_TOOLS().filter(x=>x.id!==t.id).sort((a,b)=>((b.app===t.app)+(b.cat===t.cat)*2)-((a.app===t.app)+(a.cat===t.cat)*2)).slice(0,3);
- const meta=t.web?[[tt('plat'),tt('webPlat')],[tt('outputs'),t.id==='xyz2cad'?'DXF · KML · CSV':'CSV · DXF · KML'],[tt('by'),'Trigpoint Studio']]:t.kind==='ext'?[[tt('by'),t.maker],[tt('lic'),t.license],[tt('plat'),t.platform]]:[[tt('cmd'),t.cmds.join(' · ')],[tt('plat'),t.compat],['ZIP',t.size]].concat(t.credit&&t.credit!=='—'?[[tt('by'),t.credit]]:[]);
+ const meta=t.web?[[tt('plat'),tt('webPlat')],[tt('outputs'),t.id==='xyz2cad'?'DXF · KML · CSV':'CSV · DXF · KML'],[tt('by'),'Trigpoint Studio']]:t.kind==='ext'?[[tt('by'),t.maker],[tt('lic'),t.license],[tt('plat'),t.platform]]:[[tt('cmd'),t.cmds.join(' · ')],[tt('plat'),t.compat],['ZIP',t.size]].concat(t.credit&&t.credit!=='—'?[[tt('by'),isAr()?t.credit:(t.creditEn||t.credit)]]:[]);
  main.innerHTML=`<section class="tool-hero shell${t.web?' is-web':''}"><nav class="breadcrumbs"><a href="${assetUrl('tools.html')}">${tt('back')}</a><span>›</span><span>${d.t}</span></nav>
  <div class="tool-hero-grid"><div><span class="eyebrow"><span class="status-dot"></span>${tt('free')} · ${t.kind==='ext'?tt('extTool'):(t.own?tt('ourTool'):tt('commH'))}</span><h1>${d.t}</h1><p class="lead">${d.s}</p>
  <dl class="tool-facts">${meta.map(([k,v])=>`<div><dt>${k}</dt><dd dir="auto">${v}</dd></div>`).join('')}</dl>
