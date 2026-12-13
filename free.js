@@ -8,7 +8,7 @@ const FREE_MODE = true;
    primary:'drive' or 'github' decides which host the main button uses. */
 const MIRROR = {
   ready: true,
-  primary: 'drive',
+  primary: 'github',
   base: 'https://github.com/samehaymangis-cmd/trigpoint-downloads/releases/download/',
   files: {
     'waypoint107':    { tag: 'waypoint-2.9.1', android: 'Waypoint107-2.9.1.apk',     windows: 'Waypoint107-Setup-2.9.1.exe' },
