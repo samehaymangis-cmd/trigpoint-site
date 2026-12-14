@@ -56,7 +56,7 @@ const TOOL_ICON={lisp:'⌘',excel:'▦',gis:'◎',gnss:'⌖',drone:'✈',pm:'▤
 const APP_PROMO={
  'benchmark-gisp':{ar:['بتشتغل في GIS؟ أثبت خبرتك بشهادة GISP','Benchmark GISP: مسار من 54 درسًا وأكثر من 1,250 سؤالًا بشرح عربي، وأدوات تفاعلية للمساقط والداتوم.'],en:['Work in GIS? Prove it with the GISP','Benchmark GISP: 54 lessons, 1,250+ explained questions and interactive tools for projections and datums.']},
  'waypoint107':{ar:['المساحة بالدرون هي خطوتك الجاية','Waypoint 107: استعد لرخصة طيار الدرون في 7 دول بشرح عربي لكل سؤال، ومسار مهني في الفوتوجرامتري.'],en:['Drone surveying is your next step','Waypoint 107: prepare for the drone pilot licence in 7 countries, with every answer explained and a photogrammetry pro track.']},
- 'baseline-pmp':{ar:['من مهندس موقع إلى مدير مشروع','Baseline PMP: 1,926 سؤالًا و7 امتحانات كاملة، وأدوات تدير بها مشاريعك فعلًا.'],en:['From site engineer to project manager','Baseline PMP: 1,926 questions, 7 full mock exams and tools to actually run your projects.']}};
+ 'baseline-pmp':{ar:['من مهندس موقع إلى مدير مشروع','Baseline PMP: 1,926 سؤالًا و14 امتحانًا كاملًا، وأدوات تدير بها مشاريعك فعلًا.'],en:['From site engineer to project manager','Baseline PMP: 1,926 questions, 14 full mock exams and tools to actually run your projects.']}};
 const ALL_TOOLS=()=>[...(window.FREE_TOOLS||[]).map(t=>({...t,kind:'own'})),...(window.EXT_TOOLS||[]).map(t=>({...t,kind:'ext'}))];
 const findTool=id=>ALL_TOOLS().find(t=>t.id===id);
 const appOf=t=>APPS.find(a=>a.id===t.app);
