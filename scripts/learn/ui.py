@@ -122,3 +122,17 @@ APPS = {
             ['Tarayıcınızda çalışır; dosyanız yüklenmez', 'Excel, KML ve DXF olarak dışa aktarın'], 'GeoConvert’i açın'),
  }),
 }
+
+
+# Baseline follows PMI's new PMP exam outline (in effect from July 2026). Approved by the owner 2026-12-15.
+_PMP_NEW = {
+    'ar': 'متوافق مع مخطط امتحان PMP الجديد من PMI (يوليو 2026): الأشخاص 33% والعمليات 41% وبيئة الأعمال 26%',
+    'en': "Follows PMI's new PMP exam outline (July 2026): People 33%, Process 41%, Business Environment 26%",
+    'tr': "PMI'nın yeni PMP sınav çerçevesine uygun (Temmuz 2026): İnsanlar %33, Süreç %41, İş Ortamı %26",
+    'fr': "Conforme au nouveau référentiel de l’examen PMP de PMI (juillet 2026) : Personnes 33 %, Processus 41 %, Environnement d’affaires 26 %",
+    'de': "Entspricht dem neuen PMP-Prüfungsinhalt von PMI (Juli 2026): Menschen 33 %, Prozess 41 %, Geschäftsumfeld 26 %",
+    'es': "Sigue el nuevo esquema del examen PMP de PMI (julio de 2026): Personas 33 %, Procesos 41 %, Entorno empresarial 26 %",
+}
+for _l, _v in APPS['pmp']['text'].items():
+    _v['points'].insert(0, _PMP_NEW.get(_l, _PMP_NEW['en']))
+
