@@ -1,7 +1,7 @@
 # Free drone licence practice test (US FAA Part 107, Saudi GACA, UAE GCAA).
 # Every question is built from the regulation text it cites. They are practice questions, not official exam questions.
 C = '2026-12-15'
-REL = ['drone-rules-saudi-arabia', 'drone-rules-gulf', 'drone-rules-uae', 'drone-rules-egypt', 'drone-rules-usa', 'gsd-calculator']
+REL = ['drone-rules-saudi-arabia', 'drone-rules-gulf', 'drone-rules-uae', 'drone-rules-egypt', 'drone-rules-usa', 'drone-part-108-bvlos', 'gsd-calculator']
 from src import *
 SRC = [ECFR107, FAA_RPC, FAA_MATRIX, GACAR107, GACA_AC, GCAA_UAR]
 

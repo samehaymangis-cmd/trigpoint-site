@@ -102,7 +102,7 @@ GS = {
 }
 PAGES['gsd-calculator'] = {l: dict(title=t['title'], crumb=t['crumb'], desc=t['desc'], h1=t['h1'], eyebrow=t['eyebrow'], lead=t['lead'],
     body=t['body'].replace('{CALC}', gsd_calc(l)), faq=t['faq'], app='waypoint', checked=C, sources=[PIX4D],
-    related=['drone-practice-test', 'drone-rules-saudi-arabia', 'land-area-calculator']) for l, t in GS.items()}
+    related=['drone-practice-test', 'drone-gaussian-splatting', 'drone-rules-saudi-arabia', 'land-area-calculator']) for l, t in GS.items()}
 
 # ---------------- PERT calculator ----------------
 PL = {  # labels: O, M, P, E (beta), triangular, SD, variance, range 68, 95, 99.7, unit
