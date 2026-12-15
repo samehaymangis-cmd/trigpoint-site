@@ -20,7 +20,12 @@ BOXES = ['product-grid', 'steps-grid', 'product-content', 'tools-content', 'tool
 EN_META = {
     'index.html': ('Trigpoint Studio | Apps that make a difference',
                    'Trigpoint Studio: practical apps for PMP, GISP and drone license exam prep, plus free AutoCAD and GIS tools for surveyors and engineers.'),
-    'tools.html': (None, 'Free AutoCAD and GIS tools for surveyors and GIS engineers: map legend, KML to DWG, coordinate export, area labels, Arabic SOSA text and online coordinate converters. Free download, no sign-up.'),
+    'tools.html': (None, 'Free AutoCAD survey LISP and GIS tools for surveyors and GIS engineers: map legend, KML to DWG, coordinate export, area labels, Arabic SOSA text and online coordinate converters. Free download, no sign-up.'),
+    'products/benchmark-gisp.html': (None, 'GISP exam prep for 2027: lessons, GISP practice questions with explanations and interactive tools, in Arabic and English. Try it free.'),
+    'products/baseline-pmp.html': (None, "PMP exam simulator for 2026 on PMI's new outline, with full mock exams and scenario questions, plus offline PMP exam prep and a project workspace. Try it free."),
+    'products/waypoint107.html': (None, 'Prepare for the Saudi drone license exam and the FAA Part 107 test in Arabic, with practice tests, explanations and mapping tools. Free for Android and Windows.'),
+    'tools/geoconvert.html': (None, 'Free online coordinate converter: WGS84 to UTM, Egypt Red Belt and Purple Belt, and Saudi, UAE, Qatar and Kuwait systems, for one point or a whole Excel file.'),
+    'tools/xyz2cad.html': (None, 'Excel to AutoCAD DXF online: upload survey points from Excel or CSV and get a DXF with point numbers, levels, codes and one layer per code. Free, in your browser.'),
 }
 EN_PAGE = re.compile(r'^(?:|index\.html|tools\.html|tools/[a-z0-9-]+\.html|products/[a-z0-9-]+\.html)$')
 

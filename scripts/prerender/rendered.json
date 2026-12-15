@@ -119,7 +119,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "استعد لامتحان PMP، تدرب على أسئلة المواقف، وخطط لمشاريعك في مساحة عمل واحدة دون اتصال.",
-"title": "Baseline PMP | Trigpoint Studio"
+"title": "Baseline PMP: محاكي امتحان PMP 2026 والتحضير بدون إنترنت | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -134,7 +134,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "Prepare for the PMP exam, practice scenario questions and plan real projects in one offline workspace.",
-"title": "Baseline PMP | Trigpoint Studio"
+"title": "Baseline PMP: PMP Exam Simulator 2026 and Offline PMP Exam Prep | Trigpoint Studio"
 }
 },
 "products/benchmark-gisp.html": {
@@ -151,7 +151,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "تعلّم مفاهيم نظم المعلومات الجغرافية واستعد لاختبار GISP بالدروس والأسئلة والأدوات التفاعلية.",
-"title": "Benchmark GISP | Trigpoint Studio"
+"title": "Benchmark GISP: التحضير لاختبار GISP 2027 وأسئلة تدريبية | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -166,7 +166,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "Learn GIS concepts and prepare for the GISP exam with lessons, practice questions and interactive tools.",
-"title": "Benchmark GISP | Trigpoint Studio"
+"title": "Benchmark GISP: GISP Exam Prep 2027 and GISP Practice Questions | Trigpoint Studio"
 }
 },
 "products/waypoint107.html": {
@@ -183,7 +183,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "استعد لاختبار رخصة الدرون مع شروحات عربية واختبارات عملية وأدوات خرائط ومسار مهني جغرافي.",
-"title": "Waypoint 107 | Trigpoint Studio"
+"title": "Waypoint 107: اختبار رخصة الدرون في السعودية وPart 107 بالعربي | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -198,7 +198,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "Prepare for a drone license exam with Arabic explanations, practice tests, mapping tools and a geospatial career path.",
-"title": "Waypoint 107 | Trigpoint Studio"
+"title": "Waypoint 107: Saudi Drone License Exam and FAA Part 107 Prep in Arabic | Trigpoint Studio"
 }
 },
 "tools.html": {
@@ -219,7 +219,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "أدوات أونلاين وليسبات أوتوكاد من تطويرنا، ومعها مختارات احترافية مجانية لبرامج عالمية في المساحة وGNSS والدرون والليزر سكانر وإدارة المشاريع. كل أداة مشروحة بالعربي، بدون تسجيل.",
-"title": "أدوات مجانية للمساحين ومهندسي GIS | Trigpoint Studio"
+"title": "ليسبات أوتوكاد مساحية مجانية وأدوات GIS للمساحين | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -238,7 +238,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "Online tools and AutoCAD LISP routines we built, plus curated free professional software for surveying, GNSS, drones, laser scanning and project management. Every tool explained, no sign-up.",
-"title": "Free tools for surveyors and GIS engineers | Trigpoint Studio"
+"title": "Free AutoCAD Survey LISP and GIS Tools for Surveyors | Trigpoint Studio"
 }
 },
 "tools/arearon.html": {
@@ -619,7 +619,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "من WGS84 إلى UTM والحزام الأحمر والبنفسجي وأنظمة الخليج والعكس، لنقطة واحدة أو لآلاف النقاط",
-"title": "محوّل الإحداثيات أونلاين | Trigpoint Studio"
+"title": "محوّل الإحداثيات أونلاين: UTM والحزام الأحمر وأنظمة الخليج، مجانًا | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -638,7 +638,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "WGS84 ↔ UTM, Egypt belts and Gulf systems, for one point or thousands",
-"title": "Online coordinate converter | Trigpoint Studio"
+"title": "Coordinate Converter Online: UTM, Egypt Red Belt and Gulf Systems (Free) | Trigpoint Studio"
 }
 },
 "tools/geoformats.html": {
@@ -1299,7 +1299,7 @@
 "errors": [],
 "htmlLang": "ar",
 "lead": "ارفع ملف نقاط الرفع وخذ ملف DXF جاهزًا: نقاط وأرقام ومناسيب وأكواد، وطبقة لكل كود",
-"title": "من الإكسل إلى الأوتوكاد أونلاين | Trigpoint Studio"
+"title": "من الإكسل إلى الأوتوكاد DXF أونلاين: نقاط الرفع المساحي، مجانًا | Trigpoint Studio"
 },
 "en": {
 "boxes": {
@@ -1318,7 +1318,7 @@
 "errors": [],
 "htmlLang": "en",
 "lead": "Upload survey points and get a ready DXF: points, IDs, levels and codes, one layer per code",
-"title": "Excel to AutoCAD online | Trigpoint Studio"
+"title": "Excel to AutoCAD DXF Online: Survey Points to DXF (Free) | Trigpoint Studio"
 }
 }
 }

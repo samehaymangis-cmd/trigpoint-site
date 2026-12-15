@@ -102,7 +102,7 @@ function renderToolsPage(){const main=document.getElementById('tools-content');i
  ${appInlineHTML(APPS.find(a=>a.id==='waypoint107'))}
  <div class="tool-group"><h2 class="tool-h">${tt('commH')}</h2><p class="tool-note">${tt('commP')}</p><div class="tool-grid">${comm.map(t=>toolCardHTML(t)).join('')}</div></div>
  <div class="tool-how"><h3>${tt('howH')}</h3><ol>${tt('how').map(x=>`<li>${x}</li>`).join('')}</ol><small>${tt('disclaimer')}</small></div></section>${appsStripHTML()}`;
- document.title=(isAr()?'أدوات مجانية للمساحين ومهندسي GIS':'Free tools for surveyors and GIS engineers')+' | Trigpoint Studio'}
+ document.title=(isAr()?'ليسبات أوتوكاد مساحية مجانية وأدوات GIS للمساحين':'Free AutoCAD Survey LISP and GIS Tools for Surveyors')+' | Trigpoint Studio'}
 
 /* ============ single tool page ============ */
 
@@ -125,7 +125,7 @@ function renderToolPage(){const main=document.getElementById('tool-content');if(
   <div class="tool-block"><span class="section-kicker">${tt('faq')}</span><div class="faq-list">${d.q.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div>
  </div><aside class="tool-side">${app?appInlineHTML(app):''}</aside></section>
  <section class="detail-section shell"><div class="section-heading"><div><span class="section-kicker">${tt('related')}</span></div></div><div class="tool-grid">${app?`<article class="tool-card rel-app"><a class="tool-cover" href="${assetUrl(app.slug)}"><img src="${assetUrl(app.image)}" alt="${app.name}"></a><div class="tool-top"><span class="tool-own">Trigpoint</span><span class="tool-cat">${tt('free')}</span></div><h3><a href="${assetUrl(app.slug)}">${app.name}</a></h3><p>${appCopy(app,'appHeadline')}</p><div class="tool-acts"><a class="button button-dark button-small" href="${assetUrl(app.slug)}#download">↓ ${text('dlFree')}</a></div></article>`:''}${rel.map(x=>toolCardHTML(x,true)).join('')}</div></section>${appsStripHTML()}`;
- document.title=d.t+' | Trigpoint Studio';
+ document.title=(d.st||d.t)+' | Trigpoint Studio';
  const s=document.createElement('script');s.type='application/ld+json';s.textContent=JSON.stringify({'@context':'https://schema.org','@type':'SoftwareApplication',name:d.t,applicationCategory:'UtilitiesApplication',operatingSystem:t.web?'Web browser':t.kind==='ext'?t.platform:'AutoCAD / Windows',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'},publisher:{'@type':'Organization',name:t.kind==='ext'?t.maker:'Trigpoint Studio'}});document.head.appendChild(s)}
 
 /* ============ sticky app bar (phones) ============ */
