@@ -59,6 +59,36 @@ if(area){
   });
 }
 
+/* Survey flight planner: GSD, footprint, photo and line spacing, photo count, height for a target GSD. */
+const gsd=$('#gsd');
+if(gsd){
+  const v=id=>parseFloat(($('#'+id,gsd).value||'').replace(/,/g,''));
+  const o=(k,x,d)=>{const el=$('[data-o="'+k+'"]',gsd);if(el)el.textContent=fmt(x,d)};
+  const run=()=>{
+    const sw=v('g-sw'),f=v('g-f'),iw=v('g-iw'),ih=v('g-ih'),h=v('g-h'),fo=v('g-fo')/100,so=v('g-so')/100,ha=v('g-ha'),tg=v('g-tg');
+    const g=sw*h*100/(f*iw);
+    const W=g*iw/100,H=g*ih/100;
+    const dp=H*(1-fo),dl=W*(1-so);
+    o('gsd',g,2);o('fw',W,1);o('fh',H,1);o('dp',dp,1);o('dl',dl,1);
+    o('n',ha>0&&dp>0&&dl>0?Math.ceil(ha*10000/(dp*dl)):NaN,0);
+    o('ht',tg>0?tg*f*iw/(sw*100):NaN,1);
+  };
+  $$('input',gsd).forEach(i=>i.addEventListener('input',run));
+  run();
+}
+
+/* PERT three-point estimate: beta (PERT) and triangular means, standard deviation and ranges. */
+const pert=$('#pert');
+if(pert){
+  const v=id=>parseFloat(($('#'+id,pert).value||'').replace(/,/g,''));
+  const o=(k,x,d)=>{const el=$('[data-o="'+k+'"]',pert);if(el)el.textContent=fmt(x,d)};
+  const run=()=>{const O=v('p-o'),M=v('p-m'),P=v('p-p');
+    const E=(O+4*M+P)/6,T3=(O+M+P)/3,sd=(P-O)/6;
+    o('e',E,2);o('t',T3,2);o('sd',sd,2);o('var',sd*sd,2);
+    o('r1a',E-sd,2);o('r1b',E+sd,2);o('r2a',E-2*sd,2);o('r2b',E+2*sd,2);o('r3a',E-3*sd,2);o('r3b',E+3*sd,2)};
+  $$('input',pert).forEach(i=>i.addEventListener('input',run));run();
+}
+
 /* App buttons: open the product page in this page's language (kept by urllang.js for ur/tr/fr/de/es). */
 $$('a[data-app]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('afaqware-language',lang)}catch(e){}}));
 const y=$('#year');if(y)y.textContent=new Date().getFullYear();

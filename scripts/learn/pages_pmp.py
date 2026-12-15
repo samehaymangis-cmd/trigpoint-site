@@ -125,7 +125,7 @@ def exam_page(lang):
             f'<p>{t["after_w"]}</p><h2>{t["h_s"]}</h2><ol>' + ''.join(f'<li>{s}</li>' for s in t['steps']) +
             f'</ol><h2>{t["h_q"]}</h2><p>{t["q_lead"]}</p>{{{{QUIZ:main}}}}{{{{CTA}}}}')
     return dict(title=t['title'], crumb=t['crumb'], desc=t['desc'], h1=t['h1'], eyebrow=t['eyebrow'], lead=t['lead'], body=body,
-                quizzes={'main': QZ[lang]}, faq=t['faq'], app='pmp', checked=C, sources=SRC, related=['pmp-evm-calculator'], img='/assets/share/sa-pmp.jpg')
+                quizzes={'main': QZ[lang]}, faq=t['faq'], app='pmp', checked=C, sources=SRC, related=['pmp-evm-calculator', 'pmp-pert-calculator'], img='/assets/share/sa-pmp.jpg')
 
 # --- EVM calculator page ----------------------------------------------------
 E = {
@@ -203,6 +203,6 @@ def evm_page(lang):
     body = (calc + f'<h2>{e["h_f"]}</h2><table><tr><th>{e["fh"][0]}</th><th>{e["fh"][1]}</th><th>{e["fh"][2]}</th></tr>{frows}</table>'
             f'<p class="lp-note">{e["note"]}</p><h2>{e["h_x"]}</h2><p>{e["ex"]}</p>{{{{CTA}}}}')
     return dict(title=e['title'], crumb=e['crumb'], desc=e['desc'], h1=e['h1'], eyebrow=e['eyebrow'], lead=e['lead'], body=body,
-                faq=e['faq'], app='pmp', related=['pmp-exam-2026'], img='/assets/share/sa-pmp.jpg')
+                faq=e['faq'], app='pmp', related=['pmp-exam-2026', 'pmp-pert-calculator'], img='/assets/share/sa-pmp.jpg')
 
 PAGES = {'pmp-exam-2026': {l: exam_page(l) for l in L6}, 'pmp-evm-calculator': {l: evm_page(l) for l in L6}}

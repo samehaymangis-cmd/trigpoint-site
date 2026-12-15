@@ -16,7 +16,7 @@ def conv(lang, d):
             f'<h2>{t["h_how"]}</h2><ol>' + ''.join(f'<li>{s}</li>' for s in t['how']) + '</ol>{{CTA}}')
     return dict(title=t['title'], crumb=t['crumb'], desc=t['desc'], h1=t['h1'], eyebrow=t['eyebrow'], lead=t['lead'], body=body,
                 faq=t['faq'], app='geoconvert', checked=C, sources=[EPSG(c) for c in d['epsg']],
-                related=[s for s in ('convert-wgs84-to-utm', 'convert-ain-el-abd-to-ksa-grf17', 'convert-egypt-red-belt-wgs84', 'convert-dltm-to-wgs84', 'land-area-calculator') if s != d['slug']])
+                related=[s for s in ('convert-wgs84-to-utm', 'convert-ain-el-abd-to-ksa-grf17', 'convert-egypt-red-belt-wgs84', 'convert-dltm-to-wgs84', 'convert-qnd95-to-wgs84', 'land-area-calculator') if s != d['slug']])
 
 HOW_AR = ['افتح GeoConvert من الزرار فوق (النظامين متظبطين جاهز).', 'الصق أعمدة الإحداثيات من Excel أو ارفع ملف CSV أو KML.', 'راجع النتيجة وصدّرها Excel أو KML أو DXF.']
 HOW_EN = ['Open GeoConvert with the button above (both systems are already set).', 'Paste coordinate columns from Excel or upload a CSV or KML file.', 'Check the result and export to Excel, KML or DXF.']
@@ -90,6 +90,23 @@ D = [
     h_ex='Worked example', ex=(('DLTM Easting', '495000.000 m'), ('DLTM Northing', '2785000.000 m'), ('Latitude', '25.17102283°'), ('Longitude', '55.28373504°')),
     acc='Same datum (WGS 84), so this is a pure projection accurate to under a millimetre.', h_how='Convert all your points at once', how=HOW_EN,
     faq=[('Is DLTM the same as UTM?', 'No. DLTM is a local transverse Mercator for Dubai with different parameters from UTM zone 40N, but both are on WGS 84.')])}),
+ dict(slug='convert-qnd95-to-wgs84', q='from=wgs84&to=qnd95&a=25.2854&b=51.5310', epsg=(4326, 2932), **{
+  'ar': dict(title='تحويل الإحداثيات من WGS 84 إلى QND95 (الشبكة الوطنية القطرية) أونلاين', crumb='تحويل WGS 84 إلى QND95 قطر',
+    desc='حوّل خطوط الطول والعرض WGS 84 إلى إحداثيات الشبكة الوطنية القطرية QND95 والعكس أونلاين مجانًا، مع مثال محلول في الدوحة متراجع على PROJ.',
+    h1='تحويل WGS 84 إلى QND95 (قطر) والعكس', eyebrow='قطر · تحويل داتم', lead='مثال محلول في الدوحة متراجع على PROJ، والتحويل المستخدم، وتحويل ملف كامل.',
+    intro='الخرائط والرفوعات في قطر على <b>QND95 / Qatar National Grid</b>، وده داتم مختلف عن WGS 84، فالتحويل بينهم تحويل داتم بسبع معاملات مش مسقط بس.',
+    h_sys='الأنظمة', th=('النظام', 'كود EPSG'), sys=(('WGS 84 جغرافي', 'EPSG:4326'), ('QND95 / Qatar National Grid', 'EPSG:2932')),
+    h_ex='مثال محلول: الدوحة', ex=(('خط العرض', '25.2854°'), ('خط الطول', '51.5310°'), ('Easting QND95', '231735.610 m'), ('Northing QND95', '392498.417 m')),
+    acc='التحويل المستخدم QND95 إلى WGS 84 (EPSG:1840، نفس رقم WKID في ArcGIS Pro وQGIS) لليابسة في قطر. المثال متطابق مع مكتبة PROJ للمليمتر.',
+    h_how='حوّل نقاطك كلها مرة واحدة', how=HOW_AR, faq=[('كود EPSG للشبكة القطرية كام؟', 'QND95 / Qatar National Grid هو EPSG:2932.'), ('ينفع أحوّل من QND95 لـ WGS 84؟', 'أيوة، اعكس النظامين في الأداة.')]),
+  'en': dict(title='Convert WGS 84 to QND95 (Qatar National Grid) Online', crumb='WGS 84 to QND95 Qatar',
+    desc='Convert WGS 84 latitude/longitude to QND95 Qatar National Grid coordinates and back, online and free, with a worked example in Doha checked against PROJ.',
+    h1='Convert WGS 84 to QND95 (Qatar) and back', eyebrow='Qatar · datum transformation', lead='A Doha example checked against PROJ, the transformation used, and converting a whole file.',
+    intro='Maps and surveys in Qatar use <b>QND95 / Qatar National Grid</b>, a different datum from WGS 84, so the conversion is a seven-parameter datum transformation, not just a projection.',
+    h_sys='The systems', th=('System', 'EPSG code'), sys=(('WGS 84 geographic', 'EPSG:4326'), ('QND95 / Qatar National Grid', 'EPSG:2932')),
+    h_ex='Worked example: Doha', ex=(('Latitude', '25.2854°'), ('Longitude', '51.5310°'), ('QND95 Easting', '231735.610 m'), ('QND95 Northing', '392498.417 m')),
+    acc='Transformation used: QND95 to WGS 84 (EPSG:1840, the same WKID in ArcGIS Pro and QGIS) for onshore Qatar. This example matches the PROJ library to the millimetre.',
+    h_how='Convert all your points at once', how=HOW_EN, faq=[('What is the EPSG code for the Qatar National Grid?', 'QND95 / Qatar National Grid is EPSG:2932.'), ('Can I convert QND95 back to WGS 84?', 'Yes, swap the two systems in the tool.')])}),
 ]
 for d in D:
     for l in ('ar', 'en'):

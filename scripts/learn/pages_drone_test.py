@@ -1,7 +1,7 @@
 # Free drone licence practice test (US FAA Part 107, Saudi GACA, UAE GCAA).
 # Every question is built from the regulation text it cites. They are practice questions, not official exam questions.
 C = '2026-12-15'
-REL = ['drone-rules-saudi-arabia', 'drone-rules-uae', 'drone-rules-egypt', 'drone-rules-usa']
+REL = ['drone-rules-saudi-arabia', 'drone-rules-uae', 'drone-rules-egypt', 'drone-rules-usa', 'gsd-calculator']
 from src import *
 SRC = [ECFR107, FAA_RPC, FAA_MATRIX, GACAR107, GACA_AC, GCAA_UAR]
 
@@ -130,15 +130,15 @@ PAGES = {'drone-practice-test': {
  'en': dict(title='Free Drone Licence Practice Test (FAA Part 107, GACA, UAE)', crumb='Drone licence practice test',
             desc='Free drone pilot practice test with 17 questions from FAA Part 107, Saudi GACA and UAE GCAA rules. Each answer is explained with its regulation section.',
             h1='Free drone licence practice test', eyebrow='Part 107 · GACA · GCAA', lead='17 questions on the rules every remote pilot test asks about, each explained with the section it comes from.',
-            body=BODY['en'], quizzes={'main': QS['en']}, faq=FAQ['en'], app='waypoint', checked=C, sources=SRC, related=REL, pass_=0.75),
+            body=BODY['en'], quizzes={'main': QS['en']}, faq=FAQ['en'], app='waypoint', checked=C, sources=SRC, related=REL, **{'pass': 0.75}),
  'ar': dict(title='اختبار تجريبي لرخصة الدرون مجانًا: أسئلة الهيئة العامة للطيران المدني وPart 107', crumb='اختبار رخصة الدرون التجريبي',
             desc='اختبار تجريبي مجاني لرخصة الطائرات بدون طيار: 17 سؤالًا من لوائح الهيئة العامة للطيران المدني في السعودية وFAA Part 107 والإمارات، مع شرح عربي لكل إجابة ورقم المادة.',
             h1='اختبار رخصة الدرون التجريبي مجانًا', eyebrow='الهيئة العامة للطيران المدني · FAA · GCAA', lead='17 سؤالًا عن القواعد اللي بتيجي في كل اختبار لرخصة الطيار عن بعد، وكل إجابة مشروحة بالعربي ومعاها رقم المادة.',
-            body=BODY['ar'], quizzes={'main': QS['ar']}, faq=FAQ['ar'], app='waypoint', checked=C, sources=SRC, related=REL),
+            body=BODY['ar'], quizzes={'main': QS['ar']}, faq=FAQ['ar'], app='waypoint', checked=C, sources=SRC, related=REL, **{'pass': 0.75}),
  'ur': dict(title='ڈرون لائسنس کا مفت پریکٹس ٹیسٹ: سعودی عرب GACA اور امارات', crumb='ڈرون لائسنس پریکٹس ٹیسٹ',
             desc='سعودی عرب (GACA)، امارات اور امریکہ کے قوانین سے ڈرون لائسنس کے 14 مفت پریکٹس سوالات، ہر جواب کی اردو وضاحت اور حوالے کے ساتھ۔',
             h1='ڈرون لائسنس کا مفت پریکٹس ٹیسٹ', eyebrow='GACA · GCAA · FAA', lead='وہ قوانین جن پر ہر ریموٹ پائلٹ امتحان میں سوال آتا ہے، 14 سوالات اور ہر جواب کا حوالہ۔',
-            body=BODY['ur'], quizzes={'main': QS['ur']}, faq=FAQ['ur'], app='waypoint', checked=C, sources=SRC, related=['drone-rules-saudi-arabia', 'drone-rules-uae']),
+            body=BODY['ur'], quizzes={'main': QS['ur']}, faq=FAQ['ur'], app='waypoint', checked=C, sources=SRC, related=['drone-rules-saudi-arabia', 'drone-rules-uae'], **{'pass': 0.75}),
 }}
 for _p in PAGES['drone-practice-test'].values():
     _p['pass'] = 0.75
