@@ -1,0 +1,65 @@
+/* learn.js — the guide pages under /learn/: practice quizzes, EVM calculator, land-area calculator.
+   Everything runs in the browser; nothing is sent anywhere. */
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const lang=document.documentElement.lang||'en';
+const T=(window.LP_T||{});
+const fmt=(n,d=2)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):'—';
+
+/* Quizzes: each <li class="lq-q" data-a="i"> holds option buttons and a hidden explanation. */
+$$('.lq').forEach(q=>{
+  const items=$$('.lq-q',q),out=$('.lq-score',q);let done=0,right=0;
+  items.forEach(li=>{
+    const a=+li.dataset.a,btns=$$('.lq-opt',li);
+    btns.forEach((b,i)=>b.addEventListener('click',()=>{
+      if(li.classList.contains('answered'))return;
+      li.classList.add('answered');done++;
+      btns.forEach((x,j)=>{x.disabled=true;if(j===a)x.classList.add('ok')});
+      if(i===a){right++;li.classList.add('is-ok')}else{b.classList.add('bad');li.classList.add('is-bad')}
+      const w=$('.lq-why',li);if(w)w.hidden=false;
+      if(out){out.hidden=false;out.textContent=(T.score||'{r} / {n}').replace('{r}',right).replace('{n}',items.length)+(done===items.length?' — '+(right/items.length>=(+q.dataset.pass||0.7)?(T.pass||'✓'):(T.again||'')):'')}
+    }));
+  });
+  const reset=$('.lq-reset',q);
+  if(reset)reset.addEventListener('click',()=>{done=right=0;items.forEach(li=>{li.className='lq-q';$$('.lq-opt',li).forEach(x=>{x.disabled=false;x.classList.remove('ok','bad')});const w=$('.lq-why',li);if(w)w.hidden=true});if(out)out.hidden=true;q.scrollIntoView({behavior:'smooth'})});
+});
+
+/* EVM calculator */
+const evm=$('#evm');
+if(evm){
+  const v=id=>parseFloat(($('#'+id,evm).value||'').replace(/,/g,''));
+  const run=()=>{
+    const BAC=v('bac'),PV=v('pv'),EV=v('ev'),AC=v('ac');
+    const CV=EV-AC,SV=EV-PV,CPI=EV/AC,SPI=EV/PV,EAC=BAC/CPI,ETC=EAC-AC,VAC=BAC-EAC,TCPI=(BAC-EV)/(BAC-AC);
+    const set=(k,x,d,good)=>{const el=$('[data-o="'+k+'"]',evm);if(!el)return;el.textContent=fmt(x,d);el.className=Number.isFinite(x)?(good===undefined?'':(good?'good':'bad')):''};
+    set('cv',CV,2,CV>=0);set('sv',SV,2,SV>=0);set('cpi',CPI,3,CPI>=1);set('spi',SPI,3,SPI>=1);
+    set('eac',EAC,2);set('etc',ETC,2);set('vac',VAC,2,VAC>=0);set('tcpi',TCPI,3,TCPI<=1);
+    const s=$('[data-o="say"]',evm);
+    if(s&&Number.isFinite(CPI)&&Number.isFinite(SPI))s.textContent=(CPI>=1?T.under:T.over)+' '+(SPI>=1?T.ahead:T.behind);
+  };
+  $$('input',evm).forEach(i=>i.addEventListener('input',run));run();
+}
+
+/* Land-area calculator: value + unit -> every unit; or a polygon from projected coordinates. */
+const area=$('#area');
+if(area){
+  const U={};$$('[data-u]',area).forEach(r=>U[r.dataset.u]=parseFloat(r.dataset.m2));
+  const show=m2=>$$('[data-u]',area).forEach(r=>{$('output',r).textContent=fmt(m2/U[r.dataset.u],4)});
+  const val=$('#area-v',area),unit=$('#area-u',area);
+  const run=()=>{const x=parseFloat((val.value||'').replace(/,/g,''));show(Number.isFinite(x)?x*U[unit.value]:NaN)};
+  val.addEventListener('input',run);unit.addEventListener('change',run);run();
+  const poly=$('#area-xy',area),pbtn=$('#area-calc',area),pout=$('#area-xy-out',area);
+  if(poly&&pbtn)pbtn.addEventListener('click',()=>{
+    const pts=poly.value.split(/\n+/).map(l=>l.trim().split(/[\s,;\t]+/).map(Number)).filter(p=>p.length>=2&&p.every(Number.isFinite));
+    if(pts.length<3){pout.textContent=T.need3||'3+';return}
+    let s=0,per=0;for(let i=0;i<pts.length;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length];s+=x1*y2-x2*y1;per+=Math.hypot(x2-x1,y2-y1)}
+    const m2=Math.abs(s)/2;val.value=String(Math.round(m2*1000)/1000);unit.value='m2';run();
+    pout.textContent=(T.polyOut||'{a} m² · {p} m').replace('{a}',fmt(m2,3)).replace('{p}',fmt(per,3));
+  });
+}
+
+/* App buttons: open the product page in this page's language (kept by urllang.js for ur/tr/fr/de/es). */
+$$('a[data-app]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('afaqware-language',lang)}catch(e){}}));
+const y=$('#year');if(y)y.textContent=new Date().getFullYear();
+})();

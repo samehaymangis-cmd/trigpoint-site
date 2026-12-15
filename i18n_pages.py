@@ -135,6 +135,7 @@ def make_en(src, rel, r):
         s = set_boxes(s, r.get('boxes', {}))
     s = set_head_text(s, title, desc)
     s = en_links(s, rel, had_base)
+    s = s.replace('href="/learn/ar/', 'href="/learn/en/')
     note = '<!-- Made by stamp.py from the Arabic page; edit that page, not this one. -->\n'
     return s.replace('<!doctype html>\n', '<!doctype html>\n' + note, 1) if s.startswith('<!doctype html>\n') else note + s
 

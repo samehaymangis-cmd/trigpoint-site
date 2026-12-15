@@ -35,6 +35,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم",
 "offerDesc": "مفتاح الخريطة · KML ↔ DWG بأحزمة مصر · استخراج الإحداثيات · الكتابة بخط SOSA",
 "offerLink": "تصفّح الأدوات <span>↗</span>",
@@ -86,6 +87,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support",
 "offerDesc": "Map legend · KML ↔ DWG · coordinate export · Arabic SOSA text",
 "offerLink": "Browse the tools <span>↗</span>",
@@ -211,6 +213,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -229,6 +232,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -249,6 +253,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -267,6 +272,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -287,6 +293,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -305,6 +312,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -325,6 +333,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -343,6 +352,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -363,6 +373,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -381,6 +392,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -401,6 +413,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -419,6 +432,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -439,6 +453,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -457,6 +472,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -477,6 +493,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -495,6 +512,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -515,6 +533,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -533,6 +552,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -553,6 +573,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -571,6 +592,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -591,6 +613,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -609,6 +632,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -629,6 +653,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -647,6 +672,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -667,6 +693,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -685,6 +712,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -705,6 +733,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -723,6 +752,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -743,6 +773,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -761,6 +792,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -781,6 +813,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -799,6 +832,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -819,6 +853,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -837,6 +872,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -857,6 +893,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -875,6 +912,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -895,6 +933,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -913,6 +952,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -933,6 +973,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -951,6 +992,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -971,6 +1013,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -989,6 +1032,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1009,6 +1053,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1027,6 +1072,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1047,6 +1093,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1065,6 +1112,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1085,6 +1133,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1103,6 +1152,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1123,6 +1173,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1141,6 +1192,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1161,6 +1213,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1179,6 +1232,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1199,6 +1253,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1217,6 +1272,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],
@@ -1237,6 +1293,7 @@
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
+"navLearn": "أدلة واختبارات مجانية",
 "navSupport": "الدعم"
 },
 "errors": [],
@@ -1255,6 +1312,7 @@
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
+"navLearn": "Free guides &amp; tests",
 "navSupport": "Support"
 },
 "errors": [],

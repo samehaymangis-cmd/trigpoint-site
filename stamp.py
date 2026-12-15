@@ -7,6 +7,9 @@ root=pathlib.Path(__file__).parent
 i18n_pages.build()
 import share_pages
 share_pages.build()
+import sys as _sys; _sys.path.insert(0,'scripts/learn')
+import build as learn_build  # /learn/{lang}/ guide pages + their sitemap block
+learn_build.build()
 def h(rel):
     p=root/rel
     return hashlib.sha1(p.read_bytes()).hexdigest()[:8] if p.exists() else None
