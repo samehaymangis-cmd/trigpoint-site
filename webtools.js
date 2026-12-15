@@ -240,7 +240,7 @@ function buildDXF(pts,o,extra={}){const E=[],LY=new Map();let ci=0;const COL=[1,
 function buildLandXML(pts,tin,meta={}){const x=s=>esc(s);const now=new Date();const d=now.toISOString().slice(0,10),tm=now.toISOString().slice(11,19);const f=v=>(Math.round(v*10000)/10000).toString();
  let s=`<?xml version="1.0" encoding="UTF-8"?>\n<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.landxml.org/schema/LandXML-1.2 http://www.landxml.org/schema/LandXML-1.2/LandXML-1.2.xsd" version="1.2" date="${d}" time="${tm}">\n <Units><Metric areaUnit="squareMeter" linearUnit="meter" volumeUnit="cubicMeter" temperatureUnit="celsius" pressureUnit="milliBars" angularUnit="decimal degrees" directionUnit="decimal degrees"/></Units>\n`;
  if(meta.epsg)s+=` <CoordinateSystem name="${x(meta.name||'')}" epsgCode="${x(meta.epsg)}"/>\n`;
- s+=` <Project name="${x(meta.project||'Trigpoint points')}"/>\n <Application name="Trigpoint Studio — Excel to AutoCAD" manufacturer="Trigpoint Studio" version="3" manufacturerURL="https://trigpoint-studio.pages.dev"/>\n <CgPoints>\n`;
+ s+=` <Project name="${x(meta.project||'Trigpoint points')}"/>\n <Application name="Trigpoint Studio — Excel to AutoCAD" manufacturer="Trigpoint Studio" version="3" manufacturerURL="https://trigpointstudio.com"/>\n <CgPoints>\n`;
  const seen=new Map();pts.forEach((p,i)=>{let n=String(p.id||i+1);if(seen.has(n)){seen.set(n,seen.get(n)+1);n=n+'_'+seen.get(n)}else seen.set(n,1);s+=`  <CgPoint name="${x(n)}"${p.code?` code="${x(p.code)}"`:''}>${f(p.y)} ${f(p.x)}${Number.isFinite(p.z)?' '+f(p.z):''}</CgPoint>\n`});s+=' </CgPoints>\n';
  if(tin&&tin.tri.length){s+=` <Surfaces>\n  <Surface name="${x(meta.surface||'TP_TIN')}">\n   <Definition surfType="TIN" area2DSurf="${f(tin.area)}" elevMax="${f(tin.zmax)}" elevMin="${f(tin.zmin)}">\n    <Pnts>\n`;tin.P.forEach((p,i)=>{s+=`     <P id="${i+1}">${f(p.y)} ${f(p.x)} ${f(p.z)}</P>\n`});s+='    </Pnts>\n    <Faces>\n';tin.tri.forEach(t=>{s+=`     <F>${t[0]+1} ${t[1]+1} ${t[2]+1}</F>\n`});s+='    </Faces>\n   </Definition>\n  </Surface>\n </Surfaces>\n'}
  return s+'</LandXML>\n'}
@@ -435,6 +435,11 @@ function runsOf(pts,join){if(join==='none'||!join)return [];if(join==='all')retu
 
 /* ================= TOOL 1: coordinate converter ================= */
 const CV={geoid:'',z:'',mode:'single',from:{id:'wgs84',zone:36},to:{id:'eg-red',zone:36},a:'30.044420',b:'31.235712',imp:{rows:null,roles:[]},res:null,showAdv:false};
+/* deep links from the guide pages: ?from=<id>&fz=<zone>&to=<id>&tz=<zone>&a=<lat|E>&b=<lon|N> */
+try{const q=new URLSearchParams(location.search),ok=id=>!!crsById(id),zn=v=>{const n=parseInt(v,10);return n>=1&&n<=60?n:null},nv=v=>/^-?[0-9]+(\.[0-9]+)?$/.test(v||'')?v:null;
+ if(ok(q.get('from')))CV.from={id:q.get('from'),zone:zn(q.get('fz'))||CV.from.zone};
+ if(ok(q.get('to')))CV.to={id:q.get('to'),zone:zn(q.get('tz'))||CV.to.zone};
+ if(nv(q.get('a'))&&nv(q.get('b'))){CV.a=q.get('a');CV.b=q.get('b')}}catch(e){}
 function convertSingle(){const r=convertSingle0();if(r&&r.wgs){const ch=autoTF(CV.from,r.wgs[0],r.wgs[1])|autoTF(CV.to,r.wgs[0],r.wgs[1]);if(ch)return convertSingle0()}return r}
 function convertSingle0(){const tx=makeTx(CV.from,CV.to);if(!tx)return null;const A=tx.A;const a=A.geo?parseAngle(CV.b):num(CV.a),b=A.geo?parseAngle(CV.a):num(CV.b);if(!Number.isFinite(a)||!Number.isFinite(b))return {tx,err:true};
  try{const [x,y]=tx.fwd(a,b);if(!Number.isFinite(x)||!Number.isFinite(y))throw 0;let wgs=null;try{wgs=proj4(A.proj,WGS,[a,b]);if(!Number.isFinite(wgs[0]))wgs=null}catch{}return {tx,x,y,wgs,ix:a,iy:b}}catch{return {tx,err:true}}}

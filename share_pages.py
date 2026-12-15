@@ -7,7 +7,7 @@ Called by stamp.py after the English pages are built; never edit the copies by h
 Share images: assets/share/<cc>-<page>.jpg (1200x630), made by scripts/share/make_share.py."""
 import json, pathlib, re
 
-SITE = 'https://trigpoint-studio.pages.dev'
+SITE = 'https://trigpointstudio.com'
 root = pathlib.Path(__file__).parent
 DATA = json.loads((root / 'scripts/share/share.json').read_text(encoding='utf-8'))
 PAGES = {'home': 'index.html', 'drone': 'products/waypoint107.html', 'gisp': 'products/benchmark-gisp.html', 'pmp': 'products/baseline-pmp.html'}

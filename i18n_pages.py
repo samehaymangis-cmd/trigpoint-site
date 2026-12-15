@@ -13,7 +13,7 @@ is missing, the last result saved in scripts/prerender/rendered.json is used and
 printed: install once with  npm --prefix scripts/prerender install"""
 import html as H, json, pathlib, re, subprocess, sys
 
-SITE = 'https://trigpoint-studio.pages.dev'
+SITE = 'https://trigpointstudio.com'
 root = pathlib.Path(__file__).parent
 RENDERED = root / 'scripts/prerender/rendered.json'
 BOXES = ['product-grid', 'steps-grid', 'product-content', 'tools-content', 'tool-content']
