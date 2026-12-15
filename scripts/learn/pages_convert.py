@@ -16,7 +16,7 @@ def conv(lang, d):
             f'<h2>{t["h_how"]}</h2><ol>' + ''.join(f'<li>{s}</li>' for s in t['how']) + '</ol>{{CTA}}')
     return dict(title=t['title'], crumb=t['crumb'], desc=t['desc'], h1=t['h1'], eyebrow=t['eyebrow'], lead=t['lead'], body=body,
                 faq=t['faq'], app='geoconvert', checked=C, sources=[EPSG(c) for c in d['epsg']],
-                related=[s for s in ('convert-wgs84-to-utm', 'convert-ain-el-abd-to-ksa-grf17', 'convert-egypt-red-belt-wgs84', 'convert-dltm-to-wgs84', 'convert-qnd95-to-wgs84', 'land-area-calculator') if s != d['slug']])
+                related=[s for s in ('convert-wgs84-to-utm', 'convert-ain-el-abd-to-ksa-grf17', 'convert-egypt-red-belt-wgs84', 'convert-dltm-to-wgs84', 'convert-qnd95-to-wgs84', 'state-plane-converter', 'land-area-calculator') if s != d['slug']])
 
 HOW_AR = ['افتح GeoConvert من الزرار فوق (النظامين متظبطين جاهز).', 'الصق أعمدة الإحداثيات من Excel أو ارفع ملف CSV أو KML.', 'راجع النتيجة وصدّرها Excel أو KML أو DXF.']
 HOW_EN = ['Open GeoConvert with the button above (both systems are already set).', 'Paste coordinate columns from Excel or upload a CSV or KML file.', 'Check the result and export to Excel, KML or DXF.']
@@ -107,6 +107,23 @@ D = [
     h_ex='Worked example: Doha', ex=(('Latitude', '25.2854°'), ('Longitude', '51.5310°'), ('QND95 Easting', '231735.610 m'), ('QND95 Northing', '392498.417 m')),
     acc='Transformation used: QND95 to WGS 84 (EPSG:1840, the same WKID in ArcGIS Pro and QGIS) for onshore Qatar. This example matches the PROJ library to the millimetre.',
     h_how='Convert all your points at once', how=HOW_EN, faq=[('What is the EPSG code for the Qatar National Grid?', 'QND95 / Qatar National Grid is EPSG:2932.'), ('Can I convert QND95 back to WGS 84?', 'Yes, swap the two systems in the tool.')])}),
+ dict(slug='state-plane-converter', q='from=wgs84&to=spcs-ft&tz=32139&a=30.2672&b=-97.7431', epsg=(4326, 2277, 32139), **{
+  'ar': dict(title='تحويل الإحداثيات إلى State Plane الأمريكي (NAD83) بالقدم أو المتر أونلاين', crumb='تحويل State Plane NAD83',
+    desc='حوّل خطوط الطول والعرض WGS 84 إلى إحداثيات State Plane الأمريكية على NAD83 بالمتر أو القدم الأمريكي، لكل الولايات، مع مثال محلول لأوستن تكساس متراجع على PROJ.',
+    h1='تحويل WGS 84 إلى State Plane الأمريكي (NAD83)', eyebrow='الولايات المتحدة · State Plane', lead='اختار الولاية والنطاق، بالمتر أو بالقدم، ومثال محلول متراجع على PROJ.',
+    intro='المساحة والخرائط في أمريكا بتستخدم <b>State Plane Coordinate System (SPCS83)</b> على داتم <b>NAD83</b>، وكل ولاية متقسمة لنطاق أو أكتر، وكتير من الملفات القديمة بالقدم الأمريكي (US survey foot). GeoConvert فيه 122 نطاق بالمتر و102 بالقدم، وكمان NAD83 جغرافي وNAD83 / UTM.',
+    h_sys='الأنظمة', th=('النظام', 'كود EPSG'), sys=(('WGS 84 جغرافي', 'EPSG:4326'), ('NAD83 / Texas Central (ftUS)', 'EPSG:2277'), ('NAD83 / Texas Central (متر)', 'EPSG:32139')),
+    h_ex='مثال محلول: أوستن، تكساس', ex=(('خط العرض', '30.2672°'), ('خط الطول', '-97.7431°'), ('الشرقي (ftUS)', '3114226.214'), ('الشمالي (ftUS)', '10070436.131'), ('الشرقي (م)', '949218.049'), ('الشمالي (م)', '3069475.072')),
+    acc='التحويل المستخدم: NAD83 إلى WGS 84 (EPSG:1188، وفي هاواي EPSG:1252)، ودقته حوالي ±4 م. المثال مطابق لمكتبة PROJ بالمليمتر. القدم الأمريكي اتلغى رسميًا بعد 31 ديسمبر 2022 (NIST) والقدم الدولي هو المعتمد، لكن الأداة بتكتب جنب كل نطاق الوحدة الصح ليه في EPSG (ftUS أو ft).',
+    h_how='حوّل نقاطك كلها مرة واحدة', how=HOW_AR, faq=[('أعرف نطاق State Plane بتاعي إزاي؟', 'من اسم الولاية والمقاطعة: أغلب الولايات متقسمة North / Central / South أو East / West. اختار النطاق في الأداة ووقّع النقطة على الخريطة؛ لو بعيدة يبقى النطاق غلط.'), ('القدم الأمريكي ولا الدولي؟', 'الفرق جزءين في المليون تقريبًا. الملفات القديمة في أغلب الولايات بالقدم الأمريكي، والأداة بتستخدم وحدة كل نطاق زي ما هي في EPSG.')]),
+  'en': dict(title='State Plane Coordinate Converter (NAD83, US Feet or Metres) Online', crumb='State Plane converter (NAD83)',
+    desc='Convert WGS 84 latitude/longitude to US State Plane coordinates on NAD83, in metres or feet, for every state, with an Austin, Texas example checked against PROJ.',
+    h1='Convert WGS 84 to US State Plane (NAD83)', eyebrow='USA · State Plane', lead='Pick the state zone, metres or feet, with a worked example checked against PROJ.',
+    intro='US surveys and county GIS data use the <b>State Plane Coordinate System of 1983 (SPCS83)</b> on <b>NAD83</b>. Each state has one or more zones, and a lot of existing data is in US survey feet. GeoConvert has 122 zones in metres and 102 in feet, plus NAD83 geographic and NAD83 / UTM.',
+    h_sys='The systems', th=('System', 'EPSG code'), sys=(('WGS 84 geographic', 'EPSG:4326'), ('NAD83 / Texas Central (ftUS)', 'EPSG:2277'), ('NAD83 / Texas Central (metres)', 'EPSG:32139')),
+    h_ex='Worked example: Austin, Texas', ex=(('Latitude', '30.2672°'), ('Longitude', '-97.7431°'), ('Easting (ftUS)', '3114226.214'), ('Northing (ftUS)', '10070436.131'), ('Easting (m)', '949218.049'), ('Northing (m)', '3069475.072')),
+    acc='Transformation used: NAD83 to WGS 84 (EPSG:1188; EPSG:1252 in Hawaii), accurate to about ±4 m. This example matches the PROJ library to the millimetre. NIST retired the US survey foot after 31 December 2022 in favour of the international foot; the tool labels each zone with the unit EPSG defines for it (ftUS or ft).',
+    h_how='Convert all your points at once', how=HOW_EN, faq=[('How do I find my State Plane zone?', 'From the state and county: most states are split North / Central / South or East / West. Pick the zone in the tool and check the point on the map; if it lands far away, the zone is wrong.'), ('US survey feet or international feet?', 'They differ by about 2 parts per million. Most legacy state data is in US survey feet; the tool uses each zone’s unit as EPSG defines it.')])}),
 ]
 for d in D:
     for l in ('ar', 'en'):
