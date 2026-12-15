@@ -22,8 +22,8 @@
 "freeBadge": "مجاني للتحميل",
 "freeSub": "بدون تسجيل أو بطاقة",
 "heroCta": "حمّل مجانًا",
-"heroLead": "تطبيقات للاستعداد لاختبارات PMP وGISP ورخصة الدرون، وأدوات أوتوكاد وGIS مجانية للمساحين والمهندسين. حمّل الآن وجرّب بنفسك، بدون تسجيل وبدون بطاقة.",
-"heroTitle": "تعلّم واعمل بأدوات<br>تبدأ <em>مجانًا.</em>",
+"heroLead": "تطبيقات تجهّزك لاختبارات PMP وGISP ورخصة الدرون، وأدوات أوتوكاد وGIS للمساحين والمهندسين، من إعداد متخصص في الجيوماتكس. جرّبها مجانًا، بدون تسجيل وبدون بطاقة.",
+"heroTitle": "استعد لاختبارك المهني<br>واعمل بأدوات <em>تعتمد عليها.</em>",
 "howLead": "لا تحتاج حسابًا ولا بطاقة. التطبيق كله على جهازك ويعمل دون إنترنت.",
 "howLink": "أدوات مجانية للمساحين",
 "howTitle": "حمّل، جرّب، <em>وقرّر بنفسك.</em>",
@@ -31,7 +31,7 @@
 "kickerApps": "مجموعة التطبيقات",
 "kickerHow": "بسيطة وواضحة",
 "kickerSupport": "نحن هنا لمساعدتك",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -49,7 +49,7 @@
 },
 "errors": [],
 "htmlLang": "ar",
-"lead": "تطبيقات للاستعداد لاختبارات PMP وGISP ورخصة الدرون، وأدوات أوتوكاد وGIS مجانية للمساحين والمهندسين. حمّل الآن وجرّب بنفسك، بدون تسجيل وبدون بطاقة.",
+"lead": "تطبيقات تجهّزك لاختبارات PMP وGISP ورخصة الدرون، وأدوات أوتوكاد وGIS للمساحين والمهندسين، من إعداد متخصص في الجيوماتكس. جرّبها مجانًا، بدون تسجيل وبدون بطاقة.",
 "title": "Trigpoint Studio | تطبيقات تصنع فرقًا"
 },
 "en": {
@@ -74,8 +74,8 @@
 "freeBadge": "Free to download",
 "freeSub": "No sign-up, no card",
 "heroCta": "Download free",
-"heroLead": "Apps to prepare for PMP, GISP and the drone license, plus free AutoCAD and GIS tools for surveyors and engineers. Download now and try it yourself, no sign-up, no card.",
-"heroTitle": "Learn and work with tools<br>that start <em>free.</em>",
+"heroLead": "Apps for PMP, GISP and drone license exams, plus AutoCAD and GIS tools for surveyors and engineers, built by a geomatics specialist. Try them free, no sign-up, no card.",
+"heroTitle": "Prepare for your professional exam.<br>Work with tools <em>you can trust.</em>",
 "howLead": "No account, no card. The whole app runs on your device, offline.",
 "howLink": "Free tools for surveyors",
 "howTitle": "Download, try, <em>decide for yourself.</em>",
@@ -83,7 +83,7 @@
 "kickerApps": "The app suite",
 "kickerHow": "Simple and direct",
 "kickerSupport": "Here to help",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -101,7 +101,7 @@
 },
 "errors": [],
 "htmlLang": "en",
-"lead": "Apps to prepare for PMP, GISP and the drone license, plus free AutoCAD and GIS tools for surveyors and engineers. Download now and try it yourself, no sign-up, no card.",
+"lead": "Apps for PMP, GISP and drone license exams, plus AutoCAD and GIS tools for surveyors and engineers, built by a geomatics specialist. Try them free, no sign-up, no card.",
 "title": "Trigpoint Studio | تطبيقات تصنع فرقًا"
 }
 },
@@ -209,7 +209,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -228,7 +228,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -249,7 +249,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -268,7 +268,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -289,7 +289,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -308,7 +308,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -329,7 +329,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -348,7 +348,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -369,7 +369,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -388,7 +388,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -409,7 +409,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -428,7 +428,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -449,7 +449,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -468,7 +468,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -489,7 +489,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -508,7 +508,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -529,7 +529,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -548,7 +548,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -569,7 +569,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -588,7 +588,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -609,7 +609,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -628,7 +628,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -649,7 +649,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -668,7 +668,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -689,7 +689,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -708,7 +708,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -729,7 +729,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -748,7 +748,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -769,7 +769,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -788,7 +788,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -809,7 +809,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -828,7 +828,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -849,7 +849,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -868,7 +868,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -889,7 +889,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -908,7 +908,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -929,7 +929,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -948,7 +948,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -969,7 +969,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -988,7 +988,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1009,7 +1009,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1028,7 +1028,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1049,7 +1049,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1068,7 +1068,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1089,7 +1089,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1108,7 +1108,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1129,7 +1129,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1148,7 +1148,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1169,7 +1169,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1188,7 +1188,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1209,7 +1209,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1228,7 +1228,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1249,7 +1249,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1268,7 +1268,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",
@@ -1289,7 +1289,7 @@
 "di": {
 "brandTag": "نقطة انطلاقك نحو الاعتماد المهني",
 "footerNote": "تحميل مجاني · أدوات مجانية للمساحين ومهندسي GIS",
-"navAbout": "عن التطبيقات",
+"navAbout": "من نحن",
 "navActivation": "النسخة الكاملة",
 "navApps": "التطبيقات",
 "navBrowse": "اكتشف التطبيقات",
@@ -1308,7 +1308,7 @@
 "di": {
 "brandTag": "Your starting point to professional certification",
 "footerNote": "Free downloads · free tools for surveyors and GIS engineers",
-"navAbout": "About",
+"navAbout": "About us",
 "navActivation": "Full version",
 "navApps": "Apps",
 "navBrowse": "Explore apps",

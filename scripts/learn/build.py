@@ -124,7 +124,7 @@ def render(pages, slug, lang):
     <div class="lp-wrap"><article class="lp-body">{body}{faq_html(p.get('faq'), lang)}{srcs}<p class="lp-meta">{u['disclaimer']}</p></article>
     <aside class="lp-side">{side}</aside></div>
   </main>
-  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:support.app.sa@gmail.com">{u['support']}</a><a href="/legal">Privacy · Terms · Refunds</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
+  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:support.app.sa@gmail.com">{u['support']}</a><a href="/about">{u.get('about', 'About us')}</a><a href="/legal">Privacy · Terms · Refunds</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
 </body>
 </html>
 '''
