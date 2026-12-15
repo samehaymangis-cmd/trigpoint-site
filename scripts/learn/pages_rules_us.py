@@ -2,7 +2,7 @@
 from src import *
 C = '2026-12-15'
 SRC = [ECFR107, FAA_RPC, FAA_MATRIX, FAA_REC]
-REL = ['drone-practice-test', 'drone-rules-saudi-arabia', 'drone-rules-uae', 'drone-rules-egypt']
+REL = ['drone-practice-test', 'drone-rules-saudi-arabia', 'drone-rules-gulf', 'drone-rules-uae', 'drone-rules-egypt']
 
 EN = '''<p>In the United States the <b>FAA</b> sets two paths: fly for fun under the recreational exception, or fly for any other purpose (paid work, real estate, survey, inspection) under <b>Part 107</b> with a Remote Pilot Certificate.</p>
 <h2>Flying for fun (recreational)</h2>

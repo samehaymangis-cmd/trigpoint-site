@@ -3,7 +3,7 @@
 from src import *
 C = '2026-12-15'
 SRC = [EG_LAW, EG_REG, UK_EG]
-REL = ['drone-practice-test', 'drone-rules-saudi-arabia', 'drone-rules-uae', 'drone-rules-usa']
+REL = ['drone-practice-test', 'drone-rules-gulf', 'drone-rules-saudi-arabia', 'drone-rules-uae', 'drone-rules-usa']
 
 AR = '''<p class="lp-note lp-warn"><b>الخلاصة:</b> في مصر ممنوع تستورد أو تشتري أو تمتلك أو تطير درون من غير <b>تصريح مسبق من وزارة الدفاع</b>. ده مش مجرد تسجيل؛ ده قانون عليه حبس.</p>
 <h2>القانون بيقول إيه؟</h2>

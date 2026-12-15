@@ -4,10 +4,10 @@ HERE = pathlib.Path(__file__).parent
 GROUPS = [('drone', ('drone-',)), ('pmp', ('pmp-',)), ('gisp', ('gisp-',)), ('geo', ('convert-', 'land-', 'gsd-', 'state-plane'))]
 T = {
  'ar': dict(title='أدلة واختبارات مجانية: رخصة الدرون وPMP وGISP وأدوات المساحة', h1='أدلة واختبارات وأدوات مجانية', eyebrow='مقالات وأدلة',
-   desc='اختبارات تجريبية مجانية لرخصة الدرون (GACA وFAA) وPMP 2026 وGISP، وقوانين الدرون في السعودية والإمارات ومصر وأمريكا، وأدوات تحويل الإحداثيات وحساب مساحة الأرض.',
+   desc='اختبارات تجريبية مجانية لرخصة الدرون (GACA وFAA) وPMP 2026 وGISP، وقوانين الدرون في الخليج ومصر وأمريكا، وأدوات تحويل الإحداثيات وحساب مساحة الأرض.',
    lead='كل صفحة متراجعة من المصدر الرسمي ومكتوب عليها تاريخ المراجعة.', g={'drone': 'رخصة الدرون وقوانينه', 'pmp': 'امتحان PMP', 'gisp': 'شهادة GISP', 'geo': 'أدوات المساحة والإحداثيات'}),
  'en': dict(title='Free Guides, Practice Tests and Tools: Drone Licence, PMP, GISP and Surveying', h1='Free guides, practice tests and tools', eyebrow='Guides and articles',
-   desc='Free practice tests for the drone pilot licence (FAA Part 107 and GACA), PMP 2026 and GISP, drone rules for Saudi Arabia, UAE, Egypt and the USA, plus coordinate conversion and land area tools.',
+   desc='Free practice tests for the drone pilot licence (FAA Part 107 and GACA), PMP 2026 and GISP, drone rules for the Gulf states, Egypt and the USA, plus coordinate conversion and land area tools.',
    lead='Every page is checked against the official source and shows the date it was checked.', g={'drone': 'Drone licence and rules', 'pmp': 'PMP exam', 'gisp': 'GISP certification', 'geo': 'Surveying and coordinate tools'}),
  'ur': dict(title='مفت گائیڈز اور پریکٹس ٹیسٹ: ڈرون لائسنس اور قوانین', h1='مفت گائیڈز اور پریکٹس ٹیسٹ', eyebrow='گائیڈز',
    desc='سعودی عرب (GACA) اور امریکہ (FAA) کے ڈرون لائسنس کا مفت پریکٹس ٹیسٹ، اور سعودی عرب اور امارات میں ڈرون کے قوانین اردو میں۔',

@@ -2,7 +2,7 @@
 from src import *
 C = '2026-12-15'
 SRC = [GACAR107, GACA_AC, GACA_V18, GACA_UAS]
-REL = ['drone-practice-test', 'drone-rules-uae', 'drone-rules-egypt', 'drone-rules-usa']
+REL = ['drone-practice-test', 'drone-rules-gulf', 'drone-rules-uae', 'drone-rules-kuwait', 'drone-rules-qatar', 'drone-rules-oman', 'drone-rules-egypt']
 
 AR = '''<p>لو عندك درون في السعودية، سواء للتصوير أو للمساحة أو للهواية، فالجهة المسؤولة هي <b>الهيئة العامة للطيران المدني (GACA)</b>، والقواعد في اللائحة 107 الخاصة بأنظمة الطائرات بدون طيار. جمعنا لك المهم من نص اللائحة نفسها، وكل نقطة معاها رقم المادة.</p>
 <h2>فئات الطيران حسب الوزن</h2>
