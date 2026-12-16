@@ -3,7 +3,7 @@
 - Every page gets its title, description, canonical, hreflang for the languages it exists in,
   Open Graph, JSON-LD (FAQPage + BreadcrumbList), a link to the related app and to its sister pages.
 - sitemap.xml gets the pages between the <!--learn--> markers (replaced on every run)."""
-import html, json, pathlib, re, importlib, sys
+import hashlib, html, json, pathlib, re, importlib, sys
 HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parent.parent
 SITE = 'https://trigpointstudio.com'
@@ -114,7 +114,7 @@ def render(pages, slug, lang):
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/learn/learn.css">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-  <script>window.LP_T={tjs}</script><script defer src="/learn/learn.js"></script>
+  <script>window.LP_T={tjs}</script><script defer src="/learn/learn.js?v={hashlib.sha1((ROOT / 'learn/learn.js').read_bytes()).hexdigest()[:8]}"></script>
 </head>
 <body data-page="learn">
   <header class="site-header"><div class="shell header-inner lp-top">
