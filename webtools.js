@@ -111,9 +111,19 @@ const utmZone=lon=>Math.min(60,Math.max(1,Math.floor((lon+180)/6)+1));
 /* ================= number & DMS parsing ================= */
 function normDigits(s){return String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.').replace(/٬/g,'').trim()}
 function num(s,commaDec){if(typeof s==='number')return s;s=normDigits(s);if(!s)return NaN;if(commaDec)s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)?parseFloat(s):NaN}
-function parseAngle(s){if(typeof s==='number')return s;s=normDigits(s);if(!s)return NaN;const plain=num(s);if(!isNaN(plain))return plain;
- let neg=/^-|[SWسغ]\s*$|^[SWسغ]/i.test(s)||/[جغ]/.test(s);const parts=s.replace(/[NSEWشقجغ]/gi,' ').match(/[\d.]+/g);if(!parts)return NaN;
- const [d,m=0,sec=0]=parts.map(Number);const v=Math.abs(d)+m/60+sec/3600;return neg?-v:v}
+/* parse one angle in any of DD, DMS, DDM with optional hemisphere (EN/AR) */
+function angle(s){s=String(s).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/,(?=\d)/g,'.');let hem=null;
+ const hm=/([NSEWnsew]|شمال|جنوب|شرق|غرب|ش|ج|ق|غ)\s*$/.exec(s)||/^([NSEWnsew]|شمال|جنوب|شرق|غرب)\s*/.exec(s);if(hm){hem=hm[1];s=s.replace(hm[0],'').trim()}
+ if(!/^[-+]?(?:(?:\d+(?:\.\d*)?|\.\d+)°?|\d+(?:\s*°\s*|\s+)(?:\d+(?:\.\d+)?['′]?|\d+(?:\s*['′]\s*|\s+)\d+(?:\.\d+)?["″]?))$/.test(s))return null;
+ let neg=/^-/.test(s);const nums=s.replace(/^[-+]/,'').match(/(?:\d+(?:\.\d*)?|\.\d+)/g);if(!nums||nums.length>3)return null;const [d,m=0,sec=0]=nums.map(Number);if(m>=60||sec>=60)return null;let v=d+m/60+sec/3600;
+ const H=hem?({N:'N',S:'S',E:'E',W:'W','شمال':'N','ش':'N','جنوب':'S','ج':'S','شرق':'E','ق':'E','غرب':'W','غ':'W'}[hem.toUpperCase()]||{n:'N',s:'S',e:'E',w:'W'}[hem]):null;
+ if(H==='S'||H==='W')neg=true;return {v:neg?-v:v,axis:H==='N'||H==='S'?'lat':H==='E'||H==='W'?'lon':null}}
+/* detect & parse any single coordinate string → {lat,lon,fmt,prec?,note?} */
+function parseAngle(s,axis){
+ const parsed=angle(normDigits(s));
+ if(!parsed||axis&&parsed.axis&&parsed.axis!==axis)return NaN;
+ return Math.abs(parsed.v)>(axis==='lat'?90:180)?NaN:parsed.v;
+}
 function dms(v,lat){const h=lat?(v<0?'S':'N'):(v<0?'W':'E');v=Math.abs(v);let d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;if(s>=59.9995){s=0;m++}if(m>=60){m=0;d++}return `${d}°${String(m).padStart(2,'0')}′${s.toFixed(3).padStart(6,'0')}″${h}`}
 const fx=(v,n)=>Number.isFinite(v)?v.toFixed(n):'';
 
@@ -172,6 +182,16 @@ function f2fRuns(pts){const lin=new Set();pts.forEach(p=>{const s=splitCode(p.co
  [...open.keys()].forEach(k=>close(k,false));return {runs,lin}}
 function baseCode(p){return splitCode(p.code).base}
 /* TIN (Delaunay via d3-delaunay / delaunator, ISC) with long-edge trimming */
+function conflictingZ(pts){
+ const seen=new Map();
+ for(const {x,y,z} of pts){
+  if(!Number.isFinite(z))continue;
+  const key=x+','+y;
+  if(seen.has(key)&&seen.get(key)!==z)return true;
+  seen.set(key,z);
+ }
+ return false;
+}
 function buildTIN(pts,maxEdge){const P=pts.filter(p=>Number.isFinite(p.z));if(P.length<3||!window.d3||!d3.Delaunay)return null;const ox=P[0].x,oy=P[0].y;
  const D=d3.Delaunay.from(P,p=>p.x-ox,p=>p.y-oy);const T=D.triangles;const tri=[];const L=(a,b)=>Math.hypot(P[a].x-P[b].x,P[a].y-P[b].y);const edges=[];
  for(let i=0;i<T.length;i+=3){edges.push(L(T[i],T[i+1]),L(T[i+1],T[i+2]),L(T[i+2],T[i]))}const sorted=edges.slice().sort((a,b)=>a-b);const med=sorted[Math.floor(sorted.length/2)]||1;
@@ -269,6 +289,20 @@ function crsPicker(side,key,st){const c=crsById(st.id);const r=resolve(st);
  ${c&&c.id==='custom'?`<div class="wt-custom"><input data-k="customIn" dir="ltr" placeholder="${esc(t('customHint'))}" value="${esc(st.customIn||'')}"><button type="button" class="button button-light button-small" data-act="loadcustom">${t('customLoad')}</button><small class="wt-msg">${esc(st.customMsg||'')}</small></div>`:''}
  ${tfSelect(c,st)}<small class="wt-epsg" dir="ltr">${c&&c.epsg?'EPSG / WKID '+epsgOf(c,st):''}</small></div>`}
 function tfSelect(c,st){if(!c||!c.d)return '';const L=tfList(c);const cur=st._auto||c.tf||TF[c.d].def;const curT=L.find(x=>x.c==cur);return `<label class="wt-tf"><span>${t('tfL')}</span><select data-k="tf"><option value="">${esc(t('tfAuto'))}${curT?' · '+esc(curT.n):''}</option>${L.map(x=>`<option value="${x.c}"${String(st.tf)===String(x.c)?' selected':''}>${esc(x.n)} · ${x.c} · ${x.a?'±'+x.a+' m':'?'} · ${esc(x.ar.slice(0,38))}</option>`).join('')}</select></label>`}
+// EPSG:22992 WKT2 BBOX (https://epsg.io/22992). A bounding box can
+// exclude points but cannot establish membership in the onshore/offshore area.
+function outsideUse(side,res,lon,lat){
+ const box=AREA[side.id],transform=res?.tf?.b;
+ return (box&&!inBox(box,lon,lat,0))||(transform&&!inBox(transform,lon,lat,0));
+}
+function useWarning(){
+ return LANG()==='ar'?'⚠ التحويل رياضي فقط. توجد إحداثيات خارج نطاق الاستخدام ولا تنطبق عليها الدقة المنشورة.':'⚠ Mathematical conversion only. Coordinates outside the area of use have no stated accuracy.';
+}
+function scopeNote(A,B,red){
+ const note=accNote(A,B);
+ if(!red||!note)return note;
+ return note+'<small>'+(LANG()==='ar'?'الدقة المنشورة مشروطة بنطاق الحزام الأحمر داخل مصر بين 29° و33° شرقًا على اليابسة وفي مناطقه البحرية المحددة.':'Published accuracy applies only within the Red Belt area in Egypt (onshore 29°–33° E and designated offshore areas).')+'</small>';
+}
 function accNote(A,B){if(!A||!B)return '';const parts=[A,B].map(x=>x.custom?`<p class="wt-acc">ℹ ${t('tfCustom')}</p>`:x.tf?`<p class="wt-acc${x.tf.a&&x.tf.a<=2?' ok':''}">${x.tf.a&&x.tf.a<=2?'✓':'⚠'} ${esc(t('tfNote')(x.tf.n,x.tf.c,x.tf.a))}${x.tf.a>2?' '+esc(t('acc')(x.tf.a)):''}</p>`:'').join('');return parts||`<p class="wt-acc ok">✓ ${t('accOk')}</p>`}
 async function loadCustom(st){const v=(st.customIn||'').trim();st.customMsg='';if(!v)return;
  if(/^\d{4,6}$/.test(v)){try{const r=await fetch('https://epsg.io/'+v+'.proj4');const tx=(await r.text()).trim();if(!r.ok||!tx.startsWith('+'))throw 0;st.customProj=tx;st.customLabel='EPSG:'+v;st.customMsg=t('customOk')+' · EPSG:'+v}catch{st.customProj='';st.customMsg=t('customErr')}}
@@ -294,7 +328,7 @@ function afterRows(st){if(!st.rows||!st.rows.length){st.rows=null;return}const r
  st.header=r0.filter(c=>String(c).trim()!==''&&isNaN(geo?parseAngle(c):num(c))).length>=Math.ceil(r0.filter(c=>String(c).trim()!=='').length/2);st.roles=guessRoles(st.rows,st.header,geo)}
 function collect(st,geo){const out=[];let skipped=0;if(!st.rows)return {out,skipped};const R=st.roles;const ix=k=>R.indexOf(k);const iX=ix('x'),iY=ix('y'),iZ=ix('z'),iI=ix('id'),iC=ix('code');const keeps=R.map((r,i)=>r==='keep'?i:-1).filter(i=>i>=0);
  const commaDec=st.rows.slice(st.header?1:0,30).some(r=>/^\s*-?\d+,\d+\s*$/.test(normDigits(r[iX]??'')))&&!st.rows.slice(0,30).some(r=>/\d\.\d/.test(r[iX]??''));
- st.rows.slice(st.header?1:0).forEach((r,n)=>{const x=geo?parseAngle(r[iX]):num(r[iX],commaDec),y=geo?parseAngle(r[iY]):num(r[iY],commaDec);if(!Number.isFinite(x)||!Number.isFinite(y)){skipped++;return}
+ st.rows.slice(st.header?1:0).forEach((r,n)=>{const x=geo?parseAngle(r[iX],'lon'):num(r[iX],commaDec),y=geo?parseAngle(r[iY],'lat'):num(r[iY],commaDec);if(!Number.isFinite(x)||!Number.isFinite(y)){skipped++;return}
   out.push({id:iI>=0?String(r[iI]??'').trim():String(n+1),x,y,z:iZ>=0?num(r[iZ],commaDec):NaN,code:iC>=0?String(r[iC]??'').trim():'',keep:keeps.map(i=>r[i]??''),row:r})});
  return {out,skipped}}
 function bindImporter(root,st,rerender){
@@ -448,25 +482,35 @@ try{const q=new URLSearchParams(location.search),ok=id=>!!crsById(id),zn=v=>{con
  if(ok(q.get('to')))CV.to={id:q.get('to'),zone:zn(q.get('tz'))||CV.to.zone};
  if(nv(q.get('a'))&&nv(q.get('b'))){CV.a=q.get('a');CV.b=q.get('b')}}catch(e){}
 function convertSingle(){const r=convertSingle0();if(r&&r.wgs){const ch=autoTF(CV.from,r.wgs[0],r.wgs[1])|autoTF(CV.to,r.wgs[0],r.wgs[1]);if(ch)return convertSingle0()}return r}
-function convertSingle0(){const tx=makeTx(CV.from,CV.to);if(!tx)return null;const A=tx.A;const a=A.geo?parseAngle(CV.b):num(CV.a),b=A.geo?parseAngle(CV.a):num(CV.b);if(!Number.isFinite(a)||!Number.isFinite(b))return {tx,err:true};
+function convertSingle0(){const tx=makeTx(CV.from,CV.to);if(!tx)return null;const A=tx.A;const a=A.geo?parseAngle(CV.b,'lon'):num(CV.a),b=A.geo?parseAngle(CV.a,'lat'):num(CV.b);if(!Number.isFinite(a)||!Number.isFinite(b))return {tx,err:true};
  try{const [x,y]=tx.fwd(a,b);if(!Number.isFinite(x)||!Number.isFinite(y))throw 0;let wgs=null;try{wgs=proj4(A.proj,WGS,[a,b]);if(!Number.isFinite(wgs[0]))wgs=null}catch{}return {tx,x,y,wgs,ix:a,iy:b}}catch{return {tx,err:true}}}
 function renderConvert(root){if(!root._dyn||!root.contains(root._dyn)){root.innerHTML='<div class="wt-dyn"></div><div class="wt-mapbox"></div>';root._dyn=root.firstChild;root._mapbox=root.lastChild;root._map=null}
  const dyn=root._dyn;let A=resolve(CV.from),B=resolve(CV.to);const geoIn=A?A.geo:true,geoOut=B?B.geo:false;CV.imp.geo=geoIn;
- let body='',ws=[],mapPts=[];
+ let body='',ws=[],mapPts=[],accuracy='';
+ const status=(lon,lat)=>outsideUse(CV.from,A,lon,lat)||outsideUse(CV.to,B,lon,lat);
+ const note=()=>scopeNote(A,B,[CV.from,CV.to].some(side=>side.id==='eg-red'));
  if(CV.mode==='single'){const r=convertSingle();if(r&&r.tx){A=r.tx.A;B=r.tx.B}
   const out=r&&!r.err?(geoOut?[[t('lat'),fx(r.y,8),dms(r.y,true)],[t('lon'),fx(r.x,8),dms(r.x,false)]]:[[t('east'),fx(r.x,3)],[t('northing'),fx(r.y,3)]]):null;
   if(r&&!r.err){const L1=locate(CV.from,[{x:r.ix,y:r.iy}]);ws=L1.ws;if(!ws.length&&!areaOf(CV.from)&&r.wgs){const b2=areaOf(CV.to);if(b2&&crsById(CV.to.id).id!=='utm'&&!inBox(b2,r.wgs[0],r.wgs[1])){ws=[A.geo&&inBox(b2,r.wgs[1],r.wgs[0])?{msg:t('wSwap'),act:'swapxy',lbl:t('wSwapBtn')}:{msg:t('wOut')}]}else if(crsById(CV.to.id).zones){const z=utmZone(r.wgs[0]),c2=crsById(CV.to.id),cur=+(CV.to.zone||36);if(z!==cur&&(c2.zones==='all'||c2.zones.includes(z)))ws=[{msg:t('wZone')(cur,z),act:'tzone:'+z,lbl:t('wZoneBtn')(z)}]}}
+   if(r.wgs&&r.wgs.every(Number.isFinite)){
+    if(status(...r.wgs)){ws=ws.filter(w=>w.msg!==t('wOut'));ws.push({msg:useWarning()})}
+    else accuracy=note();
+   }
    if(r.wgs)mapPts=[{lat:r.wgs[1],lon:r.wgs[0],html:`<b>${esc(B.label)}</b><br><span dir="ltr">${out.map(o=>o[1]).join(' , ')}</span><br><small dir="ltr">${r.wgs[1].toFixed(7)}, ${r.wgs[0].toFixed(7)}</small>`}]}
   const zr=(r&&!r.err&&r.wgs&&CV.geoid)?zConv(num(CV.z),r.wgs[1],r.wgs[0]):null;
   body=`<div class="wt-single"><div class="wt-inputs"><label>${geoIn?t('lat'):t('east')}<input data-k="a" dir="ltr" inputmode="decimal" value="${esc(CV.a)}" placeholder="${geoIn?esc(t('latHint')):'615000.000'}"></label><label>${geoIn?t('lon'):t('northing')}<input data-k="b" dir="ltr" inputmode="decimal" value="${esc(CV.b)}"></label>${geoidCtl()}${CV.geoid?`<label>${t('gZ')}<input data-k="z" dir="ltr" inputmode="decimal" value="${esc(CV.z)}" placeholder="0.000"></label>`:''}</div>
   <div class="wt-result"><span class="section-kicker">${t('result')} · ${esc(B?B.label:'')}</span>${out?`<div class="wt-out">${out.map(([k,v,d])=>`<div><small>${k}</small><b dir="ltr">${v}</b>${d?`<small dir="ltr">${d}</small>`:''}</div>`).join('')}${zr&&Number.isFinite(zr.N)?`<div><small>${t('zOut')}</small><b dir="ltr">${Number.isFinite(zr.z)?zr.z.toFixed(3):'—'}</b><small>${t('gN')(zr.N.toFixed(3))}</small></div>`:''}</div>
    <div class="wt-out-acts"><button type="button" class="button button-dark button-small" data-act="copy" data-v="${out.map(o=>o[1]).join('\t')}">${t('copy')}</button>${r.wgs?`<a class="text-link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.wgs[1].toFixed(7)},${r.wgs[0].toFixed(7)}">${t('map')} ↗</a><small class="wt-sug">${t('inZone')(utmZone(r.wgs[0])+(r.wgs[1]<0?'S':'N'))}</small>`:''}</div>`:'<p class="wt-muted">—</p>'}</div></div>${warnHTML(ws)}`}
  else{const st=CV.imp;if(CV.res){const L1=locate(CV.from,CV.res.pts);ws=L1.ws.concat(dataChecks(CV.res.pts,{}).filter(w=>w.act!=='swapxy'||!L1.ws.length));mapPts=CV.res.pts.slice(0,5000).map(p=>({lat:p.lat,lon:p.lon,id:p.id,html:`<b>${esc(p.id)}</b><br><span dir="ltr">${geoOut?fx(p.oy,8)+' , '+fx(p.ox,8):fx(p.ox,3)+' , '+fx(p.oy,3)}</span>`}))}
+  if(CV.res?.pts.length){
+   if(CV.res.pts.some(p=>status(p.lon,p.lat)))ws.push({msg:useWarning()});
+   else accuracy=note();
+  }
   body=importerHTML(st,geoIn,['skip','id','x','y','z','keep','code'])+(st.rows?`${geoidCtl()}<div class="wt-run"><button type="button" class="button button-dark" data-act="run">${t('convert')} →</button></div>`:'')+(CV.res?warnHTML(ws,t('okCheck'))+resultBlock():'')}
  dyn.innerHTML=`<div class="wt-card"><div class="wt-tabs" role="tablist"><button type="button" data-mode="single" class="${CV.mode==='single'?'on':''}">${t('single')}</button><button type="button" data-mode="batch" class="${CV.mode==='batch'?'on':''}">${t('batch')}</button></div>
  <div class="wt-crs">${crsPicker('from','from',CV.from)}<button type="button" class="wt-swap" data-act="swap" title="${t('swap')}" aria-label="${t('swap')}">⇄</button>${crsPicker('to','to',CV.to)}</div>
  <details class="wt-adv"${CV.showAdv?' open':''}><summary>${t('adv')}</summary><p class="wt-muted">${t('advTowHint')}</p><div class="wt-inputs"><label>${t('advTow')} — ${t('from')}<input data-k="towfrom" dir="ltr" value="${esc(CV.from.tow||'')}" placeholder="-130,110,-13"></label><label>${t('advTow')} — ${t('to')}<input data-k="towto" dir="ltr" value="${esc(CV.to.tow||'')}" placeholder="-130,110,-13"></label></div></details>
- ${body}${accNote(A,B)}${CV.geoid?`<p class="wt-acc">ℹ ${t('gNote')}</p>`:''}<p class="wt-privacy">${t('privacy')}</p></div>`;
+ ${body}${accuracy}${CV.geoid?`<p class="wt-acc">ℹ ${t('gNote')}</p>`:''}<p class="wt-privacy">${t('privacy')}</p></div>`;
  bindConvert(root);updateConvMap(root,mapPts)}
 function geoidCtl(){return `<div class="wt-geoid"><label>${t('gH')}<select data-k="geoid"><option value="">${t('gNone')}</option><option value="h2H"${CV.geoid==='h2H'?' selected':''}>${t('gh2H')}</option><option value="H2h"${CV.geoid==='H2h'?' selected':''}>${t('gH2h')}</option></select></label>${CV.geoid&&!GEOID.ready()?`<small class="wt-muted">${t('gLoading')}</small>`:''}</div>`}
 function zConv(z,lat,lon){if(!CV.geoid||!GEOID.ready()||!Number.isFinite(z))return {z:NaN,N:NaN};const N=GEOID.N(lat,lon);return {z:CV.geoid==='h2H'?z-N:z+N,N}}
@@ -525,8 +569,11 @@ function srcPicker(key,st,lead){const c=crsById(st.id);return `<div class="wt-cr
  ${c&&c.id==='custom'?`<div class="wt-custom"><input data-k="customIn" dir="ltr" placeholder="${esc(t('customHint'))}" value="${esc(st.customIn||'')}"><button type="button" class="button button-light button-small" data-act="loadcustom">${t('customLoad')}</button><small class="wt-msg">${esc(st.customMsg||'')}</small></div>`:''}${tfSelect(c,st)}${c&&c.epsg?`<small class="wt-epsg" dir="ltr">EPSG / WKID ${epsgOf(c,st)}</small>`:''}</div>`}
 function renderXC(root){if(!root._top||!root.contains(root._top)){root.innerHTML='<div class="wt-top"></div><div class="wt-viewbox"></div><div class="wt-bottom"></div>';[root._top,root._vb,root._bot]=root.children;root._cad=null;root._map=null}
  const st=XC.imp;const o=XC.o;let R=null;if(st.rows&&st.roles.includes('x')&&st.roles.includes('y'))R=xcPoints();XC.res=R;XC.tin=null;XC.cont=[];XC.runs=[];
- if(R&&R.pts.length){XC.runs=o.join==='f2f'?f2fRuns(R.pts).runs:runsOf(R.pts,o.join);if(o.tin&&window.d3&&d3.Delaunay){const p0=R.pts[0],pn=R.pts[R.pts.length-1];const k1=R.pts.length+':'+p0.x+':'+p0.y+':'+pn.x+':'+pn.z+':'+o.maxEdge;if(XC._k1!==k1){XC._tin=buildTIN(R.pts,o.maxEdge);XC._k1=k1;XC._k2=null}XC.tin=XC._tin;if(XC.tin){const k2=k1+':'+o.ci;if(XC._k2!==k2){XC._cont=buildContours(XC.tin,o.ci>0?o.ci:autoInterval(XC.tin),5);XC._k2=k2}XC.cont=XC._cont}}else if(o.tin)loadD3().then(()=>renderXC(root))}
+ const conflict=R&&conflictingZ(R.pts);
+ if(R&&R.pts.length){XC.runs=o.join==='f2f'?f2fRuns(R.pts).runs:runsOf(R.pts,o.join);if(o.tin&&conflict){XC._k1=null;XC._k2=null}
+ else if(o.tin&&window.d3&&d3.Delaunay){const k1=JSON.stringify([o.maxEdge,R.pts.map(p=>[p.x,p.y,p.z])]);if(XC._k1!==k1){XC._tin=buildTIN(R.pts,o.maxEdge);XC._k1=k1;XC._k2=null}XC.tin=XC._tin;if(XC.tin){const k2=k1+':'+o.ci;if(XC._k2!==k2){XC._cont=buildContours(XC.tin,o.ci>0?o.ci:autoInterval(XC.tin),5);XC._k2=k2}XC.cont=XC._cont}}else if(o.tin)loadD3().then(()=>renderXC(root))}
  let ws=[];if(R){if(XC.src.id&&R.raw.length){const L1=locate(XC.src,R.raw);ws=L1.ws}ws=ws.concat(dataChecks(R.raw,o).filter(w=>!(w.act==='swapxy'&&ws.some(v=>v.act==='swapxy'))));if(XC.src.id&&ws.some(w=>w.act==='swapxy'))ws=ws.filter((w,i,a)=>!(w.act==='swapxy'&&a.findIndex(v=>v.act==='swapxy')!==i))}
+ if(conflict)ws.unshift({msg:LANG()==='ar'?'⚠ توجد مناسيب متعارضة لنفس الموقع. يُصدّر البرنامج النقاط دون سطح أو خطوط كنتور حتى تصحيحها.':'⚠ Conflicting elevations at the same XY. Points are retained. No surface or contours will be exported until corrected.'});
  const chk=(k,l)=>`<label class="wt-chk"><input type="checkbox" data-o="${k}"${o[k]?' checked':''}> ${l}</label>`;
  root._top.innerHTML=`<div class="wt-card">${importerHTML(st,xcGeo(),['skip','id','x','y','z','code'])}
  <div class="wt-opts"><div><span class="section-kicker">${t('labels')}</span><div class="wt-chks">${chk('lblId',t('lblId'))}${chk('lblZ',t('lblZ'))}${chk('lblCode',t('lblCode'))}</div></div>
@@ -537,7 +584,7 @@ function renderXC(root){if(!root._top||!root.contains(root._top)){root.innerHTML
  <div class="wt-opts wt-opts2"><div><span class="section-kicker">${t('surfH')}</span><div class="wt-chks">${chk('tin',t('tinOn'))}${o.tin?chk('tinFaces',t('faces')):''}</div>${o.tin?`<div class="wt-inputs"><label>${t('ciL')}<input type="number" min="0" step="0.1" data-o="ci" value="${o.ci||''}" placeholder="${t('autoL')}${XC.tin?' · '+autoInterval(XC.tin):''}"></label><label>${t('meL')}<input type="number" min="0" step="1" data-o="maxEdge" value="${o.maxEdge||''}" placeholder="${t('autoL')}${XC.tin?' · '+XC.tin.lim.toFixed(1):''}"></label></div>`:''}</div>
  <div><span class="section-kicker">${t('extraH')}</span><div class="wt-chks">${chk('frame',t('frameOn'))}${chk('table',t('tableOn'))}</div></div></div>
  <div class="wt-srcbox"><span class="section-kicker">${t('srcH')}</span><p class="wt-muted">${t('srcWhy')}</p><div class="wt-crs">${srcPicker('src',XC.src,t('unknown'))}<span class="wt-arrow">→</span>${srcPicker('dst',XC.dst,t('noConv'))}</div>${XC.src.id&&XC.dst.id?accNote(resolve(XC.src),resolve(XC.dst)):''}</div>
- ${R?`<div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}${XC.runs.length?` · <b>${XC.runs.length}</b> ${t('sFig')}`:''}${XC.tin?` · ${t('sZ')} ${XC.tin.zmin.toFixed(2)} → ${XC.tin.zmax.toFixed(2)} · ${t('sArea')} ${Math.round(XC.tin.area).toLocaleString()} m² · <b>${XC.cont.length}</b> ${t('sCont')}`:''}</div>${o.tin&&!XC.tin&&window.d3?`<p class="wt-muted">${t('tinNeed')}</p>`:''}${warnHTML(ws,t('okCheck'))}`:''}</div>`;
+ ${R?`<div class="wt-stats"><b>${R.pts.length}</b> ${t('points')}${R.skipped?` · ${R.skipped} ${t('skipped')}`:''}${XC.runs.length?` · <b>${XC.runs.length}</b> ${t('sFig')}`:''}${XC.tin?` · ${t('sZ')} ${XC.tin.zmin.toFixed(2)} → ${XC.tin.zmax.toFixed(2)} · ${t('sArea')} ${Math.round(XC.tin.area).toLocaleString()} m² · <b>${XC.cont.length}</b> ${t('sCont')}`:''}</div>${o.tin&&!conflict&&!XC.tin&&window.d3?`<p class="wt-muted">${t('tinNeed')}</p>`:''}${warnHTML(ws,t('okCheck'))}`:''}</div>`;
  /* viewer */
  if(R&&R.pts.length){if(!root._vb.firstChild){root._vb.innerHTML=`<div class="wt-viewcard"><div class="wt-viewhead"><b>${t('viewH')}</b><div class="wt-tabs"><button type="button" data-view="cad">${t('cad')}</button><button type="button" data-view="map">🛰 ${t('onMap')}</button></div></div><small class="wt-muted wt-vhint"></small><div class="wt-cadhost"></div><div class="wt-maphost"></div></div>`;
    root._vb.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{XC.view=b.dataset.view;renderXC(root)})}
@@ -617,13 +664,6 @@ const isShortPlus=s=>{const o=olc();return o&&/\+/.test(s)&&o.isValid(s.trim())&
 function fmtDD(v,d=6){return v.toFixed(d)}
 function fmtDMS(v,isLat,d=2){const h=isLat?(v<0?'S':'N'):(v<0?'W':'E');v=Math.abs(v);let D=Math.floor(v),M=Math.floor((v-D)*60),S=((v-D)*60-M)*60;if(+S.toFixed(d)>=60){S=0;M++}if(M>=60){M=0;D++}return `${D}°${String(M).padStart(2,'0')}′${S.toFixed(d).padStart(d?3+d:2,'0')}″${h}`}
 function fmtDDM(v,isLat,d=4){const h=isLat?(v<0?'S':'N'):(v<0?'W':'E');v=Math.abs(v);let D=Math.floor(v),M=(v-D)*60;if(+M.toFixed(d)>=60){M=0;D++}return `${D}°${M.toFixed(d).padStart(3+d,'0')}′${h}`}
-/* parse one angle in any of DD, DMS, DDM with optional hemisphere (EN/AR) */
-function angle(s){s=String(s).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/,(?=\d)/g,'.');let hem=null;
- const hm=/([NSEWnsew]|شمال|جنوب|شرق|غرب|ش|ج|ق|غ)\s*$/.exec(s)||/^([NSEWnsew]|شمال|جنوب|شرق|غرب)\s*/.exec(s);if(hm){hem=hm[1];s=s.replace(hm[0],'').trim()}
- let neg=/^-/.test(s);const nums=s.replace(/^[-+]/,'').match(/\d+(?:\.\d+)?/g);if(!nums||nums.length>3)return null;const [d,m=0,sec=0]=nums.map(Number);if(m>=60||sec>=60)return null;let v=d+m/60+sec/3600;
- const H=hem?({N:'N',S:'S',E:'E',W:'W','شمال':'N','ش':'N','جنوب':'S','ج':'S','شرق':'E','ق':'E','غرب':'W','غ':'W'}[hem.toUpperCase()]||{n:'N',s:'S',e:'E',w:'W'}[hem]):null;
- if(H==='S'||H==='W')neg=true;return {v:neg?-v:v,axis:H==='N'||H==='S'?'lat':H==='E'||H==='W'?'lon':null}}
-/* detect & parse any single coordinate string → {lat,lon,fmt,prec?,note?} */
 function parse(raw){const s=String(raw||'').trim();if(!s)return null;const u=s.toUpperCase().replace(/\s+/g,' ');
  let m;
  if((m=/^\d{1,2}\s?[C-HJ-NP-X]\s?[A-HJ-NP-Z][A-HJ-NP-V](\s?\d+){0,2}$/i.exec(u))&&!/^\d{1,2}\s?[NS]\s+\d{5,}/.test(u)){const r=fromMGRS(u.replace(/\s/g,'').replace(/^(\d{1,2}[A-Z])([A-Z]{2})(\d*)$/,'$1$2$3'));if(r)return {...r,fmt:'mgrs'}}
@@ -634,7 +674,7 @@ function parse(raw){const s=String(raw||'').trim();if(!s)return null;const u=s.t
  /* lat/lon pair */
  let parts=s.split(/\s*[,;|\t،]\s*/).filter(Boolean);
  if(parts.length!==2){const hs=s.split(/(?<=[NSEWnsew])\s+/);if(hs.length===2)parts=hs;else{const t=s.split(/\s+/);if(t.length===2)parts=t;else if(t.length===4)parts=[t.slice(0,2).join(' '),t.slice(2).join(' ')];else if(t.length===6)parts=[t.slice(0,3).join(' '),t.slice(3).join(' ')]}}
- if(parts.length===2){const a=angle(parts[0]),b=angle(parts[1]);if(a&&b){let lat=a.v,lon=b.v,note=null;
+ if(parts.length===2){const a=angle(parts[0]),b=angle(parts[1]);if(a&&b&&!(a.axis&&a.axis===b.axis)){let lat=a.v,lon=b.v,note=null;
    if(a.axis==='lon'||b.axis==='lat'){lat=b.v;lon=a.v}
    else if(!a.axis&&!b.axis&&Math.abs(lat)>90&&Math.abs(lon)<=90){[lat,lon]=[lon,lat];note='swapped'}
    if(Math.abs(lat)<=90&&Math.abs(lon)<=180){const dms=/[°'′"″]|\d\s+\d/.test(s);return {lat,lon,fmt:dms?'dms':'dd',note}}}}
@@ -677,7 +717,9 @@ function renderFmt(root){if(!root._dyn||!root.contains(root._dyn)){root.innerHTM
  ${warnHTML(notes)}
  <div class="fm-grid">${FK.map(card).join('')}
   <div class="fm-card fm-local"><div class="fm-h"><b>${t('fLocal')}</b><small>${esc(resolve(FS.local)?.label||'')}</small></div><div class="fm-v" dir="ltr">${ok?esc(local):'—'}</div><div class="fm-a fm-localpick">${crsPicker('to','to',FS.local).replace('data-side="to"','data-side="local"')}${ok&&local?`<button type="button" class="button button-dark button-small" data-copy="${esc(local)}">${t('copy')}</button>`:''}</div></div></div>
- ${(()=>{const L=resolve(FS.local);return L&&L.tf?accNote(L,{acc:null,exact:true}):''})()}
+ ${(()=>{const L=resolve(FS.local);if(!ok||!L||!local||local==='-'||!Number.isFinite(r.lon))return '';
+  if(outsideUse(FS.local,L,r.lon,r.lat))return warnHTML([{msg:useWarning()}]);
+  return L.tf?scopeNote(L,{acc:null,exact:true},FS.local.id==='eg-red'):''})()}
  <details class="wt-adv fm-batch"${FS.batchOpen?' open':''}><summary>${t('fBatchH')}</summary><p class="wt-muted">${t('fBatchP')}</p>
   <textarea data-k="batch" dir="ltr" rows="6" placeholder="30.0444, 31.2357&#10;36RUU2990025018&#10;8G2H26VP+Q7">${esc(FS.batch)}</textarea>
   <div class="wt-chks"><span class="wt-lbl">${t('fOut')}</span>${FK.map(k=>`<label class="wt-chk"><input type="checkbox" data-out="${k}"${FS.outs[k]?' checked':''}> ${F[k][0].replace(/\s*\(.*\)/,'')}</label>`).join('')}</div>
