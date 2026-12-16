@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-11-01"
 
 [vars]
-ALLOWED_ORIGINS = "https://trigpoint-studio.pages.dev,http://localhost:8765"
+ALLOWED_ORIGINS = "https://trigpointstudio.com,https://www.trigpointstudio.com,https://trigpoint-studio.pages.dev,http://localhost:8765"
 GITHUB_REPO = "samehaymangis-cmd/trigpoint-downloads"
 
 [[d1_databases]]

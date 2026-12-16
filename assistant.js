@@ -96,6 +96,7 @@ function search(text,l){const ms=index(l);if(!ms)return[];const ctx=ctxApp(),men
 let root,log,input,browseEl;
 function build(){
  if(document.getElementById('tp-assist'))return;
+ document.getElementById('tp-fab')?.remove();
  const fab=document.createElement('button');fab.id='tp-fab';fab.type='button';fab.className='tp-fab';fab.setAttribute('aria-label',T('open'));fab.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 12.9 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.3" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="12" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="15.7" cy="10.7" r="1.3" fill="#d7f16f"/></svg><span class="tp-fab-dot"></span>';
  fab.addEventListener('click',()=>toggle(true));document.body.appendChild(fab);
  root=document.createElement('section');root.id='tp-assist';root.className='tp-assist';root.setAttribute('aria-hidden','true');

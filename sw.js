@@ -12,7 +12,7 @@ async function precache(){const c=await caches.open(V);
 self.addEventListener('install',e=>{e.waitUntil(precache().then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('tp-')&&k!==V)await caches.delete(k);await self.clients.claim()})())});
 const isTool=p=>PAGES.some(x=>p===x||p===x+'.html');
-const cacheable=u=>u.origin===self.location.origin?(/[?&]v=[0-9a-f]+/.test(u.search)||u.pathname.startsWith('/assets/vendor/')||u.pathname.startsWith('/assets/pwa/')||u.pathname==='/favicon.svg'):(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com');
+const cacheable=u=>u.origin===self.location.origin?(/[?&]v=[0-9a-f]+/.test(u.search)||u.pathname.startsWith('/assets/vendor/')||u.pathname.startsWith('/assets/pwa/')||u.pathname.startsWith('/assets/fonts/')||u.pathname==='/favicon.svg'):(u.hostname==='fonts.googleapis.com'||u.hostname==='fonts.gstatic.com');
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
  if(r.mode==='navigate'&&u.origin===self.location.origin&&isTool(u.pathname)){const key=u.pathname.replace(/\.html$/,'');
   e.respondWith((async()=>{const c=await caches.open(V);try{const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),4000);const n=await fetch(r,{signal:ctl.signal});clearTimeout(tm);if(n.ok&&!n.redirected)c.put(key,n.clone());return n}catch(err){return (await c.match(key,{ignoreSearch:true}))||Response.error()}})());return}

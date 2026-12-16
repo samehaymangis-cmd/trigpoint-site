@@ -10,15 +10,56 @@ share_pages.build()
 import sys as _sys; _sys.path.insert(0,'scripts/learn')
 import build as learn_build  # /learn/{lang}/ guide pages + their sitemap block
 learn_build.build()
+# group.js carries a copy of the group-offer question from kb.js, so the FAQ shows it without kb.js
+import json as _json
+_kb=(root/'kb.js').read_text(encoding='utf-8');_kb=_json.loads(_kb[_kb.index('{'):_kb.rindex('}')+1])
+_g={l:[v['group'][0],v['group'][3]] for l,v in _kb['t'].items() if 'group' in v}
+_gp=root/'group.js';_gs=_gp.read_text(encoding='utf-8')
+_gs=re.sub(r'window\.GROUP_FAQ=.*?;/\*/GROUP_FAQ\*/',lambda m:'window.GROUP_FAQ='+_json.dumps(_g,ensure_ascii=False)+';/*/GROUP_FAQ*/',_gs,flags=re.S)
+_gp.write_text(_gs,encoding='utf-8')
+# Every app picture (.jpg) needs a .webp copy next to it: the site shows the WebP (see assetUrl in site.js).
+# Image sizes go into urllang.js so pictures get width/height and the page does not jump while they load.
+_missing=[p for d in ('drone','gisp','pmp') for p in (root/'assets'/d).rglob('*') if p.suffix.lower() in ('.jpg','.jpeg') and not p.with_suffix('.webp').exists()]
+_dims={}
+try:
+    from PIL import Image as _Im
+    for _p in _missing: _Im.open(_p).convert('RGB').save(_p.with_suffix('.webp'),'WEBP',quality=80,method=6); print('webp made:',_p.name)
+    for d in ('drone','gisp','pmp','icons','tools'):
+        for _p in sorted((root/'assets'/d).rglob('*')):
+            if _p.suffix.lower() in ('.jpg','.jpeg','.png','.webp'):
+                _w,_h=_Im.open(_p).size;_dims.setdefault(f'{_w}x{_h}',[]).append(_p.relative_to(root/'assets').as_posix())
+except ImportError:
+    if _missing: raise SystemExit('Pillow is needed to make WebP copies of: '+', '.join(p.name for p in _missing)+'  (pip install pillow)')
+    _dims=None
+if _dims is not None:
+    _up=root/'urllang.js';_us=_up.read_text(encoding='utf-8')
+    _us=re.sub(r'const IMG_DIMS=.*?;/\*/IMG_DIMS\*/',lambda m:'const IMG_DIMS='+_json.dumps(_dims,separators=(',',':'))+';/*/IMG_DIMS*/',_us,flags=re.S)
+    _up.write_text(_us,encoding='utf-8')
 def h(rel):
     p=root/rel
     return hashlib.sha1(p.read_bytes()).hexdigest()[:8] if p.exists() else None
 pat=re.compile(r'((?:src|href)=")((?:assets/vendor/|i18n/)?[\w.\-]+\.(?:js|css))(\?v=[0-9a-f]+)?(")')
+# Preload the two font files each page needs first, so text does not jump when the fonts arrive.
+FONT_PRE={'rtl':('ibm-plex-sans-arabic-arabic-400','ibm-plex-sans-arabic-arabic-700'),'ltr':('dm-sans-latin','manrope-latin')}
+# the first picture on each app page (the video poster), as shown by renderProduct in site.js
+HERO={'waypoint107':'drone/vid/intro-ar.webp','benchmark-gisp':'gisp/ar-home.webp','baseline-pmp':'pmp/img/home-ar.webp'}
+css_link=re.compile(r'(<link rel="stylesheet" href="[./]*styles\.css(?:\?v=[0-9a-f]+)?">)')
+def preload(s):
+    s=re.sub(r'<link rel="preload" href="/assets/fonts/[\w.-]+" as="font" type="font/woff2" crossorigin>|<link rel="preload" href="/assets/[\w./-]+" as="image" fetchpriority="high">','',s)
+    if not css_link.search(s): return s
+    m=re.search(r'<html lang="([a-z]+)"',s);lg=m.group(1) if m else 'ar'
+    links=''.join(f'<link rel="preload" href="/assets/fonts/{x}.woff2" as="font" type="font/woff2" crossorigin>' for x in FONT_PRE['rtl' if lg in ('ar','ur') else 'ltr'])
+    a=re.search(r'<body data-page="product" data-app="([a-z0-9-]+)"',s)
+    if a and a.group(1) in HERO: links+=f'<link rel="preload" href="/assets/{HERO[a.group(1)]}" as="image" fetchpriority="high">'
+    return css_link.sub(lambda m:links+m.group(1),s,count=1)
+import schema_ld
+CC=('eg','sa','us','ae','kw','qa','bh')
 n=0
 for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.glob('tools/*.html'))+[p for lg in ('en','ur','tr','fr','de','es') for p in root.glob(lg+'/**/*.html')]+[p for cc in ('eg','sa','us','ae','kw','qa','bh') for p in root.glob(cc+'/**/*.html')]:
     s=f.read_text(encoding='utf-8')
     def rep(m):
         v=h(m.group(2));return m.group(1)+m.group(2)+(f'?v={v}' if v else '')+m.group(4)
-    t=pat.sub(rep,s)
+    rel=f.relative_to(root).as_posix()
+    t=pat.sub(rep,preload(s if rel.split('/')[0] in CC else schema_ld.apply(rel,s)))
     if t!=s: f.write_text(t,encoding='utf-8');n+=1
 print('pages stamped:',n)

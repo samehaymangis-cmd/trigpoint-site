@@ -2,9 +2,10 @@
    /es/… (made by stamp.py). Loaded first. 1) Clears the pre-written page content (<!--pr--> blocks,
    written for search engines) so the other scripts start from the same empty boxes as before.
    2) Starts each page in the language of its address. 3) Choosing a language opens the matching
-   address. 4) Offers a one-line bar when the visitor's language has its own version. 5) On a
-   /<lang>/ page, links to other pages go to that language's versions. 6) Loads the assistant after
-   the page (see below). */
+   address. 4) Offers a one-line bar when the visitor's language has its own version (it floats over the page,
+   so it never pushes the content down). 5) On a
+   /<lang>/ page, links to other pages go to that language's versions. 6) Loads the assistant when it
+   is asked for (see below). */
 (function(){
 'use strict';
 const html=document.documentElement;
@@ -37,7 +38,7 @@ function bar(){
  const M={ar:['هذه الصفحة متاحة بالعربية.','افتحها بالعربية'],en:['This page is available in English.','Open in English'],ur:['یہ صفحہ اردو میں دستیاب ہے۔','اردو میں کھولیں'],tr:['Bu sayfa Türkçe olarak da var.','Türkçe aç'],fr:['Cette page existe en français.','Ouvrir en français'],de:['Diese Seite gibt es auf Deutsch.','Auf Deutsch öffnen'],es:['Esta página está disponible en español.','Abrir en español']};
  const msg=M[want]||M.en;
  const st=document.createElement('style');
- st.textContent='.tp-langbar{position:relative;z-index:60;display:flex;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.55rem 2.6rem;background:#124735;color:#fff;font-size:.92rem;line-height:1.4}.tp-langbar a{color:#d7f16f;font-weight:700;text-decoration:underline}.tp-langbar button{position:absolute;inset-inline-end:.6rem;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}';
+ st.textContent='.tp-langbar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:16px;width:min(560px,calc(100% - 20px));box-sizing:border-box;border-radius:14px;box-shadow:0 10px 30px #0004;display:flex;gap:.8rem;align-items:center;justify-content:center;flex-wrap:wrap;padding:.6rem 2.6rem;background:#124735;color:#fff;font-size:.92rem;line-height:1.4}@media(max-width:720px){.tp-langbar{bottom:84px}}.tp-langbar a{color:#d7f16f;font-weight:700;text-decoration:underline}.tp-langbar button{position:absolute;inset-inline-end:.6rem;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;line-height:1}';
  const b=document.createElement('div');b.className='tp-langbar';b.setAttribute('role','region');b.setAttribute('aria-label','Language');
  b.lang=want;b.dir=want==='ar'||want==='ur'?'rtl':'ltr';
  b.innerHTML=`<span>${msg[0]}</span><a href="${alt(want)}">${msg[1]}</a><button type="button" aria-label="Close">×</button>`;
@@ -46,10 +47,19 @@ function bar(){
  document.head.appendChild(st);document.body.prepend(b);
 }
 
+/* Pictures: give each app picture its width and height (sizes written here by stamp.py), so the
+   browser keeps their space before they load and the page does not jump. */
+const IMG_DIMS={"480x960":["drone/guide/ar/assist.jpg","drone/guide/ar/assist.webp","drone/guide/ar/buy.jpg","drone/guide/ar/buy.webp","drone/guide/ar/cards.jpg","drone/guide/ar/cards.webp","drone/guide/ar/country.jpg","drone/guide/ar/country.webp","drone/guide/ar/exam.jpg","drone/guide/ar/exam.webp","drone/guide/ar/home.jpg","drone/guide/ar/home.webp","drone/guide/ar/listen.jpg","drone/guide/ar/listen.webp","drone/guide/ar/mistakes.jpg","drone/guide/ar/mistakes.webp","drone/guide/ar/pick.jpg","drone/guide/ar/pick.webp","drone/guide/ar/practice.jpg","drone/guide/ar/practice.webp","drone/guide/ar/pro.jpg","drone/guide/ar/pro.webp","drone/guide/ar/settings.jpg","drone/guide/ar/settings.webp","drone/guide/ar/topic.jpg","drone/guide/ar/topic.webp","drone/guide/ar/visual.jpg","drone/guide/ar/visual.webp","drone/guide/ar/wx.jpg","drone/guide/ar/wx.webp","drone/guide/en/assist.jpg","drone/guide/en/assist.webp","drone/guide/en/buy.jpg","drone/guide/en/buy.webp","drone/guide/en/cards.jpg","drone/guide/en/cards.webp","drone/guide/en/country.jpg","drone/guide/en/country.webp","drone/guide/en/exam.jpg","drone/guide/en/exam.webp","drone/guide/en/home.jpg","drone/guide/en/home.webp","drone/guide/en/listen.jpg","drone/guide/en/listen.webp","drone/guide/en/mistakes.jpg","drone/guide/en/mistakes.webp","drone/guide/en/pick.jpg","drone/guide/en/pick.webp","drone/guide/en/practice.jpg","drone/guide/en/practice.webp","drone/guide/en/pro.jpg","drone/guide/en/pro.webp","drone/guide/en/settings.jpg","drone/guide/en/settings.webp","drone/guide/en/topic.jpg","drone/guide/en/topic.webp","drone/guide/en/visual.jpg","drone/guide/en/visual.webp","drone/guide/en/wx.jpg","drone/guide/en/wx.webp","drone/guide/ur/assist.jpg","drone/guide/ur/assist.webp","drone/guide/ur/buy.jpg","drone/guide/ur/buy.webp","drone/guide/ur/cards.jpg","drone/guide/ur/cards.webp","drone/guide/ur/country.jpg","drone/guide/ur/country.webp","drone/guide/ur/exam.jpg","drone/guide/ur/exam.webp","drone/guide/ur/home.jpg","drone/guide/ur/home.webp","drone/guide/ur/listen.jpg","drone/guide/ur/listen.webp","drone/guide/ur/mistakes.jpg","drone/guide/ur/mistakes.webp","drone/guide/ur/pick.jpg","drone/guide/ur/pick.webp","drone/guide/ur/practice.jpg","drone/guide/ur/practice.webp","drone/guide/ur/pro.jpg","drone/guide/ur/pro.webp","drone/guide/ur/settings.jpg","drone/guide/ur/settings.webp","drone/guide/ur/topic.jpg","drone/guide/ur/topic.webp","drone/guide/ur/visual.jpg","drone/guide/ur/visual.webp","drone/guide/ur/wx.jpg","drone/guide/ur/wx.webp"],"540x960":["drone/img/ar-1.jpg","drone/img/ar-1.webp","drone/img/ar-2.jpg","drone/img/ar-2.webp","drone/img/ar-3.jpg","drone/img/ar-3.webp","drone/img/ar-4.jpg","drone/img/ar-4.webp","drone/img/ar-5.jpg","drone/img/ar-5.webp","drone/img/ar-6.jpg","drone/img/ar-6.webp","drone/img/en-1.jpg","drone/img/en-1.webp","drone/img/en-2.jpg","drone/img/en-2.webp","drone/img/en-3.jpg","drone/img/en-3.webp","drone/img/en-4.jpg","drone/img/en-4.webp","drone/img/en-5.jpg","drone/img/en-5.webp","drone/img/en-6.jpg","drone/img/en-6.webp","drone/vid/intro-ar.jpg","drone/vid/intro-ar.webp","drone/vid/intro-en.jpg","drone/vid/intro-en.webp","drone/vid/intro-ur.jpg","drone/vid/intro-ur.webp"],"512x512":["drone/img/icon.png","icons/baseline-pmp.png","icons/benchmark-gisp.png","icons/waypoint107.png"],"1200x630":["drone/img/og.jpg","drone/img/og.webp","tools/covers/arearon.jpg","tools/covers/autodim.jpg","tools/covers/b4ufly.jpg","tools/covers/cloudcompare.jpg","tools/covers/coordconv.jpg","tools/covers/dgrid.jpg","tools/covers/dwgkmlvlx.jpg","tools/covers/ecoor.jpg","tools/covers/emlid.jpg","tools/covers/excel2cad.jpg","tools/covers/ganttproject.jpg","tools/covers/geoconvert.jpg","tools/covers/geoformats.jpg","tools/covers/geokml.jpg","tools/covers/kml.jpg","tools/covers/leemac.jpg","tools/covers/legend.jpg","tools/covers/mapshaper.jpg","tools/covers/missionplanner.jpg","tools/covers/poa.jpg","tools/covers/projectlibre.jpg","tools/covers/qfield.jpg","tools/covers/rtklib.jpg","tools/covers/sosa.jpg","tools/covers/swmaps.jpg","tools/covers/tppts.jpg","tools/covers/webodm.jpg","tools/covers/whitebox.jpg","tools/covers/xyz2cad.jpg"],"600x1298":["gisp/ar-blueprint.webp","gisp/ar-check.webp","gisp/ar-home.webp","gisp/ar-lesson.webp","gisp/ar-path.webp","gisp/ar-practice.webp","gisp/ar-tool.webp","gisp/ar-train.webp","gisp/ar-visual.webp","gisp/en-blueprint.webp","gisp/en-check.webp","gisp/en-home.webp","gisp/en-lesson.webp","gisp/en-path.webp","gisp/en-practice.webp","gisp/en-tool.webp","gisp/en-train.webp","gisp/en-visual.webp"],"1600x1000":["gisp/ar-desk-home.webp","gisp/ar-desk-lesson.webp","gisp/en-desk-home.webp","gisp/en-desk-lesson.webp"],"540x1168":["gisp/guide/ar/blueprint.jpg","gisp/guide/ar/blueprint.webp","gisp/guide/ar/check.jpg","gisp/guide/ar/check.webp","gisp/guide/ar/home.jpg","gisp/guide/ar/home.webp","gisp/guide/ar/lesson.jpg","gisp/guide/ar/lesson.webp","gisp/guide/ar/path.jpg","gisp/guide/ar/path.webp","gisp/guide/ar/practice.jpg","gisp/guide/ar/practice.webp","gisp/guide/ar/tool.jpg","gisp/guide/ar/tool.webp","gisp/guide/ar/train.jpg","gisp/guide/ar/train.webp","gisp/guide/ar/visual.jpg","gisp/guide/ar/visual.webp","gisp/guide/en/blueprint.jpg","gisp/guide/en/blueprint.webp","gisp/guide/en/check.jpg","gisp/guide/en/check.webp","gisp/guide/en/home.jpg","gisp/guide/en/home.webp","gisp/guide/en/lesson.jpg","gisp/guide/en/lesson.webp","gisp/guide/en/path.jpg","gisp/guide/en/path.webp","gisp/guide/en/practice.jpg","gisp/guide/en/practice.webp","gisp/guide/en/tool.jpg","gisp/guide/en/tool.webp","gisp/guide/en/train.jpg","gisp/guide/en/train.webp","gisp/guide/en/visual.jpg","gisp/guide/en/visual.webp"],"1280x800":["pmp/img/analysis-ar.jpg","pmp/img/analysis-ar.webp","pmp/img/analysis-en.jpg","pmp/img/analysis-en.webp","pmp/img/exam-ar.jpg","pmp/img/exam-ar.webp","pmp/img/exam-en.jpg","pmp/img/exam-en.webp","pmp/img/home-ar.jpg","pmp/img/home-ar.webp","pmp/img/home-en.jpg","pmp/img/home-en.webp","pmp/img/project-ar.jpg","pmp/img/project-ar.webp","pmp/img/project-en.jpg","pmp/img/project-en.webp"],"1320x780":["tools/shots/arearon-1.jpg","tools/shots/autodim-1.jpg","tools/shots/dgrid-1.jpg","tools/shots/ecoor-1.jpg","tools/shots/poa-1.jpg","tools/shots/tppts-1.jpg"],"1160x721":["tools/shots/geoconvert-1.jpg"],"1160x1236":["tools/shots/geoformats-1.jpg"],"1160x600":["tools/shots/xyz2cad-1.jpg"],"1160x1335":["tools/shots/xyz2cad-2.jpg"]};/*/IMG_DIMS*/
+const DIM={};for(const k in IMG_DIMS){const [w,h]=k.split('x');IMG_DIMS[k].forEach(p=>DIM[p]=[w,h])}
+function sizeImgs(n){if(n.nodeType!==1)return;const list=n.tagName==='IMG'?[n]:n.getElementsByTagName?n.getElementsByTagName('img'):[];
+ for(const im of list){if(im.hasAttribute('width'))continue;const m=/assets\/([^?#]+)/.exec(im.getAttribute('src')||'');const d=m&&DIM[m[1]];if(d){im.setAttribute('width',d[0]);im.setAttribute('height',d[1]);im.setAttribute('data-sized','')}}}
+new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(sizeImgs)}).observe(html,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',()=>sizeImgs(document.body));
+
 /* The assistant (assistant.js with its knowledge file kb.js and search library) is listed in
-   the pages as <script type="text/x-late" data-src=…> and loaded here once the page has
-   finished loading, so it no longer delays the first view. Pressing an "ask the assistant"
-   button before then loads it at once. */
+   the pages as <script type="text/x-late" data-src=…> and loaded only when the visitor taps the
+   chat bubble or an "ask the assistant" button (or opens a link ending in #assistant). Until
+   then a light copy of the bubble stands in its place. */
 let late=0;
 function loadLate(then){
  if(late){if(then){if(late.done)setTimeout(then,60);else late.push(then)}return}
@@ -57,14 +67,20 @@ function loadLate(then){
  late=then?[then]:[];if(!list.length)return;
  list.forEach((t,i)=>{const s=document.createElement('script');s.src=t.getAttribute('data-src');s.async=false;
   if(i===list.length-1)s.onload=()=>{const q=late;late=[];late.done=1;
-   /* the home FAQ adds its group-offer question from kb.js, so draw it again now that kb.js is here */
-   const f=document.getElementById('faq');if(f&&typeof renderFAQ==='function')try{renderFAQ(f)}catch(e){}
    q.forEach(f=>setTimeout(f,60))};document.body.appendChild(s)});
 }
+const openAssistant=b=>()=>{if(window.TPAssistant)TPAssistant.open();else if(b&&b.isConnected)b.click()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open-assistant]');
- if(b&&!window.TPAssistant&&!(late&&late.done)){e.preventDefault();e.stopImmediatePropagation();loadLate(()=>b.click())}},true);
-if(document.readyState==='complete')setTimeout(()=>loadLate(),200);else window.addEventListener('load',()=>setTimeout(()=>loadLate(),200));
-setTimeout(()=>loadLate(),6000);
+ if(b&&!window.TPAssistant&&!(late&&late.done)){e.preventDefault();e.stopImmediatePropagation();b.setAttribute('aria-busy','true');loadLate(openAssistant(b))}},true);
+const FAB={ar:'افتح المساعد',en:'Open assistant',ur:'اسسٹنٹ کھولیں',tr:'Asistanı aç',fr:'Ouvrir l’assistant',de:'Assistent öffnen',es:'Abrir asistente'};
+function stubFab(){
+ if(!document.querySelector('script[type="text/x-late"][data-src*="assistant.js"]')||document.getElementById('tp-fab'))return;
+ const f=document.createElement('button');f.id='tp-fab';f.type='button';f.className='tp-fab';f.dataset.openAssistant='1';f.setAttribute('aria-label',FAB[urlLang]||FAB.en);
+ f.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 12.9 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.3" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="12" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="15.7" cy="10.7" r="1.3" fill="#d7f16f"/></svg><span class="tp-fab-dot"></span>';
+ document.body.appendChild(f);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stubFab);else stubFab();
+if(location.hash==='#assistant')loadLate(openAssistant(null));
 
 /* Runs before site.js's own start-up (this listener is added first), so the page starts
    in the language of its address. */

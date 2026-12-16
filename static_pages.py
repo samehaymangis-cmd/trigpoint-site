@@ -212,7 +212,11 @@ def pricing_page(l, pr):
     ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'item': {'@type': 'SoftwareApplication', 'name': t['apps'][aid][0],
          'operatingSystem': 'Android, Windows', 'applicationCategory': 'EducationalApplication',
-         'offers': {'@type': 'Offer', 'price': f'{base:g}', 'priceCurrency': 'USD'}}} for i, (aid, base) in enumerate(apps.items())]}
+         'url': 'https://trigpointstudio.com' + ('' if l == 'ar' else '/' + l) + '/products/' + aid,
+         'offers': {'@type': 'Offer', 'price': f'{base:g}', 'priceCurrency': 'USD', 'availability': 'https://schema.org/InStock'}}}
+        for i, (aid, base) in enumerate(apps.items())]}
+    ld = [ld, {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': l, 'mainEntity': [
+        {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in t['faq']]}]
     data = {'lang': l, 'apps': apps, 'rateSrc': t['rateSrc'], 'rateFail': t['rateFail'], 'pay': {}}
     body = f"""<main class="sp">
 <h1>{t['h1']}</h1>
@@ -236,7 +240,7 @@ def pricing_page(l, pr):
 <div class="faq">{faq}</div>
 <p class="rates-src" id="rates-src"></p>
 </main>
-<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')}</script>
 <script>window.TP_PRICING={json.dumps(data, ensure_ascii=False)};</script>
 <script defer src="pricing.js"></script>
 """
