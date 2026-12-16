@@ -9,7 +9,7 @@ const FREE_MODE = true;
 const MIRROR = {
   ready: true,
   primary: 'github',
-  base: 'https://github.com/samehaymangis-cmd/trigpoint-downloads/releases/download/',
+  base: '/download/',  /* stable paths; _redirects sends each one to the current release file */
   files: {
     'waypoint107':    { tag: 'waypoint-2.9.1', android: 'Waypoint107-2.9.1.apk',     windows: 'Waypoint107-Setup-2.9.1.exe' },
     'benchmark-gisp': { tag: 'gisp-1.9.16',    android: 'BenchmarkGISP-1.9.16.apk',  windows: 'BenchmarkGISP-Setup-1.9.16.exe' },
@@ -51,7 +51,7 @@ if (FREE_MODE) {
   document.documentElement.classList.add('free-mode');
 
   /* ---- download links: primary + backup ---- */
-  const mirrorHref = (app, p) => { const f = MIRROR.files[app.id]; return MIRROR.ready && f ? MIRROR.base + f.tag + '/' + f[p] : ''; };
+  const mirrorHref = (app, p) => { const f = MIRROR.files[app.id]; return MIRROR.ready && f ? MIRROR.base + app.id + '-' + p : ''; };
   const _downloadHref = downloadHref;
   downloadHref = function (app, platform) {
     const p = platform === 'android' ? 'android' : 'windows';
