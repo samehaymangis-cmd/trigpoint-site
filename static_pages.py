@@ -47,7 +47,7 @@ CSS = """
 .cur-note{font-size:12.5px;color:var(--muted);margin:4px 0 0}
 .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
 .price-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
-.price-card h3{margin:0;font-size:20px}.price-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
+.price-card h2,.price-card h3{margin:0;font-size:20px}.price-card p{margin:0;font-size:14px;color:var(--muted);line-height:1.7}
 .price-big{font:800 34px Manrope,sans-serif;color:var(--green);direction:ltr;text-align:start}
 .price-big small{font:600 13px var(--font);color:var(--muted);margin-inline-start:6px}
 .price-loc{font-size:13px;color:#4b5b51;min-height:20px}
@@ -61,7 +61,7 @@ CSS = """
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .box b{display:block;font-size:15px}.box .big{font:800 24px Manrope,sans-serif;color:var(--green)}
 .box p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.65}
-.box del{color:#9ba49b;margin-inline-end:8px;direction:ltr;display:inline-block}
+.box del{color:#646a64;margin-inline-end:8px;direction:ltr;display:inline-block}
 .cmp{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .cmp th,.cmp td{padding:11px 14px;border-bottom:1px solid var(--line);text-align:start;font-size:14px}
 .cmp td:not(:first-child),.cmp th:not(:first-child){text-align:center;width:22%}
@@ -186,7 +186,7 @@ def pricing_page(l, pr):
                       esc(t['launch']).replace('{p}', ('%g' % code['price'])).replace('{d}', f'<span data-date="{d}">{d}</span>') +
                       f' <code>{esc(code["code"])}</code></div>')
         cards.append(
-            f'<article class="price-card" data-app="{aid}"><h3>{esc(name)}</h3><p>{esc(blurb)}</p>'
+            f'<article class="price-card" data-app="{aid}"><h2>{esc(name)}</h2><p>{esc(blurb)}</p>'
             f'<div class="price-big"><span data-usd="{base:g}">{money(base)}</span><small>USD · {esc(t["oneTime"])}</small></div>'
             f'<div class="price-loc" data-loc="{base:g}"></div><div class="price-lic">{esc(t["license"])}</div>{launch}'
             f'<div class="price-actions"><a class="button button-dark" href="https://wa.me/{WA}?text={H.escape(__import__("urllib.parse").parse.quote(msg))}" rel="noopener" target="_blank">{esc(t["order"])}</a>'

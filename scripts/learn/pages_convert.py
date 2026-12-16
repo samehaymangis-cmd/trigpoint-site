@@ -133,19 +133,19 @@ PAGES = {d['slug']: {l: conv(l, d) for l in ('ar', 'en')} for d in D}
 
 # ---------------- Land area calculator ----------------
 UNITS = [  # id, m2 per unit, names ar/en/tr
- ('m2', 1, 'متر مربع', 'Square metre (m²)', 'Metrekare (m²)'),
- ('feddan', 4200.833, 'فدان', 'Feddan (Egypt)', 'Feddan (Mısır)'),
- ('qirat', 4200.833 / 24, 'قيراط', 'Qirat (1/24 feddan)', 'Kırat (1/24 feddan)'),
- ('sahm', 4200.833 / 576, 'سهم', 'Sahm (1/24 qirat)', 'Sahm (1/24 kırat)'),
- ('dunam', 1000, 'دونم (متري)', 'Dunam / dönüm (metric)', 'Dönüm (1.000 m²)'),
- ('dunam-iq', 2500, 'دونم عراقي', 'Iraqi dunam', 'Irak dönümü'),
- ('ha', 10000, 'هكتار', 'Hectare', 'Hektar'),
- ('acre', 4046.8564224, 'فدّان إنجليزي (أكر)', 'Acre', 'Akre (acre)'),
- ('km2', 1e6, 'كيلومتر مربع', 'Square kilometre', 'Kilometrekare'),
- ('ft2', 0.09290304, 'قدم مربع', 'Square foot', 'Fit kare'),
- ('yd2', 0.83612736, 'ياردة مربعة', 'Square yard', 'Yarda kare'),
+ ('m2', 1, 'متر مربع', 'Square metre (m²)', 'Metrekare (m²)', 'مربع میٹر (m²)'),
+ ('feddan', 4200.833, 'فدان', 'Feddan (Egypt)', 'Feddan (Mısır)', 'فدان (مصر)'),
+ ('qirat', 4200.833 / 24, 'قيراط', 'Qirat (1/24 feddan)', 'Kırat (1/24 feddan)', 'قیراط (فدان کا 1/24)'),
+ ('sahm', 4200.833 / 576, 'سهم', 'Sahm (1/24 qirat)', 'Sahm (1/24 kırat)', 'سہم (قیراط کا 1/24)'),
+ ('dunam', 1000, 'دونم (متري)', 'Dunam / dönüm (metric)', 'Dönüm (1.000 m²)', 'دونم (میٹرک، 1,000 m²)'),
+ ('dunam-iq', 2500, 'دونم عراقي', 'Iraqi dunam', 'Irak dönümü', 'عراقی دونم'),
+ ('ha', 10000, 'هكتار', 'Hectare', 'Hektar', 'ہیکٹر'),
+ ('acre', 4046.8564224, 'فدّان إنجليزي (أكر)', 'Acre', 'Akre (acre)', 'ایکڑ'),
+ ('km2', 1e6, 'كيلومتر مربع', 'Square kilometre', 'Kilometrekare', 'مربع کلومیٹر'),
+ ('ft2', 0.09290304, 'قدم مربع', 'Square foot', 'Fit kare', 'مربع فٹ'),
+ ('yd2', 0.83612736, 'ياردة مربعة', 'Square yard', 'Yarda kare', 'مربع گز'),
 ]
-LI = {'ar': 2, 'en': 3, 'tr': 4}
+LI = {'ar': 2, 'en': 3, 'tr': 4, 'ur': 5}
 
 def area_calc(lang):
     i = LI[lang]
@@ -153,11 +153,12 @@ def area_calc(lang):
     rows = ''.join(f'<tr data-u="{u[0]}" data-m2="{u[1]!r}"><td>{u[i]}</td><td><output></output></td></tr>' for u in UNITS)
     w = {'ar': ('المساحة', 'الوحدة', 'الوحدة', 'القيمة', 'أو احسب مساحة قطعة من إحداثياتها', 'اكتب إحداثيات الأركان بالترتيب (Easting Northing) سطر لكل نقطة، بالمتر (UTM أو حزام محلي):', 'احسب المساحة'),
          'en': ('Area', 'Unit', 'Unit', 'Value', 'Or get a plot’s area from its corner coordinates', 'Enter corner coordinates in order (Easting Northing), one point per line, in metres (UTM or a local grid):', 'Calculate area'),
-         'tr': ('Alan', 'Birim', 'Birim', 'Değer', 'Ya da köşe koordinatlarından parsel alanını hesaplayın', 'Köşe koordinatlarını sırayla girin (Doğu Kuzey), her satıra bir nokta, metre cinsinden (UTM veya yerel grid):', 'Alanı hesapla')}[lang]
+         'tr': ('Alan', 'Birim', 'Birim', 'Değer', 'Ya da köşe koordinatlarından parsel alanını hesaplayın', 'Köşe koordinatlarını sırayla girin (Doğu Kuzey), her satıra bir nokta, metre cinsinden (UTM veya yerel grid):', 'Alanı hesapla'),
+         'ur': ('رقبہ', 'اکائی', 'اکائی', 'قدر', 'یا کونوں کے کوآرڈینیٹس سے پلاٹ کا رقبہ نکالیں', 'کونوں کے کوآرڈینیٹس ترتیب سے لکھیں (Easting Northing)، ہر سطر میں ایک نقطہ، میٹر میں (UTM یا مقامی گرڈ):', 'رقبہ نکالیں')}[lang]
     return (f'<div class="lc" id="area"><div class="lc-in"><label>{w[0]}<input id="area-v" type="text" inputmode="decimal" value="1"></label>'
             f'<label>{w[1]}<select id="area-u">{opts}</select></label></div>'
             f'<table class="lc-table"><tr><th>{w[2]}</th><th>{w[3]}</th></tr>{rows}</table>'
-            f'<h3>{w[4]}</h3><label>{w[5]}<textarea id="area-xy">669400 2734200\n669500 2734200\n669500 2734300\n669400 2734300</textarea></label>'
+            f'<h2 class="lp-h3">{w[4]}</h2><label>{w[5]}<textarea id="area-xy">669400 2734200\n669500 2734200\n669500 2734300\n669400 2734300</textarea></label>'
             f'<button type="button" class="button button-dark" id="area-calc">{w[6]}</button> <output id="area-xy-out" class="lq-score"></output></div>')
 
 AREA = {
@@ -182,6 +183,13 @@ AREA = {
   after='''<h2>1 dönüm kaç metrekare?</h2><p>Türkiye’de kullanılan dönüm (dekar) <b>1.000 m²</b>’dir. 1 hektar = 10 dönüm = 10.000 m². 1 akre = 4.046,856 m² ≈ 4,05 dönüm.</p>
 <h2>Koordinatlardan alan</h2><p>Hesaplayıcı koordinat (shoelace) yöntemini kullanır. Koordinatlar UTM gibi bir projeksiyonda metre cinsinden olmalıdır, enlem/boylam değil.</p>''',
   faq=[('1 dönüm kaç metrekare?', '1.000 metrekare (1 dekar).'), ('1 hektar kaç dönüm?', '10 dönüm.')]),
+'ur': dict(title='زمین کا رقبہ کیلکولیٹر: ایکڑ، ہیکٹر، مربع میٹر، مربع فٹ اور دونم', crumb='زمین کا رقبہ کیلکولیٹر',
+  desc='مفت زمین کا رقبہ کیلکولیٹر: ایکڑ، ہیکٹر، مربع میٹر، مربع فٹ، مربع گز، دونم اور فدان کے درمیان فوراً تبدیل کریں، اور کونوں کے کوآرڈینیٹس سے پلاٹ کا رقبہ نکالیں۔',
+  h1='زمین کا رقبہ کیلکولیٹر: ایکڑ، ہیکٹر اور مربع میٹر', eyebrow='رقبے کی تبدیلی · مفت', lead='کسی بھی اکائی میں رقبہ لکھیں اور باقی تمام اکائیوں میں دیکھیں، یا کوآرڈینیٹس سے پلاٹ کا رقبہ نکالیں۔',
+  after='''<h2>تبدیلی کے عوامل</h2><table><tr><th>اکائی</th><th>مربع میٹر میں</th></tr><tr><td>1 ایکڑ</td><td>4,046.8564224 m² (بالکل درست)</td></tr><tr><td>1 ہیکٹر</td><td>10,000 m² ≈ 2.471 ایکڑ</td></tr><tr><td>1 مربع فٹ</td><td>0.09290304 m² (بالکل درست)</td></tr><tr><td>1 مربع گز</td><td>0.83612736 m² (بالکل درست)</td></tr>
+<tr><td>1 میٹرک دونم</td><td>1,000 m²</td></tr><tr><td>1 فدان (مصر)</td><td>4,200.833 m² = 24 قیراط</td></tr></table>
+<h2>کوآرڈینیٹس سے رقبہ</h2><p>کیلکولیٹر کوآرڈینیٹ (shoelace) طریقہ استعمال کرتا ہے: رقبہ = شکل کے گرد Σ(x₁y₂ − x₂y₁) کی مطلق قدر کا آدھا۔ کوآرڈینیٹس UTM جیسے پروجیکشن پر میٹر میں ہونے چاہییں، عرض بلد اور طول بلد میں نہیں۔</p>''',
+  faq=[('ایک ایکڑ میں کتنے مربع میٹر ہیں؟', '4,046.856 مربع میٹر، یعنی تقریباً 43,560 مربع فٹ۔'), ('ایک ہیکٹر میں کتنے ایکڑ ہیں؟', 'تقریباً 2.471 ایکڑ۔')]),
 }
 
 PAGES['land-area-calculator'] = {l: dict(title=a['title'], crumb=a['crumb'], desc=a['desc'], h1=a['h1'], eyebrow=a['eyebrow'], lead=a['lead'],

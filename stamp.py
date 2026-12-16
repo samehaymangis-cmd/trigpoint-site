@@ -31,6 +31,11 @@ try:
 except ImportError:
     if _missing: raise SystemExit('Pillow is needed to make WebP copies of: '+', '.join(p.name for p in _missing)+'  (pip install pillow)')
     _dims=None
+import a11y_i18n
+_up=root/'urllang.js';_us=_up.read_text(encoding='utf-8')
+_us=re.sub(r'window\.TPL=.*?;/\*/TPL\*/',lambda m:'window.TPL='+a11y_i18n.js()+';/*/TPL*/',_us,flags=re.S);
+_rv={k:v for k,v in _json.loads((root/'reviews.json').read_text(encoding='utf-8')).items() if not k.startswith('_') and v}
+_us=re.sub(r'window\.TP_REVIEWS=.*?;/\*/REV\*/',lambda m:'window.TP_REVIEWS='+_json.dumps(_rv,ensure_ascii=False)+';/*/REV*/',_us,flags=re.S);_up.write_text(_us,encoding='utf-8')
 if _dims is not None:
     _up=root/'urllang.js';_us=_up.read_text(encoding='utf-8')
     _us=re.sub(r'const IMG_DIMS=.*?;/\*/IMG_DIMS\*/',lambda m:'const IMG_DIMS='+_json.dumps(_dims,separators=(',',':'))+';/*/IMG_DIMS*/',_us,flags=re.S)
@@ -53,6 +58,13 @@ def preload(s):
     if a and a.group(1) in HERO: links+=f'<link rel="preload" href="/assets/{HERO[a.group(1)]}" as="image" fetchpriority="high">'
     return css_link.sub(lambda m:links+m.group(1),s,count=1)
 import schema_ld
+# titles: drop the " | Trigpoint Studio" ending when the title is already long, so search results show the words that matter
+_SUF=' | Trigpoint Studio'
+def short_title(s):
+    def r(m):
+        t=m.group(1)
+        return f'<title>{t[:-len(_SUF)]}</title>' if t.endswith(_SUF) and len(t)>62 else m.group(0)
+    return re.sub(r'<title>(.*?)</title>',r,s,count=1,flags=re.S)
 CC=('eg','sa','us','ae','kw','qa','bh')
 n=0
 for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.glob('tools/*.html'))+[p for lg in ('en','ur','tr','fr','de','es') for p in root.glob(lg+'/**/*.html')]+[p for cc in ('eg','sa','us','ae','kw','qa','bh') for p in root.glob(cc+'/**/*.html')]:
@@ -60,6 +72,26 @@ for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.
     def rep(m):
         v=h(m.group(2));return m.group(1)+m.group(2)+(f'?v={v}' if v else '')+m.group(4)
     rel=f.relative_to(root).as_posix()
-    t=pat.sub(rep,preload(s if rel.split('/')[0] in CC else schema_ld.apply(rel,s)))
+    t=short_title(pat.sub(rep,preload(a11y_i18n.apply(s if rel.split('/')[0] in CC else schema_ld.apply(rel,s)))))
     if t!=s: f.write_text(t,encoding='utf-8');n+=1
+# the guide pages (/learn/) get the same screen-reader labels
+for f in root.glob('learn/**/*.html'):
+    s=f.read_text(encoding='utf-8');t=short_title(a11y_i18n.apply(s))
+    if t!=s: f.write_text(t,encoding='utf-8')
+
+# sitemap: a real last-changed date on every address (the guides get theirs from their checked date)
+import subprocess as _sp,datetime as _dt
+def _lastmod(rel):
+    for c in ([rel+'.html',rel+'/index.html'] if rel else ['index.html']):
+        f=root/c
+        if f.is_file():
+            if _sp.run(['git','diff','--quiet','HEAD','--',c],cwd=root).returncode or not _sp.run(['git','ls-files','--error-unmatch',c],cwd=root,capture_output=True).returncode==0:
+                return _dt.date.today().isoformat()
+            return _sp.run(['git','log','-1','--format=%cs','--',c],cwd=root,capture_output=True,text=True).stdout.strip()
+    return ''
+_sm=root/'sitemap.xml';_s=_sm.read_text(encoding='utf-8')
+def _lm(m):
+    d=_lastmod(m.group(2).strip('/'))
+    return m.group(0) if not d else f'<url><loc>{m.group(1)}{m.group(2)}</loc><lastmod>{d}</lastmod></url>'
+_s=re.sub(r'<url><loc>(https://trigpointstudio\.com/)([^<]*)</loc></url>',_lm,_s);_sm.write_text(_s,encoding='utf-8')
 print('pages stamped:',n)

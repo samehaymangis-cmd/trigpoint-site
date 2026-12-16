@@ -36,7 +36,7 @@ function mkCountry(){try{return typeof geoCountry==='function'?geoCountry():null
 function glanceFor(appId,cc){const G=GLANCE[appId];if(!G)return null;const L=mkL();
  if(appId==='waypoint107'){const k=cc&&G[cc]?cc:(cc?null:'US');const g=k&&G[k];if(!g)return null;return g[L]||g[mkF()]||g.en||g.ar}
  const base=G.ALL[L]||G.ALL[mkF()]||G.ALL.en;const ex=cc&&G[cc]&&(G[cc][L]||G[cc][mkF()]||null);return Object.assign({},base,ex?{extra:ex.extra}:{})}
-function glanceHTML(g){const U=MK_UI[mkL()]||MK_UI[mkF()];return`<section class="glance shell"><div class="glance-card"><span class="section-kicker">${U.k}</span><h3>${g.body}</h3><dl>${g.rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${g.extra?`<p class="glance-extra">📍 ${g.extra}</p>`:''}${g.note?`<p class="glance-note">${g.note}</p>`:''}<small>${U.src}</small></div></section>`}
+function glanceHTML(g){const U=MK_UI[mkL()]||MK_UI[mkF()];return`<section class="glance shell"><div class="glance-card"><h2 class="section-kicker">${U.k}</h2><h3>${g.body}</h3><dl>${g.rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${g.extra?`<p class="glance-extra">📍 ${g.extra}</p>`:''}${g.note?`<p class="glance-note">${g.note}</p>`:''}<small>${U.src}</small></div></section>`}
 function applyMarket(){
  const cc=mkCountry();const L=mkL();
  // product page

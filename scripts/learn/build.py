@@ -79,6 +79,7 @@ def render(pages, slug, lang):
             {'@type': 'Question', 'name': strip_tags(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip_tags(a)}} for q, a in p['faq']]})
     ld.append({'@context': 'https://schema.org', '@type': 'Article', 'headline': strip_tags(p['h1']), 'description': p['desc'],
                'inLanguage': lang, 'dateModified': p.get('checked', '2026-12-15'), 'mainEntityOfPage': canon,
+               'author': {'@type': 'Organization', 'name': 'Trigpoint Studio', 'url': SITE},
                'publisher': {'@type': 'Organization', 'name': 'Trigpoint Studio', 'url': SITE}})
     langnav = ''.join(f'<a href="{path(l, slug)}" hreflang="{l}" lang="{l}"' + (' aria-current="page"' if l == lang else '') + f'>{LANG_NAMES[l]}</a>' for l in langs)
     crumb_html = ' › '.join(f'<a href="{h}">{n}</a>' if i < len(crumbs) - 1 else f'<span>{n}</span>' for i, (n, h) in enumerate(crumbs))
@@ -97,7 +98,7 @@ def render(pages, slug, lang):
         body = body.replace('{{QUIZ:' + k + '}}', quiz(v, lang, p.get('pass', 0.7)))
     if '{{CTA}}' not in p['body'] and p.get('app'):
         body += cta(p['app'], lang)
-    checked = f'<p class="lp-meta">{u["checked"].format(d=p["checked"])}</p>' if p.get('checked') else ''
+    checked = (f'<p class="lp-meta lp-by">{TEAM[lang]}' + (f' · {u["checked"].format(d=p["checked"])}' if p.get('checked') else '') + '</p>') if slug != 'index' else ''
     home = '/' if lang == 'ar' else '/en/'
     tools = '/tools' if lang == 'ar' else '/en/tools'
     tjs = json.dumps(u['js'], ensure_ascii=False)
@@ -132,6 +133,8 @@ def render(pages, slug, lang):
 </html>
 '''
 
+TEAM = {'ar': 'كتابة ومراجعة فريق Trigpoint Studio', 'en': 'Written and reviewed by the Trigpoint Studio team', 'ur': 'تحریر و نظرِ ثانی: Trigpoint Studio ٹیم', 'tr': 'Hazırlayan ve kontrol eden: Trigpoint Studio ekibi', 'fr': 'Rédigé et vérifié par l’équipe Trigpoint Studio', 'de': 'Verfasst und geprüft vom Team von Trigpoint Studio', 'es': 'Redactado y revisado por el equipo de Trigpoint Studio'}
+
 def build():
     pages = load()
     out = ROOT / 'learn'
@@ -143,11 +146,11 @@ def build():
             f = out / lang / ('index.html' if slug == 'index' else slug + '.html')
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(render(pages, slug, lang), encoding='utf-8')
-            urls.append(SITE + path(lang, slug))
+            urls.append((SITE + path(lang, slug), langs[lang].get('checked') or max((v.get('checked', '') for l2 in pages.values() for v in l2.values()), default='')))
     sm = ROOT / 'sitemap.xml'
     s = sm.read_text(encoding='utf-8')
     s = re.sub(r'\s*<!--learn-->.*?<!--/learn-->', '', s, flags=re.S)
-    block = '\n  <!--learn-->' + ''.join(f'\n  <url><loc>{u}</loc></url>' for u in sorted(urls)) + '\n  <!--/learn-->'
+    block = '\n  <!--learn-->' + ''.join(f'\n  <url><loc>{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>' for u, d in sorted(urls)) + '\n  <!--/learn-->'
     s = s.replace('</urlset>', block + '\n</urlset>')
     sm.write_text(s, encoding='utf-8')
     print('learn pages:', len(urls))

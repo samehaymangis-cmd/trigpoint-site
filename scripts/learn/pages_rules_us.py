@@ -80,12 +80,61 @@ ES = '''<p>En Estados Unidos la <b>FAA</b> distingue dos caminos: volar por dive
 <li>Formación periódica gratuita en línea cada 24 meses <cite>(107.65)</cite>; si suspende, espere 14 días para repetir <cite>(107.71)</cite>.</li></ol>
 {{CTA}}'''
 
+UR = '''<p>امریکہ میں <b>FAA</b> دو راستے رکھتی ہے: شوق کے لیے تفریحی چھوٹ کے تحت اڑانا، یا کسی اور مقصد (معاوضے والا کام، رئیل اسٹیٹ، سروے، معائنہ) کے لیے ریموٹ پائلٹ سرٹیفکیٹ کے ساتھ <b>Part 107</b> کے تحت اڑانا۔</p>
+<h2>تفریحی پرواز</h2>
+<ul><li>مفت حفاظتی ٹیسٹ <b>TRUST</b> پاس کریں اور اس کا ثبوت ساتھ رکھیں۔</li>
+<li>250 گرام (0.55 lb) یا زیادہ وزنی ڈرون FAA DroneZone میں <b>رجسٹر</b> کریں اور نمبر ڈرون پر لکھیں۔</li>
+<li>غیر کنٹرول شدہ فضا (Class G) میں <b>400 فٹ</b> سے اوپر نہ جائیں؛ کنٹرول شدہ فضا کے لیے LAANC یا DroneZone سے اجازت ضروری ہے۔</li>
+<li>رجسٹرڈ ڈرونز کو <b>Remote ID</b> چاہیے، سوائے FAA کے تسلیم شدہ علاقے (FRIA) کے۔</li></ul>
+<h2>Part 107 کے قواعد</h2>
+<table><tr><th>قاعدہ</th><th>حد</th></tr>
+<tr><td>وزن</td><td>55 lb سے کم <cite>(107.3)</cite></td></tr>
+<tr><td>بلندی</td><td>زمین سے 400 فٹ <cite>(107.51(b))</cite></td></tr>
+<tr><td>رفتار</td><td>87 ناٹ (100 mph) <cite>(107.51(a))</cite></td></tr>
+<tr><td>حدِ نظر</td><td>3 قانونی میل <cite>(107.51(c))</cite></td></tr>
+<tr><td>بادل</td><td>500 فٹ نیچے اور 2,000 فٹ افقی فاصلہ <cite>(107.51(d))</cite></td></tr>
+<tr><td>رات</td><td>3 میل تک نظر آنے والی اینٹی کولیژن لائٹس <cite>(107.29)</cite></td></tr>
+<tr><td>حادثات</td><td>شدید چوٹ یا 500 ڈالر سے زیادہ نقصان پر 10 دن میں اطلاع <cite>(107.9)</cite></td></tr></table>
+<h2>Part 107 ڈرون لائسنس کیسے لیں؟</h2>
+<ol><li>سرٹیفکیٹ کے لیے عمر 16 سال <cite>(107.61)</cite>؛ امتحان 14 سال کی عمر سے دیا جا سکتا ہے۔</li>
+<li>IACRA میں FTN نمبر حاصل کریں۔</li>
+<li>FAA کے منظور شدہ مرکز میں <b>UAG</b> امتحان بک کریں: 60 سوال، 2 گھنٹے، 70% پر پاس۔ امتحان انگریزی میں ہوتا ہے۔</li>
+<li>IACRA میں فارم 8710-13 مکمل کریں؛ TSA کی جانچ کے بعد سرٹیفکیٹ ملتا ہے۔</li>
+<li>ہر 24 ماہ میں مفت آن لائن ریکرنٹ ٹریننگ <cite>(107.65)</cite>؛ فیل ہونے پر دوبارہ امتحان کے لیے 14 دن انتظار <cite>(107.71)</cite>۔</li></ol>
+{{CTA}}'''
+TR = '''<p>ABD’de <b>FAA</b> iki yol tanır: hobi amaçlı uçuşlar için rekreasyon istisnası ya da diğer tüm amaçlar (ücretli iş, emlak, harita, denetim) için uzaktan pilot sertifikasıyla <b>Part 107</b>.</p>
+<h2>Hobi uçuşu</h2>
+<ul><li>Ücretsiz güvenlik testi <b>TRUST</b>’ı geçin ve belgesini yanınızda taşıyın.</li>
+<li>250 g (0,55 lb) ve üzeri drone’ları FAA DroneZone’da <b>kaydedin</b> ve numarayı drone’a yazın.</li>
+<li>Kontrolsüz hava sahasında (Sınıf G) <b>400 ft</b>’i aşmayın; kontrollü hava sahası için LAANC veya DroneZone izni gerekir.</li>
+<li>Kayıtlı drone’lar <b>Remote ID</b> gerektirir; FAA tarafından tanınan alanlar (FRIA) hariç.</li></ul>
+<h2>Part 107 kuralları</h2>
+<table><tr><th>Kural</th><th>Sınır</th></tr>
+<tr><td>Ağırlık</td><td>55 lb’den az <cite>(107.3)</cite></td></tr>
+<tr><td>İrtifa</td><td>Yerden 400 ft <cite>(107.51(b))</cite></td></tr>
+<tr><td>Hız</td><td>87 knot (100 mph) <cite>(107.51(a))</cite></td></tr>
+<tr><td>Görüş</td><td>3 kara mili <cite>(107.51(c))</cite></td></tr>
+<tr><td>Bulut</td><td>500 ft altında ve 2.000 ft yatay mesafe <cite>(107.51(d))</cite></td></tr>
+<tr><td>Gece</td><td>3 milden görünen çarpışma önleme ışıkları <cite>(107.29)</cite></td></tr>
+<tr><td>Kazalar</td><td>Ciddi yaralanma veya 500 USD üzeri hasarda 10 gün içinde bildirim <cite>(107.9)</cite></td></tr></table>
+<h2>Part 107 drone lisansı nasıl alınır?</h2>
+<ol><li>Sertifika için 16 yaş <cite>(107.61)</cite>; sınava 14 yaşından itibaren girilebilir.</li>
+<li>IACRA’da FTN numarası alın.</li>
+<li>FAA onaylı bir merkezde <b>UAG</b> sınavına kaydolun: 60 soru, 2 saat, geçme notu %70. Sınav İngilizcedir.</li>
+<li>IACRA’da 8710-13 formunu doldurun; TSA kontrolünden sonra sertifika gelir.</li>
+<li>Her 24 ayda bir ücretsiz çevrimiçi yenileme eğitimi <cite>(107.65)</cite>; kalırsanız tekrar için 14 gün bekleyin <cite>(107.71)</cite>.</li></ol>
+{{CTA}}'''
+
 FAQ = {
 'en': [('Do I need a licence to fly a drone in the US?', 'For fun, you need the free TRUST certificate and registration for drones of 250 g or more. For any other purpose you need a Part 107 Remote Pilot Certificate.'),
        ('How hard is the Part 107 test?', 'It has 60 questions in 2 hours and you need 70%.'),
        ('How often do I renew Part 107?', 'Complete the free online recurrent training every 24 calendar months.')],
 'ar': [('هل محتاج رخصة عشان أطير درون في أمريكا؟', 'للهواية محتاج شهادة TRUST المجانية وتسجيل الدرون لو 250 جرامًا أو أكتر. لأي غرض تاني محتاج رخصة Part 107.'),
        ('اختبار Part 107 كام سؤال؟', '60 سؤالًا في ساعتين، والنجاح 70%، والاختبار بالإنجليزي.')],
+'ur': [('کیا امریکہ میں ڈرون اڑانے کے لیے لائسنس چاہیے؟', 'شوق کے لیے مفت TRUST سرٹیفکیٹ اور 250 گرام یا زیادہ ڈرون کی رجسٹریشن کافی ہے؛ کسی اور مقصد کے لیے Part 107 ریموٹ پائلٹ سرٹیفکیٹ چاہیے۔'),
+       ('Part 107 امتحان میں کتنے سوال ہیں؟', '2 گھنٹے میں 60 سوال، پاس ہونے کے لیے 70%، اور امتحان انگریزی میں ہے۔')],
+'tr': [('ABD’de drone uçurmak için lisans gerekir mi?', 'Hobi için ücretsiz TRUST belgesi ve 250 g üzeri drone’lar için kayıt yeterlidir; diğer tüm amaçlar için Part 107 sertifikası gerekir.'),
+       ('Part 107 sınavında kaç soru var?', '2 saatte 60 soru; geçme notu %70 ve sınav İngilizcedir.')],
 'es': [('¿El examen Parte 107 está en español?', 'El examen UAG de la FAA se hace en inglés: 60 preguntas en 2 horas, con 70% para aprobar.'),
        ('¿Necesito licencia para volar un dron en EE. UU.?', 'Para uso recreativo basta TRUST y el registro si el dron pesa 250 g o más; para cualquier otro uso necesita el certificado de la Parte 107.')],
 }
@@ -103,4 +152,12 @@ PAGES = {'drone-rules-usa': {
             desc='Licencia de dron en EE. UU.: TRUST y registro para uso recreativo, reglas de la Parte 107 (400 ft, 87 nudos) y pasos para el examen UAG de la FAA (60 preguntas, 70%).',
             h1='Normas de la FAA y licencia de dron Parte 107', eyebrow='FAA · Parte 107', lead='Recreativo o profesional, los límites y cómo certificarse, con la sección de cada regla.',
             body=ES, faq=FAQ['es'], app='waypoint', checked=C, sources=SRC, related=['drone-rules-uae', 'drone-rules-egypt'], img='/assets/share/us-drone.jpg'),
+ 'ur': dict(title='امریکہ میں ڈرون لائسنس Part 107: FAA کے قواعد اور امتحان 2026', crumb='امریکہ میں ڈرون کے قوانین',
+            desc='امریکہ میں ڈرون کے قوانین: تفریح کے لیے TRUST اور رجسٹریشن، Part 107 کی حدیں (400 فٹ، 87 ناٹ) اور FAA کے UAG امتحان کے مراحل (60 سوال، 70%)۔',
+            h1='FAA کے ڈرون قوانین اور Part 107 لائسنس', eyebrow='FAA · Part 107', lead='شوق یا کام؟ پرواز کی حدیں اور سرٹیفکیٹ کے مراحل، ہر قاعدے کی دفعہ کے ساتھ۔',
+            body=UR, faq=FAQ['ur'], app='waypoint', checked=C, sources=SRC, related=['drone-rules-egypt', 'drone-rules-saudi-arabia'], img='/assets/share/us-drone.jpg'),
+ 'tr': dict(title='ABD Drone Lisansı Part 107: FAA Kuralları ve Sınav 2026', crumb='ABD drone kuralları',
+            desc='ABD drone kuralları: hobi için TRUST ve kayıt, Part 107 sınırları (400 ft, 87 knot) ve FAA UAG sınavının adımları (60 soru, %70).',
+            h1='FAA drone kuralları ve Part 107 lisansı', eyebrow='FAA · Part 107', lead='Hobi mi iş mi? Uçuş sınırları ve sertifika adımları, her kuralın maddesiyle.',
+            body=TR, faq=FAQ['tr'], app='waypoint', checked=C, sources=SRC, related=['drone-rules-egypt', 'drone-rules-uae'], img='/assets/share/us-drone.jpg'),
 }}

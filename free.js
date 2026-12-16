@@ -101,7 +101,7 @@ if (FREE_MODE) {
     const a = e.target.closest('[data-primary-dl]'); if (!a) return;
     const app = appFromPage(); const h = app && backupHref(app, a.dataset.primaryDl); if (!h) return;
     setTimeout(() => { let t = document.getElementById('mirror-toast'); if (!t) { t = document.createElement('div'); t.id = 'mirror-toast'; t.className = 'mirror-toast'; document.body.appendChild(t); }
-      t.innerHTML = `<span>${text('mirrorHint')}</span><a href="${h}" target="_blank" rel="noopener">${text('mirrorLabel')} ↓</a><button type="button" aria-label="Close">×</button>`;
+      t.innerHTML = `<span>${text('mirrorHint')}</span><a href="${h}" target="_blank" rel="noopener">${text('mirrorLabel')} ↓</a><button type="button" aria-label="${tpL('close')}">×</button>`;
       t.classList.add('show'); t.querySelector('button').onclick = () => t.classList.remove('show'); setTimeout(() => t.classList.remove('show'), 15000); }, 2500);
   });
 

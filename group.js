@@ -20,7 +20,7 @@ function groupMsg(){const c=groupCalc();const ar=['ar','ur'].includes(currentLan
 function groupHTML(){const tiers=gt('tiers').map(([who,p],i)=>`<div class="grp-tier${i===2?' hot':''}"><strong>${p}</strong><span>${who}</span><small>${gt('tierUnit')}</small></div>`).join('');
  return`<div class="group-card"><div class="grp-copy"><span class="section-kicker">${gt('kicker')}</span><h2>${gt('title')}</h2><p>${gt('text')}</p><div class="grp-tiers">${tiers}</div><ul class="grp-rules">${gt('rules').map((r,i)=>`<li${i===1?' class="key"':''}>${r}</li>`).join('')}</ul></div>
  <div class="grp-calc"><label>${gt('app')}</label><div class="grp-apps">${APPS.map(a=>`<button type="button" data-grp-app="${a.id}" class="${a.id===GS.app?'on':''}">${a.name}</button>`).join('')}</div>
- <label>${gt('people')}</label><div class="grp-step"><button type="button" data-grp-n="-1" aria-label="−">−</button><output id="grp-n">${GS.n}</output><button type="button" data-grp-n="1" aria-label="+">+</button></div>
+ <label>${gt('people')}</label><div class="grp-step"><button type="button" data-grp-n="-1" aria-label="${tpL('minus')}">−</button><output id="grp-n">${GS.n}</output><button type="button" data-grp-n="1" aria-label="${tpL('plus')}">+</button></div>
  <div id="grp-out"></div>
  <div class="grp-form"><input id="grp-name" placeholder="${gt('coord')}" autocomplete="name"><input id="grp-country" placeholder="${gt('country')}" autocomplete="country-name"></div>
  <button type="button" class="button button-lime" data-grp-send>${gt('cta')} <span>→</span></button></div></div>`}

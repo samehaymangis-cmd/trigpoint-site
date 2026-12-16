@@ -21,7 +21,7 @@ UI = {
             related='متعلقہ صفحات', sources='سرکاری ذرائع', faq='عام سوالات', answer='جواب', retry='دوبارہ شروع کریں',
             allApps='تمام ایپس', checked='ہم نے یہ معلومات {d} کو سرکاری ذرائع سے چیک کیں۔',
             disclaimer='Trigpoint Studio ایک آزاد ادارہ ہے اور کسی ایوی ایشن اتھارٹی سے وابستہ نہیں۔ قوانین بدلتے رہتے ہیں، اس لیے اڑانے یا امتحان بک کرنے سے پہلے سرکاری ذریعہ ضرور دیکھیں۔',
-            js=_js('{n} میں سے {r}', 'بہت خوب، آپ اگلے قدم کے لیے تیار ہیں', 'وضاحت پڑھیں اور دوبارہ کوشش کریں', '', '', '', '', 'کم از کم 3 پوائنٹس لکھیں', 'رقبہ {a} m² · احاطہ {p} m')),
+            js=_js('{n} میں سے {r}', 'بہت خوب، آپ اگلے قدم کے لیے تیار ہیں', 'وضاحت پڑھیں اور دوبارہ کوشش کریں', 'پروجیکٹ بجٹ سے کم میں', 'پروجیکٹ بجٹ سے زیادہ', 'اور شیڈول سے آگے۔', 'اور شیڈول سے پیچھے۔', 'کم از کم 3 پوائنٹس لکھیں', 'رقبہ {a} m² · احاطہ {p} m')),
  'tr': dict(locale='tr_TR', home='Ana sayfa', hub='Ücretsiz rehberler', tools='Ücretsiz araçlar', apps='Uygulamalar', support='Destek', about='Hakkımızda',
             related='İlgili sayfalar', sources='Resmî kaynaklar', faq='Sık sorulan sorular', answer='Cevap', retry='Baştan başla',
             allApps='Tüm uygulamalar', checked='Bilgiler {d} tarihinde resmî kaynaklardan kontrol edildi.',

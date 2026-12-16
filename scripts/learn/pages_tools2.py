@@ -111,6 +111,7 @@ PL = {  # labels: O, M, P, E (beta), triangular, SD, variance, range 68, 95, 99.
  'tr': ('İyimser (O)', 'En olası (M)', 'Kötümser (P)', 'PERT (beta) tahmini E = (O + 4M + P) ÷ 6', 'Üçgen tahmin (O + M + P) ÷ 3', 'Standart sapma σ = (P − O) ÷ 6', 'Varyans σ²', 'Yaklaşık %68 (E ± 1σ)', 'Yaklaşık %95 (E ± 2σ)', 'Yaklaşık %99,7 (E ± 3σ)', '–'),
  'fr': ('Optimiste (O)', 'Plus probable (M)', 'Pessimiste (P)', 'Estimation PERT (bêta) E = (O + 4M + P) ÷ 6', 'Estimation triangulaire (O + M + P) ÷ 3', 'Écart type σ = (P − O) ÷ 6', 'Variance σ²', 'Environ 68 % (E ± 1σ)', 'Environ 95 % (E ± 2σ)', 'Environ 99,7 % (E ± 3σ)', 'à'),
  'de': ('Optimistisch (O)', 'Wahrscheinlichst (M)', 'Pessimistisch (P)', 'PERT-Schätzung (Beta) E = (O + 4M + P) ÷ 6', 'Dreiecksschätzung (O + M + P) ÷ 3', 'Standardabweichung σ = (P − O) ÷ 6', 'Varianz σ²', 'Etwa 68 % (E ± 1σ)', 'Etwa 95 % (E ± 2σ)', 'Etwa 99,7 % (E ± 3σ)', 'bis'),
+ 'ur': ('پرامید (O)', 'سب سے زیادہ ممکن (M)', 'مایوس کن (P)', 'PERT (بیٹا) تخمینہ E = (O + 4M + P) ÷ 6', 'مثلثی تخمینہ (O + M + P) ÷ 3', 'معیاری انحراف σ = (P − O) ÷ 6', 'تغیر σ²', 'تقریباً 68% (E ± 1σ)', 'تقریباً 95% (E ± 2σ)', 'تقریباً 99.7% (E ± 3σ)', 'سے'),
  'es': ('Optimista (O)', 'Más probable (M)', 'Pesimista (P)', 'Estimación PERT (beta) E = (O + 4M + P) ÷ 6', 'Estimación triangular (O + M + P) ÷ 3', 'Desviación estándar σ = (P − O) ÷ 6', 'Varianza σ²', 'Aprox. 68 % (E ± 1σ)', 'Aprox. 95 % (E ± 2σ)', 'Aprox. 99,7 % (E ± 3σ)', 'a'),
 }
 def pert_calc(l):
@@ -137,6 +138,11 @@ PT = {
   h1='PERT üç noktalı tahmin hesaplayıcı', eyebrow='PMP · ücretsiz araç', lead='İyimser, en olası ve kötümser tahminleri girin; PERT ve üçgen tahmini, σ ve güven aralıklarını görün.',
   text='<p>PMP sınavı hem <b>beta (PERT)</b> hem de <b>üçgen</b> formülünü bilmenizi bekler.</p>{CALC}<p class="lp-note">Örnek: O = 4, M = 6, P = 14 gün → E = <b>7 gün</b>, üçgen 8 gün, σ ≈ 1,67.</p><p>Ayrıca: <a href="/learn/tr/pmp-evm-calculator">EVM hesaplayıcı</a>, <a href="/learn/tr/pmp-exam-2026">PMP 2026 sınavı</a>.</p>{{CTA}}',
   faq=[('PERT formülü nedir?', 'E = (O + 4M + P) ÷ 6; standart sapma (P − O) ÷ 6.')]),
+'ur': dict(title='PERT کیلکولیٹر: تین نکاتی تخمینہ اور معیاری انحراف (PMP)', crumb='PERT کیلکولیٹر',
+  desc='PMP کے لیے مفت PERT کیلکولیٹر: بیٹا (O + 4M + P) ÷ 6 اور مثلثی تخمینہ، معیاری انحراف، تغیر اور 68، 95 اور 99.7% کی حدیں، حل شدہ مثال کے ساتھ۔',
+  h1='PERT تین نکاتی تخمینہ کیلکولیٹر', eyebrow='PMP · مفت ٹول', lead='پرامید، سب سے زیادہ ممکن اور مایوس کن تخمینہ لکھیں اور PERT، مثلثی تخمینہ، σ اور اعتماد کی حدیں دیکھیں۔',
+  text='<p>PMP امتحان توقع کرتا ہے کہ آپ <b>بیٹا (PERT)</b> اور <b>مثلثی</b> دونوں فارمولے جانتے ہوں اور سمجھیں کہ سوال کون سا مانگ رہا ہے۔</p>{CALC}<p class="lp-note">حل شدہ مثال (پہلے سے بھری قدریں): O = 4، M = 6، P = 14 دن سے E = (4 + 24 + 14) ÷ 6 = <b>7 دن</b>، مثلثی 8 دن، σ = 10 ÷ 6 ≈ 1.67، یعنی تقریباً 95% نتائج 3.67 سے 10.33 دن کے درمیان۔</p><p>یہ بھی دیکھیں: <a href="/learn/ur/pmp-evm-calculator">EVM کیلکولیٹر</a> اور <a href="/learn/ur/pmp-exam-2026">PMP 2026 امتحان گائیڈ</a>۔</p>{{CTA}}',
+  faq=[('PERT کا فارمولا کیا ہے؟', 'E = (O + 4M + P) ÷ 6، اور معیاری انحراف (P − O) ÷ 6۔'), ('مثلثی تخمینہ کب استعمال کریں؟', 'جب سوال تینوں تخمینوں کی سادہ اوسط مانگے: (O + M + P) ÷ 3۔')]),
 'fr': dict(title='Calculateur PERT : estimation à trois points et écart type (PMP)', crumb='Calculateur PERT',
   desc='Calculateur PERT gratuit pour le PMP : estimation bêta (O + 4M + P) / 6 et triangulaire, écart type, variance et intervalles 68/95/99,7 %, avec exemple.',
   h1='Calculateur d’estimation PERT à trois points', eyebrow='PMP · outil gratuit', lead='Saisissez les estimations optimiste, plus probable et pessimiste pour obtenir PERT, triangulaire, σ et intervalles.',

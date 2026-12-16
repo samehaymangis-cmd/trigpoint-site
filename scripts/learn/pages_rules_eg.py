@@ -68,6 +68,12 @@ ES = short('<b>En resumen:</b> en Egipto está prohibido importar, comprar, pose
  ('¿Y los drones de juguete?', 'Solo quedan fuera de la ley los que cumplen todo esto: 150 g o menos, sin GPS ni cámara, sin poder volar a más de 100 m ni por encima de 5 m, y sin carga <cite>(art. 11)</cite>.'),
  ('¿Puedo llevar un dron a Egipto de viaje?', 'No sin permiso. Los consejos de viaje del Reino Unido piden no importar ni usar drones sin el permiso previo del Ministerio de Defensa y advierten que es ilegal fotografiar cerca de zonas militares o sensibles, incluido el canal de Suez.'))
 
+UR = short('<b>مختصر جواب:</b> مصر میں <b>وزارتِ دفاع کی پیشگی اجازت</b> کے بغیر ڈرون درآمد کرنا، خریدنا، رکھنا یا اڑانا ممنوع ہے اور اس پر قید کی سزا ہے۔',
+ ('قانون کیا کہتا ہے؟', ['2017 کا قانون نمبر 216: مجاز ادارہ وزارتِ دفاع ہے <cite>(دفعہ 1)</cite>۔', 'اجازت کے بغیر درآمد، تیاری، تجارت، رکھنا اور استعمال ممنوع ہے <cite>(دفعہ 2)</cite>۔', 'سزا: 1 سے 7 سال قید اور/یا 5,000 سے 50,000 مصری پاؤنڈ جرمانہ؛ ڈرون ہر صورت ضبط ہوتا ہے <cite>(دفعہ 3)</cite>۔']),
+ ('اجازت نامہ کیسے لیں؟', '2018 کے کابینہ فیصلے نمبر 931 کے مطابق درخواست مسلح افواج کی آپریشنز اتھارٹی کو دی جاتی ہے۔ فیصلہ 30 دن میں ہوتا ہے؛ جواب نہ آئے تو درخواست مسترد سمجھی جاتی ہے۔ اجازت نامے کمپنیوں، کھیلوں کے کلبوں اور تحقیقی اداروں کے لیے ہیں۔'),
+ ('کھلونا ڈرون کا کیا؟', 'صرف وہی آلات قانون سے باہر ہیں جو یہ سب شرطیں پوری کریں: 150 گرام یا کم، GPS اور کیمرا نہ ہو، 100 میٹر سے دور اور 5 میٹر سے اونچا نہ اڑ سکے، اور کوئی بوجھ نہ اٹھائے <cite>(دفعہ 11)</cite>۔'),
+ ('کیا سیاحت میں ڈرون مصر لے جا سکتے ہیں؟', 'اجازت نامے کے بغیر نہیں۔ برطانیہ کی سفری ہدایات بھی کہتی ہیں کہ وزارتِ دفاع کی پیشگی اجازت کے بغیر ڈرون نہ لائیں اور نہ استعمال کریں، اور خبردار کرتی ہیں کہ فوجی یا حساس مقامات، بشمول نہرِ سویز، کے قریب تصویر کشی غیر قانونی ہے۔'))
+
 FAQ = {
 'ar': [('هل الدرون ممنوع في مصر؟', 'من غير تصريح مسبق من وزارة الدفاع أيوة، ممنوع استيراده أو حيازته أو استخدامه حسب القانون 216 لسنة 2017.'),
        ('إيه عقوبة الدرون بدون تصريح في مصر؟', 'الحبس من سنة لـ 7 سنين و/أو غرامة من 5,000 لـ 50,000 جنيه، والطائرة بتتصادر، والعقوبة بتشتد جدًا في الحالات الخطيرة.'),
@@ -75,6 +81,7 @@ FAQ = {
 'en': [('Are drones legal in Egypt?', 'Only with prior permission from the Ministry of Defence. Without it, importing, owning or flying a drone is a crime under Law 216 of 2017.'),
        ('What is the penalty for flying a drone in Egypt without a permit?', '1 to 7 years in prison and/or a fine of EGP 5,000–50,000, with confiscation of the drone; penalties are far heavier in grave cases.'),
        ('Can I bring my drone to Egypt as a tourist?', 'Not without a Ministry of Defence permit obtained before you travel.')],
+'ur': [('کیا مصر میں ڈرون ممنوع ہے؟', 'وزارتِ دفاع کی پیشگی اجازت کے بغیر ہاں؛ 2017 کے قانون 216 کے تحت قید اور جرمانہ ہو سکتا ہے۔'), ('مصر میں بغیر اجازت ڈرون اڑانے کی سزا کیا ہے؟', '1 سے 7 سال قید اور/یا 5,000 سے 50,000 مصری پاؤنڈ جرمانہ، اور ڈرون ضبط۔')],
 'tr': [('Mısır’a drone götürmek yasak mı?', 'Savunma Bakanlığı’ndan önceden izin almadıysanız evet; 216 sayılı Kanun’a göre hapis ve para cezası vardır.')],
 'fr': [('Le drone est-il interdit en Égypte ?', 'Sans autorisation préalable du ministère de la Défense, oui : c’est un délit selon la loi 216 de 2017.')],
 'de': [('Sind Drohnen in Ägypten verboten?', 'Ohne vorherige Genehmigung des Verteidigungsministeriums ja; nach Gesetz 216 von 2017 drohen Haft und Geldstrafe.')],
@@ -92,6 +99,9 @@ PAGES = {'drone-rules-egypt': {
  'en': P('Drones in Egypt 2026: Are They Legal? Permit and Penalties', 'Drone rules in Egypt',
          'Drones in Egypt need prior Ministry of Defence permission under Law 216 of 2017. How permits work, the 1–7 year penalty, the toy-drone exception and advice for tourists.',
          'Drones in Egypt: the law, permits and penalties', 'Law 216 of 2017 · Ministry of Defence', 'Can you bring or fly a drone in Egypt? What the law and its regulation actually say.', EN, 'en'),
+ 'ur': P('کیا مصر میں ڈرون ممنوع ہے؟ 2026 کے قوانین، اجازت نامہ اور سزائیں', 'مصر میں ڈرون کے قوانین',
+         'مصر میں ڈرون کے لیے 2017 کے قانون 216 کے تحت وزارتِ دفاع کی پیشگی اجازت ضروری ہے۔ اجازت نامہ، 1 سے 7 سال کی سزا، کھلونا ڈرون کی چھوٹ اور سیاحوں کے لیے ہدایات۔',
+         'مصر میں ڈرون: قانون، اجازت نامہ اور سزائیں', 'قانون 216، 2017 · وزارتِ دفاع', 'کیا آپ مصر میں ڈرون لے جا یا اڑا سکتے ہیں؟ قانون اور اس کے ضابطے کی روشنی میں جواب۔', UR, 'ur'),
  'tr': P('Mısır’a Drone Götürmek Yasak mı? 2026 Kuralları ve Cezalar', 'Mısır drone kuralları',
          'Mısır’a drone götürmek yasak mı? 216 sayılı Kanun’a göre Savunma Bakanlığı izni şart; ceza 1–7 yıl hapis. Turistler için bilmeniz gerekenler.',
          'Mısır’da drone: kanun, izin ve cezalar', 'Kanun 216/2017', 'Mısır’a drone götürebilir misiniz? Kanun ve yönetmeliğe göre cevap.', TR, 'tr'),

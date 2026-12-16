@@ -197,6 +197,7 @@ def render(rels):
 
 def sitemap(rels):
     f = root / 'sitemap.xml'
+    f.write_text(re.sub(r'<lastmod>[^<]*</lastmod>', '', f.read_text(encoding='utf-8')), encoding='utf-8')  # stamp.py adds them back at the end
     s = re.sub(r'\n\s*<url><loc>' + re.escape(SITE) + r'/(?:' + '|'.join(XLANGS) + r')/[^<]*</loc></url>', '', f.read_text(encoding='utf-8'))
     for rel in rels:
         ar = url(rel)
