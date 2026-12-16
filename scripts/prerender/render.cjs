@@ -6,6 +6,8 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 const root = path.resolve(process.argv[2] || '.');
 const pages = process.argv.slice(3);
 const BOXES = ['product-grid', 'steps-grid', 'product-content', 'tools-content', 'tool-content'];
+const LANGS = (process.env.TP_LANGS || 'ar,en').split(',');
+const PACKS = ['ur', 'tr', 'fr', 'de', 'es'];
 const stripPr = s => s.replace(/<!--pr-->[\s\S]*?<!--\/pr-->/g, '');
 
 function render(rel, lang) {
@@ -13,6 +15,7 @@ function render(rel, lang) {
     const file = path.join(root, rel);
     let html = stripPr(fs.readFileSync(file, 'utf8'));
     html = html.replace(/<html\b/, `<html data-url-lang="${lang}"`);
+    if (PACKS.includes(lang)) html = html.replace('</body>', `<script defer src="i18n/${lang}.js"></script></body>`);
     const errors = [];
     const vc = new VirtualConsole();
     vc.on('jsdomError', e => errors.push(String(e.message || e).slice(0, 160)));
@@ -53,6 +56,6 @@ function render(rel, lang) {
 
 (async () => {
   const out = {};
-  for (const rel of pages) out[rel] = { ar: await render(rel, 'ar'), en: await render(rel, 'en') };
+  for (const rel of pages) { out[rel] = {}; for (const l of LANGS) out[rel][l] = await render(rel, l); }
   process.stdout.write(JSON.stringify(out), () => process.exit(0));
 })();

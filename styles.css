@@ -250,3 +250,7 @@
 .glance{margin-top:18px}.glance-card{background:#fff;border:1px solid #e3e6ea;border-radius:18px;padding:22px 24px}.glance-card h3{margin:6px 0 12px;font-size:19px}.glance-card dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0}.glance-card dl div{background:#f6f7f9;border-radius:12px;padding:10px 12px}.glance-card dt{font-size:11px;font-weight:800;color:#6b7280;text-transform:uppercase;letter-spacing:.03em}.glance-card dd{margin:3px 0 0;font-size:14px;font-weight:600}.glance-extra{margin:12px 0 0;font-size:13px;font-weight:700;color:#0b4f78}.glance-note{margin:8px 0 0;font-size:13px;color:#4b5563}.glance-card small{display:block;margin-top:10px;color:#9aa1ab;font-size:11px}
 .mk-ribbon{margin-top:12px}.mk-ribbon span{display:block;background:#0f2a44;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;text-align:center}
 .mk-legal{font-size:11px;color:#8a919b;max-width:900px;margin:14px auto 0;line-height:1.6;text-align:center;padding:0 16px}
+/* Turkish: uppercase would turn the brand into TRİGPOİNT */
+html:lang(tr) *{text-transform:none!important}
+/* Mobile: the app bar and the assistant bubble never show together; closing the bar brings the bubble back */
+@media(max-width:760px){body:has(#app-bar) .tp-fab{display:none}}

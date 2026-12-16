@@ -1,0 +1,136 @@
+{
+"title": "Prices and buying the full version | Trigpoint Studio",
+"desc": "Full-version prices for Waypoint 107, Benchmark GISP and Baseline PMP in US dollars, with an approximate amount in your currency, bundle and student discounts, and how to buy today.",
+"h1": "Prices for the <em>full version.</em>",
+"lead": "Every app is free to download and try. When you are ready, the full version is a one-time payment in US dollars, with no subscription.",
+"curLabel": "Show approximate amount in",
+"curNote": "Amounts in other currencies are approximate, converted from US dollars with the day's exchange rate. We confirm the exact amount before you pay.",
+"rateSrc": "Rates updated",
+"rateFail": "Exchange rates could not be loaded right now, so prices are shown in US dollars only.",
+"oneTime": "one-time payment",
+"license": "One Android phone + one Windows PC",
+"apps": {
+"waypoint107": [
+"Waypoint 107",
+"Drone pilot license exam prep: FAA Part 107, Saudi GACA and other countries, with every answer explained."
+],
+"benchmark-gisp": [
+"Benchmark GISP",
+"GISP exam prep with lessons, explained questions and interactive tools for projections and datums."
+],
+"baseline-pmp": [
+"Baseline PMP",
+"PMP exam prep on PMI's current outline, with full mock exams and a project workspace."
+]
+},
+"launch": "Launch price ${p} until {d} with the code",
+"details": "App details",
+"order": "Order on WhatsApp",
+"payOnline": "Pay online",
+"bundleH": "Buy more, pay less",
+"bundle2": "Any 2 apps",
+"bundle3": "All 3 apps",
+"off": "{n}% off",
+"bundleNote": "Bundle discounts do not stack with single-app codes; the larger one applies.",
+"discH": "Other discounts",
+"disc": [
+[
+"Students and new graduates",
+"25% off",
+"Graduated in the last 12 months."
+],
+[
+"Invite a friend",
+"15% + 15%",
+"Your friend gets 15% off and you get 15% off your next app, up to 45%."
+],
+[
+"Passed your exam",
+"40% off",
+"On your next app, after you pass with one of ours."
+],
+[
+"Groups and organisations",
+"30% to 50%",
+"3–4 people 30%, 5–9 people 40%, 10 or more up to 50%."
+]
+],
+"discNote": "Discounts do not stack. The largest one that applies to you is used.",
+"cmpH": "Free version or full version?",
+"cmpFree": "Free version",
+"cmpFull": "Full version",
+"cmp": [
+[
+"Download and install",
+"✓",
+"✓"
+],
+[
+"Lessons and questions from every section to try",
+"✓",
+"✓"
+],
+[
+"All lessons, questions and explanations",
+"—",
+"✓"
+],
+[
+"Full tests and progress tracking",
+"—",
+"✓"
+],
+[
+"Works offline",
+"✓",
+"✓"
+],
+[
+"Free updates within the same major version",
+"—",
+"✓"
+]
+],
+"howH": "How to buy today",
+"how": [
+[
+"Download and try",
+"Install the free version on your phone or PC and try it first."
+],
+[
+"Message us",
+"Send us the app name on WhatsApp or by email. The app shows your device ID when you ask for activation."
+],
+[
+"Pay in your currency",
+"We reply with the exact amount and the payment options available in your country."
+],
+[
+"Activate",
+"We send your activation, and help you if anything doesn't work."
+]
+],
+"refundH": "7-day refund",
+"refund": "If the app does not work on your device and we cannot fix it, you get a full refund when you ask within 7 days of purchase.",
+"refundLink": "Read the refund terms",
+"faqH": "Questions",
+"faq": [
+[
+"Is it a subscription?",
+"No. You pay once for the full version of each app. Updates within the same major version are free."
+],
+[
+"Which currency do I pay in?",
+"Prices are set in US dollars. We tell you the exact amount and the payment options in your currency before you pay."
+],
+[
+"Can I use it on two devices?",
+"Yes: one Android phone and one Windows PC. If you change a device, you can move the license to the new one."
+],
+[
+"Can I try before I buy?",
+"Yes. Every app has a free version with lessons and questions from each section."
+]
+],
+"waMsg": "Hello, I would like to buy the full version of {app}."
+}

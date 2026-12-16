@@ -10,6 +10,8 @@ SITE = 'https://trigpointstudio.com'
 sys.path.insert(0, str(HERE))
 from ui import UI, APPS, LANG_NAMES, RTL
 
+PRICING_LABEL = {'ar': 'الأسعار', 'en': 'Pricing', 'ur': 'قیمتیں', 'tr': 'Fiyatlar', 'fr': 'Tarifs', 'de': 'Preise', 'es': 'Precios'}
+
 def load():
     pages = {}
     for f in sorted(HERE.glob('pages_*.py')):
@@ -124,7 +126,7 @@ def render(pages, slug, lang):
     <div class="lp-wrap"><article class="lp-body">{body}{faq_html(p.get('faq'), lang)}{srcs}<p class="lp-meta">{u['disclaimer']}</p></article>
     <aside class="lp-side">{side}</aside></div>
   </main>
-  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:support.app.sa@gmail.com">{u['support']}</a><a href="/about">{u.get('about', 'About us')}</a><a href="/legal">Privacy · Terms · Refunds</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
+  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:info@trigpointstudio.com">{u['support']}</a><a href="/about">{u.get('about', 'About us')}</a><a href="{'/pricing' if lang == 'ar' else f'/{lang}/pricing'}">{PRICING_LABEL.get(lang, 'Pricing')}</a><a href="/legal">Privacy · Terms · Refunds</a></div><div class="footer-social"><a href="https://www.youtube.com/@trigpointstudio" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.facebook.com/trigpointstudio" target="_blank" rel="noopener">Facebook ↗</a><a href="https://www.linkedin.com/company/trigpointstudio/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
 </body>
 </html>
 '''

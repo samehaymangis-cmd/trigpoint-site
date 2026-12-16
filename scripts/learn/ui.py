@@ -102,11 +102,11 @@ APPS = {
  }),
  'gisp': dict(name='Benchmark GISP', url='/products/benchmark-gisp', icon='/assets/icons/benchmark-gisp.png', share='/assets/share/sa-gisp.jpg', paid=True, text={
    'ar': _t('Benchmark GISP · من Trigpoint Studio', 'حضّر لامتحان GISP بشرح عربي',
-            'Benchmark GISP مسار تعليمي من 54 درسًا وأكثر من 1,250 سؤالًا أصليًا بالإنجليزي مع ترجمة وشرح عربي، وامتحانات تجريبية موزونة على أوزان الامتحان.',
+            'Benchmark GISP مسار تعليمي من 54 درسًا وأكثر من 1,200 سؤال أصلي بالإنجليزي مع ترجمة وشرح عربي، وامتحانات تجريبية موزونة على أوزان الامتحان.',
             ['امتحانات تجريبية بأوزان المحاور العشرة', '7 أدوات تفاعلية للمساقط والداتم', 'حاسبة تقديرية لنقاط ملف الخبرة (Portfolio)', 'نسخة مجانية فيها اختبار قصير من 10 أسئلة'],
             'جرّب Benchmark GISP مجانًا'),
    'en': _t('Benchmark GISP · by Trigpoint Studio', 'Prepare for the GISP exam',
-            'Benchmark GISP is a 54-lesson path with 1,250+ original exam-style questions and mock exams weighted to the GISCI blueprint.',
+            'Benchmark GISP is a 54-lesson path with 1,200+ original exam-style questions and mock exams weighted to the GISCI blueprint.',
             ['Mock exams weighted to the 10 knowledge areas', '7 interactive tools for projections and datums', 'Portfolio points estimator', 'Free version with a 10-question timed test'],
             'Try Benchmark GISP free'),
  }),

@@ -30,12 +30,13 @@ const MK_RIB={
  GULF:{ar:'من {c}؟ رخصة الدرون من {a} وشهادتا GISP® وPMP® — حمّل مجانًا وجرّب بنفسك.',en:'In {c}? {a} drone license, GISP® and PMP® prep — free download.'}};
 const MK_LEGAL={ar:'PMP® وPMI® علامتان مسجلتان لمعهد إدارة المشاريع (Project Management Institute, Inc.). GISP® وGISCI علامتان لـ GIS Certification Institute. Trigpoint Studio جهة مستقلة وغير تابعة أو معتمدة من PMI أو GISCI أو FAA أو GACA أو ECAA أو أي جهة طيران مدني.',
  en:'PMP® and PMI® are registered marks of the Project Management Institute, Inc. GISP® is a registered mark of the GIS Certification Institute (GISCI). Trigpoint Studio is independent and is not affiliated with or endorsed by PMI, GISCI, the FAA, GACA, ECAA or any civil aviation authority.'};
-function mkL(){return['ar','ur'].includes(currentLang)?'ar':'en'}
+function mkL(){return currentLang}
+function mkF(){return['ar','ur'].includes(currentLang)?'ar':'en'}
 function mkCountry(){try{return typeof geoCountry==='function'?geoCountry():null}catch{return null}}
 function glanceFor(appId,cc){const G=GLANCE[appId];if(!G)return null;const L=mkL();
- if(appId==='waypoint107'){const k=cc&&G[cc]?cc:(cc?null:'US');const g=k&&G[k];if(!g)return null;return g[L]||g.en||g.ar}
- const base=G.ALL[L]||G.ALL.en;const ex=cc&&G[cc]&&(G[cc][L]||null);return Object.assign({},base,ex?{extra:ex.extra}:{})}
-function glanceHTML(g){const U=MK_UI[mkL()];return`<section class="glance shell"><div class="glance-card"><span class="section-kicker">${U.k}</span><h3>${g.body}</h3><dl>${g.rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${g.extra?`<p class="glance-extra">📍 ${g.extra}</p>`:''}${g.note?`<p class="glance-note">${g.note}</p>`:''}<small>${U.src}</small></div></section>`}
+ if(appId==='waypoint107'){const k=cc&&G[cc]?cc:(cc?null:'US');const g=k&&G[k];if(!g)return null;return g[L]||g[mkF()]||g.en||g.ar}
+ const base=G.ALL[L]||G.ALL[mkF()]||G.ALL.en;const ex=cc&&G[cc]&&(G[cc][L]||G[cc][mkF()]||null);return Object.assign({},base,ex?{extra:ex.extra}:{})}
+function glanceHTML(g){const U=MK_UI[mkL()]||MK_UI[mkF()];return`<section class="glance shell"><div class="glance-card"><span class="section-kicker">${U.k}</span><h3>${g.body}</h3><dl>${g.rows.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>${g.extra?`<p class="glance-extra">📍 ${g.extra}</p>`:''}${g.note?`<p class="glance-note">${g.note}</p>`:''}<small>${U.src}</small></div></section>`}
 function applyMarket(){
  const cc=mkCountry();const L=mkL();
  // product page
@@ -48,7 +49,7 @@ function applyMarket(){
   if(!MK_RIB[cc]&&typeof gName==='function')t=t.replace('{c}',gName(cc,1)).replace('{a}',(typeof GEO_AUTH!=='undefined'?GEO_AUTH[cc]:''));
   const hero=document.querySelector('.hero');if(hero)hero.insertAdjacentHTML('afterend',`<div id="mk-ribbon" class="mk-ribbon shell"><span>${t}</span></div>`)}
  // legal line (all pages, all markets)
- let foot=document.querySelector('footer');if(!foot){foot=document.createElement('div');foot.className='mk-legal-wrap';document.body.appendChild(foot)}if(foot){let l=foot.querySelector('.mk-legal');if(!l){l=document.createElement('p');l.className='mk-legal';foot.appendChild(l)}l.textContent=MK_LEGAL[L]}
+ let foot=document.querySelector('footer');if(!foot){foot=document.createElement('div');foot.className='mk-legal-wrap';document.body.appendChild(foot)}if(foot){let l=foot.querySelector('.mk-legal');if(!l){l=document.createElement('p');l.className='mk-legal';foot.appendChild(l)}l.textContent=MK_LEGAL[L]||MK_LEGAL[mkF()]}
 }
 (function(){
  const _sl=setLanguage;setLanguage=function(l,s=true){_sl(l,s);applyMarket()};

@@ -1,0 +1,152 @@
+{
+"chrome": {
+"home": "Accueil",
+"apps": "Applications",
+"tools": "Outils gratuits",
+"learn": "Guides et tests",
+"pricing": "Tarifs",
+"about": "À propos de Trigpoint",
+"legal": "Confidentialité et conditions",
+"contact": "Nous contacter",
+"wa": "WhatsApp",
+"follow": "Suivez-nous",
+"aboutT": "À propos de Trigpoint | Trigpoint Studio",
+"aboutD": "À propos de Trigpoint Studio : fondé par un spécialiste en géomatique avec 10 ans d’expérience, et notre façon de préparer et vérifier nos guides, outils et applications.",
+"legalT": "Confidentialité, conditions et remboursement (résumé) | Trigpoint Studio",
+"legalD": "Résumé en français de la politique de confidentialité, des conditions de licence, du remboursement et du transfert d’appareil pour Waypoint 107, Benchmark GISP et Baseline PMP."
+},
+"title": "Tarifs et achat de la version complète | Trigpoint Studio",
+"desc": "Prix de la version complète de Waypoint 107, Benchmark GISP et Baseline PMP en dollars US, avec un montant approximatif dans votre devise, les remises sur les packs et pour étudiants, et comment acheter aujourd’hui.",
+"h1": "Tarifs de la <em>version complète.</em>",
+"lead": "Chaque application se télécharge et s’essaie gratuitement. Ensuite, la version complète est un paiement unique en dollars US, sans abonnement.",
+"curLabel": "Afficher le montant approximatif en",
+"curNote": "Les montants dans les autres devises sont approximatifs, convertis depuis le dollar US au taux du jour. Nous vous confirmons le montant exact avant le paiement.",
+"rateSrc": "Taux mis à jour le",
+"rateFail": "Les taux de change n’ont pas pu être chargés pour le moment ; les prix sont donc affichés uniquement en dollars US.",
+"oneTime": "paiement unique",
+"license": "Un téléphone Android + un PC Windows",
+"apps": {
+"waypoint107": [
+"Waypoint 107",
+"Préparation à l’examen de télépilote de drone : FAA Part 107, GACA saoudienne et d’autres pays, avec chaque réponse expliquée."
+],
+"benchmark-gisp": [
+"Benchmark GISP",
+"Préparation à l’examen GISP avec des leçons, des questions expliquées et des outils interactifs pour les projections et les systèmes géodésiques."
+],
+"baseline-pmp": [
+"Baseline PMP",
+"Préparation au PMP selon le référentiel actuel du PMI, avec des examens blancs complets et un espace de travail projet."
+]
+},
+"launch": "Prix de lancement ${p} jusqu’au {d} avec le code",
+"details": "Détails de l’application",
+"order": "Commander sur WhatsApp",
+"payOnline": "Payer en ligne",
+"bundleH": "Achetez plus, payez moins",
+"bundle2": "2 applis au choix",
+"bundle3": "Les 3 applis",
+"off": "−{n} %",
+"bundleNote": "Les remises sur les packs ne se cumulent pas avec les codes d’une seule appli ; la plus élevée s’applique.",
+"discH": "Autres remises",
+"disc": [
+[
+"Étudiants et jeunes diplômés",
+"−25 %",
+"Diplômés au cours des 12 derniers mois."
+],
+[
+"Invitez un ami",
+"15 % + 15 %",
+"Votre ami obtient −15 %, et vous −15 % sur votre prochaine appli, jusqu’à 45 %."
+],
+[
+"Examen réussi",
+"−40 %",
+"Sur votre prochaine appli, après avoir réussi avec l’une des nôtres."
+],
+[
+"Groupes et organisations",
+"de 30 % à 50 %",
+"3–4 personnes 30 %, 5–9 personnes 40 %, 10 et plus jusqu’à 50 %."
+]
+],
+"discNote": "Les remises ne se cumulent pas. La plus élevée à laquelle vous avez droit s’applique.",
+"cmpH": "Version gratuite ou version complète ?",
+"cmpFree": "Gratuite",
+"cmpFull": "Complète",
+"cmp": [
+[
+"Téléchargement et installation",
+"✓",
+"✓"
+],
+[
+"Leçons et questions de chaque section à essayer",
+"✓",
+"✓"
+],
+[
+"Toutes les leçons, questions et explications",
+"—",
+"✓"
+],
+[
+"Tests complets et suivi de progression",
+"—",
+"✓"
+],
+[
+"Fonctionne hors ligne",
+"✓",
+"✓"
+],
+[
+"Mises à jour gratuites dans la même version majeure",
+"—",
+"✓"
+]
+],
+"howH": "Comment acheter aujourd’hui",
+"how": [
+[
+"Téléchargez et essayez",
+"Installez la version gratuite sur votre téléphone ou votre PC et essayez-la d’abord."
+],
+[
+"Écrivez-nous",
+"Envoyez-nous le nom de l’appli sur WhatsApp ou par e-mail. L’appli affiche l’identifiant de votre appareil quand vous demandez l’activation."
+],
+[
+"Payez dans votre devise",
+"Nous vous répondons avec le montant exact et les moyens de paiement disponibles dans votre pays."
+],
+[
+"Activez",
+"Nous vous envoyons votre activation et vous aidons si quelque chose ne fonctionne pas."
+]
+],
+"refundH": "Remboursement sous 7 jours",
+"refund": "Si l’appli ne fonctionne pas sur votre appareil et que nous ne pouvons pas corriger le problème, vous êtes remboursé intégralement si vous le demandez dans les 7 jours suivant l’achat.",
+"refundLink": "Lire les conditions de remboursement",
+"faqH": "Questions",
+"faq": [
+[
+"Est-ce un abonnement ?",
+"Non. Vous payez une seule fois la version complète de chaque appli. Les mises à jour dans la même version majeure sont gratuites."
+],
+[
+"Dans quelle devise je paie ?",
+"Les prix sont fixés en dollars US. Nous vous indiquons le montant exact et les moyens de paiement dans votre devise avant que vous payiez."
+],
+[
+"Puis-je l’utiliser sur deux appareils ?",
+"Oui : un téléphone Android et un PC Windows. Si vous changez d’appareil, vous pouvez transférer la licence sur le nouveau."
+],
+[
+"Puis-je essayer avant d’acheter ?",
+"Oui. Chaque appli a une version gratuite avec des leçons et des questions de chaque section."
+]
+],
+"waMsg": "Bonjour, je souhaite acheter la version complète de {app}."
+}

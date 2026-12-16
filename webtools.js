@@ -4,7 +4,8 @@
    Needs assets/vendor/proj4.js (MIT). No data ever leaves the device. */
 (function(){
 'use strict';
-const LANG=()=>(typeof currentLang!=='undefined'&&['ar','ur'].includes(currentLang))?'ar':'en';
+const LANG=()=>{const l=typeof currentLang!=='undefined'?currentLang:'ar';const P=window.TP_PACK;if(P&&P.lang===l&&P.web&&!T[l]){T[l]=Object.assign({},T.en,P.web);if(P.web.F)T[l].F=Object.assign({},T.en.F,P.web.F)}return T[l]?l:(['ar','ur'].includes(l)?'ar':'en')};
+const GNAME=g=>{const l=LANG(),P=window.TP_PACK;return(P&&P.lang===l&&P.webGroups&&P.webGroups[g])||GROUPS[g][l==='ar'?0:1]};
 const T={
 ar:{
  single:'نقطة واحدة',batch:'ملف أو جدول كامل',from:'من نظام',to:'إلى نظام',swap:'تبديل الاتجاه',zone:'Zone',north:'شمال',south:'جنوب',
@@ -90,7 +91,7 @@ function tfList(c){return c&&c.d?TF[c.d].l:[]}
 function bestTF(c,lon,lat){const L=tfList(c).filter(x=>x.b&&lon>=x.b[0]&&lon<=x.b[2]&&lat>=x.b[1]&&lat<=x.b[3]&&x.a);if(!L.length)return null;L.sort((p,q)=>p.a-q.a);return L[0].c}
 const GROUPS={world:['عالمي','Worldwide'],eg:['مصر','Egypt'],sa:['السعودية','Saudi Arabia'],ae:['الإمارات','UAE'],qa:['قطر','Qatar'],kw:['الكويت','Kuwait'],bh:['البحرين','Bahrain'],om:['عُمان','Oman'],iq:['العراق','Iraq'],jo:['الأردن','Jordan'],us:['الولايات المتحدة','United States'],custom:['مخصص','Custom']};
 const crsById=id=>CRS.find(c=>c.id===id);
-function crsOptions(sel){return Object.keys(GROUPS).map(g=>`<optgroup label="${GROUPS[g][LANG()==='ar'?0:1]}">${CRS.filter(c=>c.g===g).map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c[LANG()]||c.en)}</option>`).join('')}</optgroup>`).join('')}
+function crsOptions(sel){return Object.keys(GROUPS).map(g=>`<optgroup label="${GNAME(g)}">${CRS.filter(c=>c.g===g).map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c[LANG()]||c.en)}</option>`).join('')}</optgroup>`).join('')}
 function zoneOptions(c,z){const zs=c.zones==='all'?Array.from({length:60},(_,i)=>i+1):c.zones;return zs.map(n=>`<option value="${n}"${n==z?' selected':''}>${c.sp?esc(SP[n][0]+(c.sp==='ft'?' ('+SP[n][4]+')':'')):n}</option>`).join('')}
 /* side = {id, zone, south, tow, custom} → {proj, geo, acc, exact, label} */
 function resolve(side){const c=crsById(side.id);if(!c)return null;
