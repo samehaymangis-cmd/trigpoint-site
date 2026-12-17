@@ -29,6 +29,8 @@ function applyGeo(){
  document.querySelectorAll('.geo-bar').forEach(e=>e.remove());
  // product page title
  document.querySelectorAll('[data-app-title="waypoint107"]').forEach(el=>{el.textContent=c?t.h(c):base;el.insertAdjacentHTML('afterend',c?geoBar(c):`<div class="geo-bar"><span class="geo-also">${t.pick} ${GEO_ORDER.map(x=>`<button type="button" data-geo="${x}">${gName(x,1)}</button>`).join(' · ')}</span></div>`)});
+ // browser title follows the same country as the heading
+ if(document.body.dataset.page==='product'&&document.querySelector('[data-app-title="waypoint107"]'))document.title=c?`Waypoint 107 | ${t.h(c)}`:(typeof seoTitle==='function'?seoTitle(app):document.title);
  // home card headline (h3 that carries the base headline or a previous country headline)
  document.querySelectorAll('.product-card h3,.mini-card h3').forEach(h=>{const card=h.closest('.product-card,.mini-card');if(!card||!card.querySelector('[href*="waypoint107"],[data-add-cart="waypoint107"]'))return;
   if(h.dataset.geoBase===undefined)h.dataset.geoBase=h.textContent;if(h.dataset.geoBase!==base&&h.textContent!==base&&!GEO_ORDER.some(x=>h.textContent===t.h(x)))return;

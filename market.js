@@ -49,7 +49,7 @@ function applyMarket(){
   if(!MK_RIB[cc]&&typeof gName==='function')t=t.replace('{c}',gName(cc,1)).replace('{a}',(typeof GEO_AUTH!=='undefined'?GEO_AUTH[cc]:''));
   const hero=document.querySelector('.hero');if(hero)hero.insertAdjacentHTML('afterend',`<div id="mk-ribbon" class="mk-ribbon shell"><span>${t}</span></div>`)}
  // legal line (all pages, all markets)
- let foot=document.querySelector('footer');if(!foot){foot=document.createElement('div');foot.className='mk-legal-wrap';document.body.appendChild(foot)}if(foot){let l=foot.querySelector('.mk-legal');if(!l){l=document.createElement('p');l.className='mk-legal';foot.appendChild(l)}l.textContent=MK_LEGAL[L]||MK_LEGAL[mkF()]}
+ let foot=document.querySelector('footer')||document.querySelector('.mk-legal-wrap');if(!foot){foot=document.createElement('div');foot.className='mk-legal-wrap';document.body.appendChild(foot)}if(foot){let l=foot.querySelector('.mk-legal');if(!l){l=document.createElement('p');l.className='mk-legal';foot.appendChild(l)}l.textContent=MK_LEGAL[L]||MK_LEGAL[mkF()]}
 }
 (function(){
  const _sl=setLanguage;setLanguage=function(l,s=true){_sl(l,s);applyMarket()};

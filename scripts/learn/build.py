@@ -9,6 +9,8 @@ ROOT = HERE.parent.parent
 SITE = 'https://trigpointstudio.com'
 sys.path.insert(0, str(HERE))
 from ui import UI, APPS, LANG_NAMES, RTL
+sys.path.insert(0, str(HERE.parent.parent))
+import nav_labels
 
 LEGAL_LABEL = {'ar': 'الخصوصية · الشروط · الاسترداد', 'en': 'Privacy · Terms · Refunds', 'ur': 'رازداری · شرائط · رقم کی واپسی', 'tr': 'Gizlilik · Koşullar · İadeler', 'fr': 'Confidentialité · Conditions · Remboursements', 'de': 'Datenschutz · AGB · Erstattungen', 'es': 'Privacidad · Términos · Reembolsos'}
 PRICING_LABEL = {'ar': 'الأسعار', 'en': 'Pricing', 'ur': 'قیمتیں', 'tr': 'Fiyatlar', 'fr': 'Tarifs', 'de': 'Preise', 'es': 'Precios'}
@@ -99,8 +101,9 @@ def render(pages, slug, lang):
     if '{{CTA}}' not in p['body'] and p.get('app'):
         body += cta(p['app'], lang)
     checked = (f'<p class="lp-meta lp-by">{TEAM[lang]}' + (f' · {u["checked"].format(d=p["checked"])}' if p.get('checked') else '') + '</p>') if slug != 'index' else ''
-    home = '/' if lang == 'ar' else '/en/'
-    tools = '/tools' if lang == 'ar' else '/en/tools'
+    home = '/' if lang == 'ar' else f'/{lang}/'   # every guide links to the home and tools pages in its own language
+    tools = home + 'tools'
+    nl = nav_labels.labels(lang)
     tjs = json.dumps(u['js'], ensure_ascii=False)
     return f'''<!doctype html>
 <html lang="{lang}" dir="{"rtl" if lang in RTL else "ltr"}">
@@ -119,7 +122,7 @@ def render(pages, slug, lang):
 <body data-page="learn">
   <header class="site-header"><div class="shell header-inner lp-top">
     <a class="brand" href="{home}" aria-label="Trigpoint Studio"><span class="brand-symbol tp-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 28 26H4z" fill="none" stroke="#d7f16f" stroke-width="2.6" stroke-linejoin="round"/><circle cx="16" cy="19" r="2.8" fill="#d7f16f"/><path d="M16 10.5v4.5" stroke="#d7f16f" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Trigpoint Studio</span></a>
-    <nav class="main-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a></nav>
+    <nav class="main-nav"><a href="{home}#apps">{esc(nl['apps'])}</a><a href="{tools}">{esc(nl['tools'])}</a><a href="{hub}" aria-current="page">{esc(nl['learn'])}</a><a href="{home}pricing">{esc(nl['pricing'])}</a><a href="{home}about">{esc(nl['about'])}</a><a href="{home}#support">{esc(nl['support'])}</a></nav>
     <nav class="lp-langs" aria-label="Language">{langnav}</nav>
   </div></header>
   <main class="shell">
@@ -128,12 +131,26 @@ def render(pages, slug, lang):
     <div class="lp-wrap"><article class="lp-body">{body}{faq_html(p.get('faq'), lang)}{srcs}<p class="lp-meta">{u['disclaimer']}</p></article>
     <aside class="lp-side">{side}</aside></div>
   </main>
-  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:info@trigpointstudio.com">{u['support']}</a><a href="/about">{u.get('about', 'About us')}</a><a href="{'/pricing' if lang == 'ar' else f'/{lang}/pricing'}">{PRICING_LABEL.get(lang, 'Pricing')}</a><a href="{'/legal' if lang == 'ar' else f'/{lang}/legal'}">{LEGAL_LABEL.get(lang, 'Privacy · Terms · Refunds')}</a></div><div class="footer-social"><a href="https://www.youtube.com/@trigpointstudio" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.facebook.com/trigpointstudio" target="_blank" rel="noopener">Facebook ↗</a><a href="https://www.linkedin.com/company/trigpointstudio/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
+  <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:info@trigpointstudio.com">{u['support']}</a><a href="{home}about">{esc(nl['about'])}</a><a href="{'/pricing' if lang == 'ar' else f'/{lang}/pricing'}">{PRICING_LABEL.get(lang, 'Pricing')}</a><a href="{'/legal' if lang == 'ar' else f'/{lang}/legal'}">{LEGAL_LABEL.get(lang, 'Privacy · Terms · Refunds')}</a></div><div class="footer-social"><a href="https://www.youtube.com/@trigpointstudio" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.facebook.com/trigpointstudio" target="_blank" rel="noopener">Facebook ↗</a><a href="https://www.linkedin.com/company/trigpointstudio/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
 </body>
 </html>
 '''
 
 TEAM = {'ar': 'كتابة ومراجعة فريق Trigpoint Studio', 'en': 'Written and reviewed by the Trigpoint Studio team', 'ur': 'تحریر و نظرِ ثانی: Trigpoint Studio ٹیم', 'tr': 'Hazırlayan ve kontrol eden: Trigpoint Studio ekibi', 'fr': 'Rédigé et vérifié par l’équipe Trigpoint Studio', 'de': 'Verfasst und geprüft vom Team von Trigpoint Studio', 'es': 'Redactado y revisado por el equipo de Trigpoint Studio'}
+
+def picker():
+    """/learn/ itself: opens the guides in the visitor's saved or browser language; lists all seven otherwise."""
+    links = ''.join(f'<li><a href="/learn/{l}/" hreflang="{l}" lang="{l}">{esc(UI[l]["hub"])} · {LANG_NAMES[l]}</a></li>' for l in UI)
+    return f'''<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigpoint Studio · أدلة واختبارات مجانية · Free guides</title><meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{SITE}/learn/ar/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
+<script>(function(){{var L=["ar","en","ur","tr","fr","de","es"],l=null;try{{l=localStorage.getItem("afaqware-language")}}catch(e){{}}
+if(L.indexOf(l)<0){{var n=(navigator.languages||[navigator.language||""]);for(var i=0;i<n.length&&L.indexOf(l)<0;i++)l=String(n[i]).slice(0,2).toLowerCase()}}
+if(L.indexOf(l)<0)l="ar";location.replace("/learn/"+l+"/"+location.search+location.hash)}})()</script>
+</head><body><main class="shell" style="padding:48px 0"><h1>Trigpoint Studio</h1><ul>{links}</ul></main></body></html>
+'''
+
 
 def build():
     pages = load()
@@ -147,6 +164,7 @@ def build():
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(render(pages, slug, lang), encoding='utf-8')
             urls.append((SITE + path(lang, slug), langs[lang].get('checked') or max((v.get('checked', '') for l2 in pages.values() for v in l2.values()), default='')))
+    (out / 'index.html').write_text(picker(), encoding='utf-8')
     sm = ROOT / 'sitemap.xml'
     s = sm.read_text(encoding='utf-8')
     s = re.sub(r'\s*<!--learn-->.*?<!--/learn-->', '', s, flags=re.S)

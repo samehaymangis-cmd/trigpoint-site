@@ -292,3 +292,8 @@ h2.section-kicker{margin:0;display:block}
 .vid-text{margin-top:14px;font-size:13px;color:var(--muted);max-width:760px}.vid-text summary{cursor:pointer;font-weight:700;color:var(--green)}.vid-text p{margin:8px 0 0;line-height:1.85}
 
 .reviews .review-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.review{margin:0;padding:18px;border:1px solid #d3dbd2;border-radius:14px;background:#fff}.review blockquote{margin:0 0 10px}.review figcaption{color:#616c67;font-size:14px}
+
+.fv-price{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:14px}.fv-price b{font:800 26px Manrope,sans-serif;color:var(--green)}.fv-price small{color:var(--muted)}.fv-price a{font-weight:700;color:var(--green)}.fv-launch{flex-basis:100%;font-size:12.5px;border:1px dashed #c9a55a;background:#fbf6e9;border-radius:10px;padding:6px 10px;color:#69532d}.fv-launch code{font-size:11.5px}
+/* Mobile: one floating bar at a time at the bottom. The language suggestion comes first; while it shows,
+   the app bar and the assistant bubble wait, and the page keeps room so the footer is never covered. */
+@media(max-width:760px){body:has(.tp-langbar) #app-bar,body:has(.tp-langbar) .tp-fab{display:none}.tp-langbar{bottom:10px!important}body:has(.tp-fab){padding-bottom:84px}body:has(#app-bar){padding-bottom:84px}body:has(#app-bar):has(.tp-langbar),body:has(.tp-langbar){padding-bottom:130px}}

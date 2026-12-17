@@ -10,6 +10,7 @@ Prices are read from site.js (APPS base prices) and shop.js (BUNDLE, CODE_OFFERS
 so the pricing page always shows what the apps and the cart use.
 
 Output: about.html, pricing.html, legal.html at the root (Arabic) and <lang>/<page> for the rest."""
+import nav_labels
 import html as H, json, pathlib, re
 import i18n_pages as I
 
@@ -132,9 +133,10 @@ def head(l, page, title, desc):
 def header(l, page):
     c = chrome(l)
     p = P(l)
-    nav = (f'<a href="{p}index.html#apps">{esc(c["apps"])}</a><a href="{p}tools.html">{esc(c["tools"])}</a>'
-           f'<a href="learn/{l}/">{esc(c["learn"])}</a><a href="{p}pricing.html">{esc(c["pricing"])}</a>'
-           f'<a href="{p}about.html">{esc(c["about"])}</a>')
+    n = nav_labels.labels(l)   # the same menu, words and order as the home, tools and app pages
+    nav = (f'<a href="{p}index.html#apps">{esc(n["apps"])}</a><a href="{p}tools.html">{esc(n["tools"])}</a>'
+           f'<a href="learn/{l}/">{esc(n["learn"])}</a><a href="{p}pricing.html"{' aria-current="page"' if page == 'pricing' else ''}>{esc(n["pricing"])}</a>'
+           f'<a href="{p}about.html"{' aria-current="page"' if page == 'about' else ''}>{esc(n["about"])}</a><a href="{p}index.html#support">{esc(n["support"])}</a>')
     lang_links = ' '.join(f'<b>{NAMES[x]}</b>' if x == l else f'<a href="{P(x)}{page}.html" hreflang="{x}" lang="{x}">{NAMES[x]}</a>'
                           for x in I.LANGS)
     return (f'<body data-page="{page}">\n<header class="site-header sp-head"><div class="shell header-inner">'
