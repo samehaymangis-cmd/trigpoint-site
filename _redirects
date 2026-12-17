@@ -13,6 +13,21 @@
 /tools/coordconv.html   /tools/geoconvert  301
 /assets/tools/Trigpoint-Excel-to-AutoCAD-Points.zip  /tools/xyz2cad     301
 /assets/tools/Coordinate-Converter-Excel.zip         /tools/geoconvert  301
+# Old coordinate formats page now lives in GeoFormats (17 Dec 2026)
+/tools/coordinate-formats        /tools/geoformats  301
+/tools/coordinate-formats.html   /tools/geoformats  301
+/en/tools/coordinate-formats        /en/tools/geoformats  301
+/en/tools/coordinate-formats.html   /en/tools/geoformats  301
+/ur/tools/coordinate-formats        /ur/tools/geoformats  301
+/ur/tools/coordinate-formats.html   /ur/tools/geoformats  301
+/tr/tools/coordinate-formats        /tr/tools/geoformats  301
+/tr/tools/coordinate-formats.html   /tr/tools/geoformats  301
+/fr/tools/coordinate-formats        /fr/tools/geoformats  301
+/fr/tools/coordinate-formats.html   /fr/tools/geoformats  301
+/de/tools/coordinate-formats        /de/tools/geoformats  301
+/de/tools/coordinate-formats.html   /de/tools/geoformats  301
+/es/tools/coordinate-formats        /es/tools/geoformats  301
+/es/tools/coordinate-formats.html   /es/tools/geoformats  301
 # Old LISP zips replaced by the Trigpoint Edition packages
 /assets/tools/ECoor-Extract-Coordinates.zip   /tools/ecoor    301
 /assets/tools/POA1-Coordinates-Table.zip      /tools/poa      301

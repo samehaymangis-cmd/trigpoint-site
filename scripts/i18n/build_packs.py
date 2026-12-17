@@ -13,7 +13,7 @@ root = pathlib.Path(__file__).resolve().parents[2]
 SRC = root / 'i18n' / 'src'
 WEB_PARAMS = {'acc': 'n', 'zoneSug': 'z', 'gN': 'n', 'tfNote': '(n,w,a)', 'inZone': 'z', 'wOutB': '(n,m)',
               'wZone': '(z,s)', 'wZoneBtn': 'z', 'wDupId': '(n,e)', 'wDupXY': '(n,e)', 'wOutlier': '(n,e)',
-              'wNoZ': 'n', 'fCell': 'p', 'fBad': 'n'}
+              'wNoZ': 'n', 'fCell': 'p', 'fBad': 'n', 'eHemi': '(s,n)', 'eLat': 'v', 'eRows': '(n,m,e)'}
 
 RUNTIME = r"""
 var g=function(n){try{return eval(n)}catch(e){return undefined}};
