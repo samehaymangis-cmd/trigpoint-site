@@ -45,7 +45,7 @@ p{{font-size:30px;font-weight:600;color:#ffffffd9;margin-top:20px;max-width:840p
 .icons img{{width:{120 if key == 'home' else 230}px;height:{120 if key == 'home' else 230}px;border-radius:24%;box-shadow:0 20px 50px #0007}}
 </style></head><body><div class="grid"></div>{'' if key == 'home' else f'<div class="icons">{icons}</div>'}
 <div class="w"><div class="pill"><i></i>{t['b']}</div><h1>{t['h']}</h1><p>{t['s']}</p>
-<div class="foot">{f'<div class="icons" style="position:static;gap:10px">{icons}</div>' if key == 'home' else ''}<div><b>{name}</b><br><span>trigpoint-studio.pages.dev</span></div><div class="cta">{'حمّل مجانًا ↓' if rtl else 'Download free ↓'}</div></div></div></body></html>"""
+<div class="foot">{f'<div class="icons" style="position:static;gap:10px">{icons}</div>' if key == 'home' else ''}<div><b>{name}</b><br><span>trigpointstudio.com</span></div><div class="cta">{'حمّل مجانًا ↓' if rtl else 'Download free ↓'}</div></div></div></body></html>"""
 
 
 async def main():
