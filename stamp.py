@@ -65,6 +65,16 @@ def short_title(s):
         t=m.group(1)
         return f'<title>{t[:-len(_SUF)]}</title>' if t.endswith(_SUF) and len(t)>62 else m.group(0)
     return re.sub(r'<title>(.*?)</title>',r,s,count=1,flags=re.S)
+# links to our own pages use the clean address (Cloudflare redirects every .html address to it,
+# and search engines count each of those links as a redirect)
+_html_link=re.compile(r'(<a\b[^>]*?\shref=")(?!https?:|//|mailto:|tel:|#|/?assets/)([^"?#]*?)\.html((?:[?#][^"]*)?")')
+def clean_links(s):
+    def r(m):
+        path=m.group(2)
+        if path=='index' : path='./'
+        elif path.endswith('/index'): path=path[:-5]
+        return m.group(1)+path+m.group(3)
+    return _html_link.sub(r,s)
 CC=('eg','sa','us','ae','kw','qa','bh')
 n=0
 for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.glob('tools/*.html'))+[p for lg in ('en','ur','tr','fr','de','es') for p in root.glob(lg+'/**/*.html')]+[p for cc in ('eg','sa','us','ae','kw','qa','bh') for p in root.glob(cc+'/**/*.html')]:
@@ -72,11 +82,11 @@ for f in list(root.glob('*.html'))+list(root.glob('products/*.html'))+list(root.
     def rep(m):
         v=h(m.group(2));return m.group(1)+m.group(2)+(f'?v={v}' if v else '')+m.group(4)
     rel=f.relative_to(root).as_posix()
-    t=short_title(pat.sub(rep,preload(a11y_i18n.apply(s if rel.split('/')[0] in CC else schema_ld.apply(rel,s)))))
+    t=clean_links(short_title(pat.sub(rep,preload(a11y_i18n.apply(s if rel.split('/')[0] in CC else schema_ld.apply(rel,s))))))
     if t!=s: f.write_text(t,encoding='utf-8');n+=1
 # the guide pages (/learn/) get the same screen-reader labels
 for f in root.glob('learn/**/*.html'):
-    s=f.read_text(encoding='utf-8');t=short_title(a11y_i18n.apply(s))
+    s=f.read_text(encoding='utf-8');t=clean_links(short_title(a11y_i18n.apply(s)))
     if t!=s: f.write_text(t,encoding='utf-8')
 
 # sitemap: a real last-changed date on every address (the guides get theirs from their checked date)

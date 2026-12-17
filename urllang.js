@@ -37,6 +37,22 @@ function toEn(a){
  a.setAttribute('href',p+u.search+u.hash);
 }
 if(urlLang!=='ar')['click','auxclick','contextmenu'].forEach(ev=>document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a)toEn(a)},true));
+/* Search engines read the page after the scripts run and do not click, so fix every link up front:
+   the visitor's language version of the page, at its clean address (no .html, which only redirects). */
+function cleanLink(a){
+ if(!/^https?:$/.test(location.protocol))return;
+ const raw=a.getAttribute('href');if(!raw||raw[0]==='#'||a.hasAttribute('download')||/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(raw)&&!raw.startsWith(location.origin))return;
+ let u;try{u=new URL(raw,document.baseURI)}catch(e){return}
+ if(u.origin!==location.origin)return;
+ let p=u.pathname;const isHtml=/\.html$/.test(p);
+ const toLang=urlLang!=='ar'&&!/^\/(?:en|ur|tr|fr|de|es)\//.test(p)&&EN.test(p);
+ if(!isHtml&&!toLang)return;
+ if(toLang)p=p==='/'||/^\/index(\.html)?$/.test(p)?'/'+urlLang+'/':'/'+urlLang+p;
+ p=p.replace(/\/index\.html$/,'/').replace(/\.html$/,'');
+ const n=p+u.search+u.hash;if(n!==raw)a.setAttribute('href',n);
+}
+const cleanIn=n=>{if(n.nodeType!==1)return;if(n.matches('a[href]'))cleanLink(n);n.querySelectorAll('a[href]').forEach(cleanLink)};
+document.addEventListener('DOMContentLoaded',()=>{cleanIn(document.documentElement);new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(cleanIn)}).observe(document.documentElement,{childList:true,subtree:true})});
 
 function bar(){
  const saved=get(KEY),browser=(navigator.language||'').split('-')[0].toLowerCase();
