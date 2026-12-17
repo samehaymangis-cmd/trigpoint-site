@@ -31,12 +31,12 @@ def esc(s):
 
 def app_url(app, lang):
     a = APPS[app]
-    return a['url'] if lang == 'ar' else '/en' + a['url']
+    return a['url'] if lang == 'ar' else f'/{lang}' + a['url']
 
 def cta(app, lang, big=True):
     a = APPS[app]; t = a['text'].get(lang) or a['text']['en']
     pts = ''.join(f'<li>{p}</li>' for p in t['points'])
-    btn2 = f' <a class="button button-ghost" href="/{"" if lang=="ar" else "en/"}#apps">{UI[lang]["allApps"]}</a>' if a.get('paid') else ''
+    btn2 = f' <a class="button button-ghost" href="/{"" if lang=="ar" else lang + "/"}#apps">{UI[lang]["allApps"]}</a>' if a.get('paid') else ''
     if big:
         return (f'<aside class="lp-cta"><img src="{a["icon"]}" alt="{esc(a["name"])}" width="76" height="76" loading="lazy">'
                 f'<div><span class="section-kicker" style="color:#d7f16f">{t["kicker"]}</span><h2>{t["title"]}</h2><p>{t["lead"]}</p><ul>{pts}</ul>'
@@ -72,7 +72,7 @@ def render(pages, slug, lang):
     title = p['title'] + ' | Trigpoint Studio'
     img = SITE + p.get('img', APPS[p['app']]['share'] if p.get('app') else '/assets/share/sa-home.jpg')
     hub = path(lang, 'index')
-    crumbs = [(u['home'], '/' if lang == 'ar' else '/en/'), (u['hub'], hub)]
+    crumbs = [(u['home'], '/' if lang == 'ar' else f'/{lang}/'), (u['hub'], hub)]
     if slug != 'index': crumbs.append((p.get('crumb', p['h1']), path(lang, slug)))
     ld = [{'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i + 1, 'name': strip_tags(n), 'item': SITE + h} for i, (n, h) in enumerate(crumbs)]}]

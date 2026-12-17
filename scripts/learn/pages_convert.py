@@ -4,7 +4,7 @@ C = '2026-12-15'
 EPSG = lambda c: (f'EPSG:{c} — epsg.io', f'https://epsg.io/{c}')
 
 def link(lang, q):
-    return ('/tools/geoconvert?' if lang == 'ar' else '/en/tools/geoconvert?') + q
+    return ('/tools/geoconvert?' if lang == 'ar' else f'/{lang}/tools/geoconvert?') + q
 
 def conv(lang, d):
     t = d[lang]
