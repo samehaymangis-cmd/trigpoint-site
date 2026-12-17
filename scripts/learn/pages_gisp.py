@@ -70,12 +70,12 @@ AR = f'''<p>شهادة <b>GISP</b> (محترف نظم معلومات جغراف�
 {{{{CTA}}}}'''
 
 PAGES = {'gisp-exam-guide': {
- 'en': dict(title='GISP Exam Guide 2027: Format, 10 Knowledge Areas, Portfolio and Practice Questions', crumb='GISP exam guide',
+ 'en': dict(title='GISP Exam Guide 2027: Format, Knowledge Areas and Practice Questions', crumb='GISP exam guide',
             desc='Everything about the GISCI GISP exam: 100 scored questions in 4 hours, $250, the 10 knowledge areas and weights, the 150-point portfolio, next window June 2027, and free practice questions.',
             h1='GISP exam guide: format, weights and practice questions', eyebrow='GISCI · GISP', lead='The exam, the portfolio and a quick knowledge check, from the GISCI candidate manual (August 2026).',
             body=EN, quizzes={'main': QZ['en']}, faq=[('How many questions are on the GISP exam?', '100 scored questions plus up to 60 unscored pretest questions, in 4 hours.'), ('How much does the GISP exam cost?', 'US$250 per attempt, the same in every country, non-refundable.'), ('What is the GISP passing score?', 'A scaled score of 73; results are reported as pass or fail only.'), ('When is the next GISP exam?', '5–13 June 2027, with registration opening on 1 February 2027.')],
             app='gisp', checked=C, sources=SRC, related=['gisp-practice-test', 'land-area-calculator', 'convert-wgs84-to-utm'], img='/assets/share/sa-gisp.jpg'),
- 'ar': dict(title='دليل امتحان GISP 2027: شكل الامتحان والمحاور العشرة وملف الخبرة وأسئلة تجريبية', crumb='دليل امتحان GISP',
+ 'ar': dict(title='دليل امتحان GISP 2027: الشكل والمحاور العشرة وأسئلة تجريبية', crumb='دليل امتحان GISP',
             desc='كل حاجة عن امتحان GISP من GISCI: 100 سؤال محسوب في 4 ساعات، 250 دولارًا، المحاور العشرة وأوزانها، ملف الخبرة 150 نقطة، موعد يونيو 2027، وأسئلة تجريبية مجانية بالشرح العربي.',
             h1='دليل امتحان GISP: الشكل والأوزان وأسئلة تجريبية', eyebrow='GISCI · شهادة GISP', lead='الامتحان وملف الخبرة واختبار سريع لمعلوماتك، من دليل المتقدمين الرسمي من GISCI (أغسطس 2026).',
             body=AR, quizzes={'main': QZ['ar']}, faq=[('كام سؤال في امتحان GISP؟', '100 سؤال محسوب وحتى 60 سؤال تجريبي مش محسوب، في 4 ساعات.'), ('رسوم امتحان GISP كام؟', '250 دولارًا لكل محاولة، نفس السعر في كل الدول.'), ('درجة النجاح في GISP كام؟', '73 درجة موزونة، والنتيجة نجاح أو رسوب بس.'), ('امتحان GISP الجاي إمتى؟', 'من 5 لـ 13 يونيو 2027، والتسجيل بيفتح 1 فبراير 2027.')],

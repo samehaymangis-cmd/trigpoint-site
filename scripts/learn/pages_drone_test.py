@@ -131,7 +131,7 @@ PAGES = {'drone-practice-test': {
             desc='Free drone pilot practice test with 17 questions from FAA Part 107, Saudi GACA and UAE GCAA rules. Each answer is explained with its regulation section.',
             h1='Free drone licence practice test', eyebrow='Part 107 · GACA · GCAA', lead='17 questions on the rules every remote pilot test asks about, each explained with the section it comes from.',
             body=BODY['en'], quizzes={'main': QS['en']}, faq=FAQ['en'], app='waypoint', checked=C, sources=SRC, related=REL, **{'pass': 0.75}),
- 'ar': dict(title='اختبار تجريبي لرخصة الدرون مجانًا: أسئلة الهيئة العامة للطيران المدني وPart 107', crumb='اختبار رخصة الدرون التجريبي',
+ 'ar': dict(title='اختبار تجريبي مجاني لرخصة الدرون: أسئلة الطيران المدني وPart 107', crumb='اختبار رخصة الدرون التجريبي',
             desc='اختبار تجريبي مجاني لرخصة الطائرات بدون طيار: 17 سؤالًا من لوائح الهيئة العامة للطيران المدني في السعودية وFAA Part 107 والإمارات، مع شرح عربي لكل إجابة ورقم المادة.',
             h1='اختبار رخصة الدرون التجريبي مجانًا', eyebrow='الهيئة العامة للطيران المدني · FAA · GCAA', lead='17 سؤالًا عن القواعد اللي بتيجي في كل اختبار لرخصة الطيار عن بعد، وكل إجابة مشروحة بالعربي ومعاها رقم المادة.',
             body=BODY['ar'], quizzes={'main': QS['ar']}, faq=FAQ['ar'], app='waypoint', checked=C, sources=SRC, related=REL, **{'pass': 0.75}),

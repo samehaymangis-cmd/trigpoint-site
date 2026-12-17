@@ -108,7 +108,7 @@ def P(title, crumb, desc, h1, eyebrow, lead, body, lang):
     return dict(title=title, crumb=crumb, desc=desc, h1=h1, eyebrow=eyebrow, lead=lead, body=body, faq=FAQ[lang], app='waypoint', checked=C, sources=SRC, related=rel, img='/assets/share/ae-drone.jpg')
 
 PAGES = {'drone-rules-uae': {
- 'ar': P('قوانين الدرون في الإمارات 2026: التسجيل على منصة UAE Drones وشروط الهيئة', 'قوانين الدرون في الإمارات',
+ 'ar': P('قوانين الدرون في الإمارات 2026: التسجيل في UAE Drones والشروط', 'قوانين الدرون في الإمارات',
          'تسجيل الدرون في الإمارات على منصة UAE Drones عبر UAE PASS: الوزن المسموح 5 كجم، الارتفاع 400 قدم، الطيران نهارًا في المناطق الخضراء، والممنوعات والعقوبات حسب لائحة GCAA.',
          'قوانين الدرون في الإمارات وطريقة التسجيل', 'الهيئة العامة للطيران المدني · CAR-UAR', 'مين يقدر يطير، وفين، وإزاي تسجل على منصة UAE Drones، من نص لائحة الهيئة وبوابة حكومة الإمارات.', AR, 'ar'),
  'en': P('UAE Drone Rules 2026: Registering on UAE Drones and GCAA Limits', 'Drone rules in the UAE',

@@ -23,7 +23,7 @@ HOW_EN = ['Open GeoConvert with the button above (both systems are already set).
 
 D = [
  dict(slug='convert-wgs84-to-utm', q='from=wgs84&to=utm&tz=38&a=24.7136&b=46.6753', epsg=(4326, 32638), **{
-  'ar': dict(title='تحويل الإحداثيات من WGS 84 إلى UTM أونلاين مجانًا (خطوط الطول والعرض إلى UTM)', crumb='تحويل WGS 84 إلى UTM',
+  'ar': dict(title='تحويل الإحداثيات من WGS 84 إلى UTM أونلاين مجانًا', crumb='تحويل WGS 84 إلى UTM',
     desc='حوّل خطوط الطول والعرض (WGS 84) إلى إحداثيات UTM أونلاين مجانًا، مع مثال محلول للرياض في النطاق 38 شمال، وتحديد رقم النطاق، وتحويل عدد كبير من النقاط مرة واحدة من Excel.',
     h1='تحويل WGS 84 (خطوط الطول والعرض) إلى UTM', eyebrow='تحويل إحداثيات · مجاني', lead='إزاي تعرف نطاق UTM، ومثال محلول متراجع على PROJ، وتحويل نقاطك كلها مرة واحدة.',
     intro='إحداثيات الـ GPS والموبايل وجوجل إيرث بتطلع بخطوط الطول والعرض على WGS 84. للرسم في الأوتوكاد أو حساب المسافات والمساحات بالمتر محتاج تحوّلها لـ <b>UTM</b>. رقم النطاق = الجزء الصحيح من ((خط الطول + 180) ÷ 6) + 1؛ مثلًا الرياض على خط طول 46.7 في النطاق 38.',
@@ -40,7 +40,7 @@ D = [
     acc='WGS 84 to UTM is a pure projection on the same datum, so the computation adds under a millimetre of error. Real-world accuracy follows your source coordinates. This example matches the PROJ library.',
     h_how='Convert all your points at once', how=HOW_EN, faq=[('How do I find my UTM zone?', 'Add 180 to the longitude, divide by 6, drop the decimals and add 1.'), ('Is WGS 84 to UTM exact?', 'The maths is: same datum, so the computation adds under a millimetre. The result on the ground is only as accurate as your source coordinates.')])}),
  dict(slug='convert-ain-el-abd-to-ksa-grf17', q='from=ainabd&fz=38&to=ksa17&tz=38&a=670000&b=2735000', epsg=(20438, 9358), **{
-  'ar': dict(title='تحويل الإحداثيات من عين العبد إلى KSA-GRF17 (النظام الجيوديسي السعودي) أونلاين', crumb='تحويل عين العبد إلى KSA-GRF17',
+  'ar': dict(title='تحويل الإحداثيات من عين العبد إلى KSA-GRF17 أونلاين', crumb='تحويل عين العبد إلى KSA-GRF17',
     desc='حوّل إحداثيات عين العبد 1970 (Ain el Abd UTM) إلى الإطار المرجعي السعودي KSA-GRF17 أونلاين مجانًا، مع مثال محلول ودقة التحويل وفرق المسافة بين النظامين.',
     h1='تحويل عين العبد إلى KSA-GRF17', eyebrow='السعودية · تحويل داتم', lead='الفرق بين النظامين، ومثال محلول متراجع على PROJ، ودقة التحويل اللي لازم تعرفها.',
     intro='مخططات ورفوعات كتير قديمة في السعودية على داتم <b>عين العبد 1970</b>، والجديد على <b>KSA-GRF17</b> (الإطار المرجعي الجيوديسي للمملكة). التحويل بينهم تحويل داتم مش بس مسقط، فالنقطة بتتحرك عشرات الأمتار، ولازم تعرف دقة المعاملات المستخدمة.',
@@ -108,7 +108,7 @@ D = [
     acc='Transformation used: QND95 to WGS 84 (EPSG:1840, the same WKID in ArcGIS Pro and QGIS) for onshore Qatar. This example matches the PROJ library to the millimetre.',
     h_how='Convert all your points at once', how=HOW_EN, faq=[('What is the EPSG code for the Qatar National Grid?', 'QND95 / Qatar National Grid is EPSG:2932.'), ('Can I convert QND95 back to WGS 84?', 'Yes, swap the two systems in the tool.')])}),
  dict(slug='state-plane-converter', q='from=wgs84&to=spcs-ft&tz=32139&a=30.2672&b=-97.7431', epsg=(4326, 2277, 32139), **{
-  'ar': dict(title='تحويل الإحداثيات إلى State Plane الأمريكي (NAD83) بالقدم أو المتر أونلاين', crumb='تحويل State Plane NAD83',
+  'ar': dict(title='تحويل الإحداثيات إلى State Plane الأمريكي (NAD83) أونلاين', crumb='تحويل State Plane NAD83',
     desc='حوّل خطوط الطول والعرض WGS 84 إلى إحداثيات State Plane الأمريكية على NAD83 بالمتر أو القدم الأمريكي، لكل الولايات، مع مثال محلول لأوستن تكساس متراجع على PROJ.',
     h1='تحويل WGS 84 إلى State Plane الأمريكي (NAD83)', eyebrow='الولايات المتحدة · State Plane', lead='اختار الولاية والنطاق، بالمتر أو بالقدم، ومثال محلول متراجع على PROJ.',
     intro='المساحة والخرائط في أمريكا بتستخدم <b>State Plane Coordinate System (SPCS83)</b> على داتم <b>NAD83</b>، وكل ولاية متقسمة لنطاق أو أكتر، وكتير من الملفات القديمة بالقدم الأمريكي (US survey foot). GeoConvert فيه 122 نطاق بالمتر و102 بالقدم، وكمان NAD83 جغرافي وNAD83 / UTM.',

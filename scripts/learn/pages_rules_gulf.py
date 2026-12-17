@@ -342,7 +342,7 @@ PAGES = {
  'ar': P('drone-rules-gulf', 'قوانين الدرون في الخليج ومصر 2026: جدول مقارنة لكل دولة', 'قوانين الدرون في الخليج',
          'جدول مقارنة قوانين الدرون 2026 في السعودية والإمارات والكويت وقطر والبحرين وعُمان ومصر وأمريكا: الجهة المختصة، هل الطيران مسموح الآن، وأهم الشروط.',
          'قوانين الدرون في الخليج ومصر وأمريكا 2026', 'جدول مقارنة · ديسمبر 2026', 'أين الطيران مسموح الآن، ومن الجهة المختصة، وأهم الشروط في كل دولة.', GL_AR, GL_FAQ['ar'], GL_SRC, '/assets/share/sa-drone.jpg'),
- 'en': P('drone-rules-gulf', 'Gulf Drone Rules 2026: Saudi, UAE, Kuwait, Qatar, Bahrain, Oman Compared', 'Drone rules in the Gulf',
+ 'en': P('drone-rules-gulf', 'Gulf Drone Rules 2026: Saudi, UAE, Kuwait, Qatar, Bahrain, Oman', 'Drone rules in the Gulf',
          'Drone rules 2026 compared for Saudi Arabia, the UAE, Kuwait, Qatar, Bahrain, Oman, Egypt and the USA: the regulator, whether you can fly now, and the key requirements.',
          'Drone rules in the Gulf, Egypt and the USA, 2026', 'Comparison table · December 2026', 'Where you can fly now, who regulates it and the key requirements in each country.', GL_EN, GL_FAQ['en'], GL_SRC, '/assets/share/us-drone.jpg'),
  'ur': P('drone-rules-gulf', 'خلیجی ممالک میں ڈرون قوانین 2026: موازنہ', 'خلیج میں ڈرون قوانین',

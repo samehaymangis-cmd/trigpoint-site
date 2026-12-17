@@ -118,7 +118,7 @@ PAGES = {
                h1='Part 108: the FAA BVLOS rule, status and proposal', eyebrow='FAA · Proposed 14 CFR Part 108',
                lead='Still not final after the December 2026 deadline. Here is where it stands and what the proposal would change.',
                body=P108_EN, faq=FAQ_108['en'], app='waypoint', checked=C, sources=SRC_108, related=REL_108, img='/assets/share/us-drone.jpg'),
-    'ar': dict(title='Part 108 للطيران خارج مدى الرؤية BVLOS: آخر الأخبار وإيه اللي فيه (ديسمبر 2026)', crumb='Part 108 BVLOS',
+    'ar': dict(title='Part 108 للطيران خارج مدى الرؤية BVLOS: آخر الأخبار (ديسمبر 2026)', crumb='Part 108 BVLOS',
                desc='هل صدرت Part 108؟ الوضع في 15 ديسمبر 2026، التسلسل الزمني، وإيه اللي اقترحته FAA: تصريح أو شهادة، 1,320 رطل، 400 قدم، مشرف العمليات، وأولوية ADS-B.',
                h1='Part 108: قاعدة FAA للطيران خارج مدى الرؤية', eyebrow='FAA · مقترح Part 108',
                lead='لسه ما صدرتش بعد موعد ديسمبر 2026. هنا آخر وضع وإيه اللي المقترح هيغيره.',

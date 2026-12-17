@@ -62,7 +62,7 @@ QZ = {
 
 # --- PMP exam 2026 page ----------------------------------------------------
 T = {  # per-language words for the exam page
-'en': dict(title='PMP Exam 2026: New Content Outline, Domain Weights and Free Practice Quiz', crumb='PMP exam 2026',
+'en': dict(title='PMP Exam 2026: New Content Outline, Domain Weights and Free Quiz', crumb='PMP exam 2026',
   desc='What changed in the PMP exam from 9 July 2026: People 33%, Process 41%, Business Environment 26%, 180 questions in 240 minutes, plus a free 8-question PMP practice quiz with EVM questions.',
   h1='PMP exam 2026: what changed and how to prepare', eyebrow='PMI · PMP 2026', lead='The new domain weights, the exam format and a free practice quiz, checked against PMI’s own pages.',
   intro='PMI launched a new PMP exam on <b>9 July 2026</b>, based on a new Examination Content Outline (ECO). The format stays at <b>180 questions in 240 minutes</b> with two 10-minute breaks, but the weight of each domain changed a lot.',
@@ -80,7 +80,7 @@ T = {  # per-language words for the exam page
   h_s='إزاي تعدّل خطة المذاكرة', steps=['اقرأ مخطط المحتوى الرسمي (الرابط تحت) ورتّب ملخصاتك على المحاور التلاتة الجديدة.', 'ادّي بيئة الأعمال وقت حقيقي، لأنها بقت ربع الامتحان.', 'خلّي حسابات القيمة المكتسبة EVM والجدول الزمني في إيدك، دي درجات سريعة لو حافظ القوانين.', 'امتحن نفسك امتحانات كاملة 180 سؤال بالوقت عشان تتعود على 4 ساعات.'],
   h_q='اختبار PMP تجريبي مجاني', q_lead='8 أسئلة عن امتحان 2026 والقيمة المكتسبة. القوانين كلها في <a href="/learn/ar/pmp-evm-calculator">حاسبة EVM</a>.',
   faq=[('امتحان PMP الجديد بيبدأ إمتى؟', 'من 9 يوليو 2026 حسب PMI.'), ('كام سؤال في امتحان PMP 2026؟', '180 سؤالًا في 240 دقيقة، مع استراحتين 10 دقائق.'), ('إيه أوزان محاور PMP الجديدة؟', 'الأشخاص 33%، والعمليات 41%، وبيئة الأعمال 26%.')]),
-'tr': dict(title='PMP Sınavı 2026: Yeni İçerik Planı, Alan Ağırlıkları ve Ücretsiz Deneme', crumb='PMP sınavı 2026',
+'tr': dict(title='PMP Sınavı 2026: Yeni İçerik Planı ve Ücretsiz Deneme Sınavı', crumb='PMP sınavı 2026',
   desc='9 Temmuz 2026’dan itibaren PMP sınavında ne değişti: İnsanlar %33, Süreç %41, İş Ortamı %26; 240 dakikada 180 soru. Ücretsiz 8 soruluk PMP deneme testi.',
   h1='PMP sınavı 2026: ne değişti, nasıl hazırlanılır?', eyebrow='PMI · PMP 2026', lead='Yeni alan ağırlıkları, sınav formatı ve ücretsiz deneme testi; PMI’ın resmî sayfalarından kontrol edildi.',
   intro='PMI, <b>9 Temmuz 2026</b>’da yeni bir Sınav İçerik Planı’na (ECO) dayanan yeni PMP sınavını başlattı. Format aynı: <b>240 dakikada 180 soru</b> ve iki adet 10 dakikalık mola. Ancak alan ağırlıkları büyük ölçüde değişti.',
@@ -98,7 +98,7 @@ T = {  # per-language words for the exam page
   h_s='Adapter votre plan de révision', steps=['Lisez l’ECO officiel et classez vos notes selon les trois nouveaux domaines.', 'Accordez du vrai temps à l’environnement des affaires : un quart de l’examen.', 'Automatisez les formules de valeur acquise (EVM).', 'Entraînez-vous sur des examens blancs complets de 180 questions chronométrés.'],
   h_q='Quiz PMP gratuit', q_lead='Huit questions sur l’examen 2026 et la valeur acquise. Formules dans notre <a href="/learn/fr/pmp-evm-calculator">calculateur EVM</a>.',
   faq=[('Quand commence le nouvel examen PMP ?', 'Le 9 juillet 2026, selon le PMI.'), ('Combien de questions à l’examen PMP 2026 ?', '180 questions en 240 minutes, avec deux pauses de 10 minutes.'), ('Quelles sont les pondérations PMP 2026 ?', 'Personnes 33 %, Processus 41 %, Environnement des affaires 26 %.')]),
-'de': dict(title='PMP-Prüfung 2026: neues Content Outline, Gewichtung und kostenloses Quiz', crumb='PMP-Prüfung 2026',
+'de': dict(title='PMP-Prüfung 2026: neues Content Outline und kostenloses Quiz', crumb='PMP-Prüfung 2026',
   desc='Was sich in der PMP-Prüfung ab 9. Juli 2026 ändert: Menschen 33 %, Prozess 41 %, Geschäftsumfeld 26 %, 180 Fragen in 240 Minuten. Kostenloses PMP-Quiz mit 8 Fragen.',
   h1='PMP-Prüfung 2026: was sich ändert und wie Sie sich vorbereiten', eyebrow='PMI · PMP 2026', lead='Neue Gewichtung, Prüfungsformat und ein kostenloses Übungsquiz – geprüft an den offiziellen PMI-Seiten.',
   intro='Das PMI hat am <b>9. Juli 2026</b> eine neue PMP-Prüfung auf Basis eines neuen Examination Content Outline (ECO) gestartet. Das Format bleibt bei <b>180 Fragen in 240 Minuten</b> mit zwei 10-minütigen Pausen, aber die Gewichtung der Domänen ändert sich deutlich.',

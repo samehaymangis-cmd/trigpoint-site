@@ -123,7 +123,7 @@ def pert_calc(l):
     return f'<div class="lc" id="pert"><div class="lc-in">{ins}</div><table class="lc-table">{rows}</table></div>'
 
 PT = {
-'en': dict(title='PERT Calculator: Three-Point Estimate, Standard Deviation and Ranges (PMP)', crumb='PERT calculator',
+'en': dict(title='PERT Calculator: Three-Point Estimate and Standard Deviation (PMP)', crumb='PERT calculator',
   desc='Free PERT three-point estimating calculator for PMP: beta (O + 4M + P) / 6 and triangular estimates, standard deviation, variance and 68/95/99.7% ranges, with a worked example.',
   h1='PERT three-point estimate calculator', eyebrow='PMP · free tool', lead='Enter optimistic, most likely and pessimistic estimates to get the PERT and triangular estimates, σ and confidence ranges.',
   text='<p>Three-point estimating turns uncertainty into numbers. The PMP exam expects you to know both the <b>beta (PERT)</b> and the <b>triangular</b> formulas and which one a question asks for.</p>{CALC}<p class="lp-note">Worked example (the default values): O = 4, M = 6, P = 14 days gives E = (4 + 24 + 14) ÷ 6 = <b>7 days</b>, triangular 8 days, σ = 10 ÷ 6 ≈ 1.67, so about 95% of outcomes fall between 3.67 and 10.33 days.</p><p>Also see the <a href="/learn/en/pmp-evm-calculator">EVM calculator</a> and the <a href="/learn/en/pmp-exam-2026">PMP 2026 exam guide</a>.</p>{{CTA}}',
@@ -153,7 +153,7 @@ PT = {
   h1='PERT-Rechner für die Dreipunktschätzung', eyebrow='PMP · kostenloses Tool', lead='Optimistische, wahrscheinlichste und pessimistische Schätzung eingeben und PERT, Dreieck, σ und Bereiche erhalten.',
   text='<p>Die PMP-Prüfung erwartet die <b>Beta-(PERT-)</b> und die <b>Dreiecks</b>formel.</p>{CALC}<p class="lp-note">Beispiel: O = 4, M = 6, P = 14 Tage → E = <b>7 Tage</b>, Dreieck 8 Tage, σ ≈ 1,67.</p><p>Siehe auch: <a href="/learn/de/pmp-evm-calculator">EVM-Rechner</a>, <a href="/learn/de/pmp-exam-2026">PMP-Prüfung 2026</a>.</p>{{CTA}}',
   faq=[('Wie lautet die PERT-Formel?', 'E = (O + 4M + P) ÷ 6; Standardabweichung (P − O) ÷ 6.')]),
-'es': dict(title='Calculadora PERT: estimación de tres puntos y desviación estándar (PMP)', crumb='Calculadora PERT',
+'es': dict(title='Calculadora PERT: estimación de tres puntos y desviación estándar', crumb='Calculadora PERT',
   desc='Calculadora PERT gratis para el PMP: estimación beta (O + 4M + P) / 6 y triangular, desviación estándar, varianza y rangos del 68/95/99,7 %, con ejemplo.',
   h1='Calculadora PERT de estimación de tres puntos', eyebrow='PMP · herramienta gratis', lead='Introduce las estimaciones optimista, más probable y pesimista para obtener PERT, triangular, σ y rangos.',
   text='<p>El examen PMP espera que conozcas la fórmula <b>beta (PERT)</b> y la <b>triangular</b>.</p>{CALC}<p class="lp-note">Ejemplo: O = 4, M = 6, P = 14 días → E = <b>7 días</b>, triangular 8 días, σ ≈ 1,67.</p><p>Ver también: <a href="/learn/es/pmp-evm-calculator">calculadora EVM</a>, <a href="/learn/es/pmp-exam-2026">examen PMP 2026</a>.</p>{{CTA}}',
