@@ -1,6 +1,9 @@
 name = "trigpoint-counter"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+routes = [
+  { pattern = "count.trigpointstudio.com", custom_domain = true }
+]
 
 [vars]
 ALLOWED_ORIGINS = "https://trigpointstudio.com,https://www.trigpointstudio.com,https://trigpoint-studio.pages.dev,http://localhost:8765"

@@ -2,7 +2,7 @@
    Until then the site shows honest fixed facts (tools, questions, languages).
    ---- Settings you may edit ---- */
 const COUNTER = {
-  url: 'https://trigpoint-counter.samehayman-gis.workers.dev',                 // the Worker address after publishing, e.g. 'https://trigpoint-counter.<name>.workers.dev'
+  url: 'https://count.trigpointstudio.com',                 // the Worker's own address on the site's domain (Cloudflare custom domain)
   show: {                  // a number appears only once the REAL count reaches this
     visits: 5000,          // total visits
     total: 500,            // all downloads together (apps + free tools)
