@@ -20,7 +20,7 @@ root = pathlib.Path(__file__).parent
 SRC = root / 'pages_src'
 NAMES = {'ar': 'العربية', 'en': 'English', 'ur': 'اردو', 'tr': 'Türkçe', 'fr': 'Français', 'de': 'Deutsch', 'es': 'Español'}
 EMAIL = 'info@trigpointstudio.com'
-TURNSTILE_SITEKEY = ''   # public site key of the Turnstile widget for trigpointstudio.com (Cloudflare dashboard > Turnstile)
+TURNSTILE_SITEKEY = '0x4AAAAAAG3PMfZRuc-Dsgyc'   # public site key of the Turnstile widget for trigpointstudio.com (Cloudflare dashboard > Turnstile)
 WA = '201119034758'
 SOCIAL = [('YouTube', 'https://www.youtube.com/@trigpointstudio'),
           ('Facebook', 'https://www.facebook.com/trigpointstudio'),
