@@ -1,6 +1,7 @@
 /* urllang.js — Arabic pages live at /…, the other six languages at /en/, /ur/, /tr/, /fr/, /de/,
    /es/… (made by stamp.py). Loaded first. 1) Clears the pre-written page content (<!--pr--> blocks,
-   written for search engines) so the other scripts start from the same empty boxes as before.
+   written for search engines) so the other scripts start from the same empty boxes as before (each box keeps its height
+   until the page has loaded, so the footer does not jump up and back).
    2) Starts each page in the language of its address. 3) Choosing a language opens the matching
    address. 4) Offers a one-line bar when the visitor's language has its own version (it floats over the page,
    so it never pushes the content down). 5) On a
@@ -20,7 +21,7 @@ const urlLang=html.getAttribute('data-url-lang')||'ar';
 const KEY='afaqware-language',BAR='tp-langbar-off',PAIR=['ar','en','ur','tr','fr','de','es'];
 ['product-grid','steps-grid','product-content','tools-content','tool-content'].forEach(id=>{
  const el=document.getElementById(id);
- if(el&&el.firstChild&&el.firstChild.nodeType===8&&el.firstChild.data==='pr')el.innerHTML='';
+ if(el&&el.firstChild&&el.firstChild.nodeType===8&&el.firstChild.data==='pr'){const h=el.offsetHeight;if(h)el.style.minHeight=h+'px';el.innerHTML='';if(h){const rel=()=>requestAnimationFrame(()=>setTimeout(()=>{el.style.minHeight=''},0));if(document.readyState==='complete')rel();else addEventListener('load',rel,{once:true})}}
 });
 const alt=l=>{const a=document.querySelector(`link[rel="alternate"][hreflang="${l}"]`);return a?a.getAttribute('href'):''};
 const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
