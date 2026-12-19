@@ -4,12 +4,14 @@ Sources (edit these, never the generated pages):
 - pages_src/about.<lang>.html, pages_src/legal.<lang>.html: the page body for each language.
   legal.ar and legal.en are the binding texts; the other languages are translated summaries.
 - pages_src/pricing.<lang>.json: the pricing page texts.
+- pages_src/contribute.<lang>.json: the "Share your tool" page and form (sent to the counter Worker, see counter/src/community.js).
+  TURNSTILE_SITEKEY below must hold the site key of the Turnstile widget; while it is empty the form shows "opening soon".
 - pages_src/chrome.json: header/footer words for ar and en (other languages come from the
   pricing json "chrome" block).
 Prices are read from site.js (APPS base prices) and shop.js (BUNDLE, CODE_OFFERS) every build,
 so the pricing page always shows what the apps and the cart use.
 
-Output: about.html, pricing.html, legal.html at the root (Arabic) and <lang>/<page> for the rest."""
+Output: about.html, pricing.html, legal.html, contribute.html at the root (Arabic) and <lang>/<page> for the rest."""
 import nav_labels
 import html as H, json, pathlib, re
 import i18n_pages as I
@@ -18,6 +20,7 @@ root = pathlib.Path(__file__).parent
 SRC = root / 'pages_src'
 NAMES = {'ar': 'العربية', 'en': 'English', 'ur': 'اردو', 'tr': 'Türkçe', 'fr': 'Français', 'de': 'Deutsch', 'es': 'Español'}
 EMAIL = 'info@trigpointstudio.com'
+TURNSTILE_SITEKEY = ''   # public site key of the Turnstile widget for trigpointstudio.com (Cloudflare dashboard > Turnstile)
 WA = '201119034758'
 SOCIAL = [('YouTube', 'https://www.youtube.com/@trigpointstudio'),
           ('Facebook', 'https://www.facebook.com/trigpointstudio'),
@@ -74,6 +77,34 @@ CSS = """
 .faq summary{cursor:pointer;font-weight:700}
 .rates-src{font-size:12px;color:var(--muted);margin-top:24px}
 [data-pay]:not([href]){display:none}
+.cf-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
+.cf-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 22px;padding:0;list-style:none}
+.cf-list li{padding-inline-start:22px;position:relative}.cf-list li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--green2);font-weight:800}
+.cf-steps{grid-template-columns:repeat(5,1fr)}
+.cf-rules{padding:0;list-style:none;display:grid;gap:8px}.cf-rules li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.cf-rules b{margin-inline-end:6px}
+#cf-form fieldset{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px 18px 6px;margin:0 0 14px}
+#cf-form legend{font-weight:800;padding:0 8px;font-size:16px}
+#cf-form label{display:block;margin:0 0 14px;font-weight:600;font-size:14.5px}
+#cf-form label small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.6}
+#cf-form input[type=text],#cf-form input[type=url],#cf-form input[type=email],#cf-form select,#cf-form textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;border:1px solid #cfd3c9;border-radius:10px;padding:9px 12px;font:inherit;font-weight:400;background:#fcfcfa}
+#cf-form textarea{min-height:88px;resize:vertical}
+#cf-form input:focus,#cf-form select:focus,#cf-form textarea:focus{outline:2px solid var(--green2);outline-offset:1px;border-color:transparent}
+#cf-form .cf-two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#cf-form .cf-check{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+#cf-form .cf-check input{margin-top:6px;width:18px;height:18px;flex:none;accent-color:var(--green)}
+#cf-form details{border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 18px;margin:0 0 14px}
+#cf-form details summary{cursor:pointer;font-weight:800}
+#cf-form details[open] summary{margin-bottom:12px}
+#cf-form .req{color:#b3261e}
+#cf-form .cf-bad input,#cf-form .cf-bad select,#cf-form .cf-bad textarea,#cf-form label.cf-bad{border-color:#b3261e;color:#b3261e}
+.cf-hp{position:absolute;inset-inline-start:-9999px;width:1px;height:1px;overflow:hidden}
+#cf-ts{min-height:70px;margin:6px 0 10px}
+.cf-msg{min-height:22px;font-size:14px;margin:8px 0}.cf-msg.err{color:#b3261e}.cf-msg.warn{color:#69532d}
+.cf-done{background:#e9f4e4;border:1px solid #bcd9b1;border-radius:14px;padding:16px 18px;font-weight:700}
+.cf-privacy{font-size:13px;color:var(--muted)}
+@media(max-width:860px){.cf-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.cf-list,#cf-form .cf-two,.cf-steps{grid-template-columns:1fr}}
 @media(max-width:860px){.price-grid,.steps{grid-template-columns:1fr 1fr}.disc-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.price-grid,.steps,.bundle-grid,.disc-grid{grid-template-columns:1fr}.sp-head .main-nav{display:none}}
 """
@@ -150,7 +181,7 @@ def footer(l):
     p = P(l)
     soc = ''.join(f'<a href="{u}" rel="noopener" target="_blank">{n}</a>' for n, u in SOCIAL)
     return (f'<footer class="sp-foot"><div class="shell"><a class="brand brand-footer" href="{p}index.html">{LOGO}<span>Trigpoint Studio</span></a>'
-            f'<nav><a href="{p}pricing.html">{esc(c["pricing"])}</a><a href="{p}tools.html">{esc(c["tools"])}</a>'
+            f'<nav><a href="{p}pricing.html">{esc(c["pricing"])}</a><a href="{p}tools.html">{esc(c["tools"])}</a><a href="{p}contribute.html">{esc(c.get("contribute", ""))}</a>'
             f'<a href="learn/{l}/">{esc(c["learn"])}</a><a href="{p}about.html">{esc(c["about"])}</a><a href="{p}legal.html">{esc(c["legal"])}</a>'
             f'<a href="mailto:{EMAIL}">{EMAIL}</a><a href="https://wa.me/{WA}" rel="noopener" target="_blank">{esc(c["wa"])}</a></nav>'
             f'<div class="soc">{soc}</div></div></footer>\n')
@@ -250,15 +281,103 @@ def pricing_page(l, pr):
     return head(l, 'pricing', t['title'], t['desc']) + header(l, 'pricing') + body + footer(l) + '</body>\n</html>\n'
 
 
+def contribute_page(l):
+    t = json.loads((SRC / f'contribute.{l}.json').read_text(encoding='utf-8'))
+    p = P(l)
+    f, o = t['f'], t['opt']
+    api = re.search(r"url:\s*'([^']*)'", (root / 'counters.js').read_text(encoding='utf-8')).group(1)
+
+    def lab(k, inner, req=False):
+        name, hint = f[k]
+        star = ' <span class="req">*</span>' if req else ''
+        return f'<label>{esc(name)}{star}{f"<small>{esc(hint)}</small>" if hint else ""}{inner}</label>'
+
+    def inp(k, req=False, typ='text', mx=None, extra=''):
+        m = f' maxlength="{mx}"' if mx else ''
+        return lab(k, f'<input type="{typ}" name="{k}"{m}{" required" if req else ""}{extra}>', req)
+
+    def area(k, req=False, mx=None):
+        m = f' maxlength="{mx}"' if mx else ''
+        return lab(k, f'<textarea name="{k}"{m}{" required" if req else ""}></textarea>', req)
+
+    def sel(k, req=True):
+        opts = f'<option value="">{esc(o["choose"])}</option>' + ''.join(f'<option value="{v}">{esc(n)}</option>' for v, n in o[k].items())
+        return lab(k, f'<select name="{k}"{" required" if req else ""}>{opts}</select>', req)
+
+    how = ''.join(f'<li><b>{esc(a)}</b>{esc(b)}</li>' for a, b in t['how'])
+    rules = ''.join(f'<li><b>{esc(a)}:</b>{esc(b)}</li>' for a, b in t['rules'])
+    acc = ''.join(f'<li>{esc(x)}</li>' for x in t['accept'])
+    faq = ''.join(f'<details><summary>{esc(a)}</summary><p>{esc(b)}</p></details>' for a, b in t['faq'])
+    checks = ''.join(f'<label class="cf-check"><input type="checkbox" name="{c}" required><span>{esc(t[c])} <span class="req">*</span></span></label>' for c in ('c1', 'c2', 'c3', 'c4'))
+    form = f"""<form id="cf-form" autocomplete="on">
+<p class="cur-note">{esc(t['req'])}</p>
+<fieldset><legend>{esc(t['s1'])}</legend>
+{inp('name', True, mx=80)}
+<div class="cf-two">{sel('type')}{sel('cat')}</div>
+{inp('summary', True, mx=160)}
+{inp('url', True, 'url', 400, ' dir="ltr" placeholder="https://"')}
+<div class="cf-two">{sel('license')}{sel('source')}</div>
+<div data-when="license=other">{inp('licenseOther', mx=120)}</div>
+{inp('platform', True, mx=300)}
+</fieldset>
+<fieldset><legend>{esc(t['s2'])}</legend>
+{area('problem', True, 1500)}{area('features', True, 2000)}{area('usage', True, 2500)}
+</fieldset>
+<details><summary>{esc(t['s3'])}</summary>
+<div class="cf-two">{inp('commands', mx=300, extra=' dir="ltr"')}{inp('version', mx=60)}</div>
+{inp('media', mx=400, extra=' dir="ltr"')}
+{area('roadmap', mx=1500)}{area('limits', mx=1000)}{area('faq', mx=2000)}
+</details>
+<fieldset><legend>{esc(t['s4'])}</legend>
+<div class="cf-two">{inp('author', True, mx=100)}{sel('role')}</div>
+<div data-when="role=permission">{area('permission', mx=500)}</div>
+<div class="cf-two">{inp('email', True, 'email', 200, ' dir="ltr" autocomplete="email"')}{inp('country', mx=60, extra=' autocomplete="country-name"')}</div>
+{area('links', mx=600)}
+{area('note', mx=1000)}
+</fieldset>
+<fieldset><legend>{esc(t['s5'])}</legend>{checks}</fieldset>
+<div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="cf-ts"></div>
+<button type="submit" class="button button-dark">{esc(t['cta'])}</button>
+<p id="cf-msg" class="cf-msg" role="status" aria-live="polite"></p>
+<p class="cf-privacy">{esc(t['privacy'])} <a class="text-link" href="{p}legal.html">{esc(t['privacyLink'])}</a>.</p>
+</form>"""
+    body = f"""<main class="sp narrow">
+<h1>{t['h1']}</h1>
+<p class="lead">{esc(t['lead'])}</p>
+<div class="cf-hero"><a class="button button-dark" href="{p}contribute.html#send">{esc(t['cta'])}</a><a class="text-link" href="{p}tools.html">{esc(chrome(l)['tools'])}</a></div>
+<h2>{esc(t['acceptH'])}</h2>
+<ul class="cf-list">{acc}</ul>
+<h2>{esc(t['howH'])}</h2>
+<ol class="steps cf-steps">{how}</ol>
+<h2>{esc(t['rulesH'])}</h2>
+<ul class="cf-rules">{rules}</ul>
+<h2 id="send">{esc(t['formH'])}</h2>
+<p id="cf-closed" class="sp-note" hidden></p>
+<p id="cf-done" class="cf-done" role="status" hidden></p>
+{form}
+<h2>{esc(t['faqH'])}</h2>
+<div class="faq">{faq}</div>
+</main>
+<script>window.TP_CONTRIB={json.dumps({'lang': l, 'api': api, 'sitekey': TURNSTILE_SITEKEY})};</script>
+<script defer src="contribute.js"></script>
+"""
+    return head(l, 'contribute', t['title'], t['desc']) + header(l, 'contribute') + body + footer(l) + '</body>\n</html>\n'
+
+
 def build():
     pr = prices()
     made = []
-    for page in ('about', 'pricing', 'legal'):
+    for page in ('about', 'pricing', 'legal', 'contribute'):
         for l in I.LANGS:
             if page == 'pricing':
                 if not (SRC / f'pricing.{l}.json').exists():
                     continue
                 s = pricing_page(l, pr)
+            elif page == 'contribute':
+                if not (SRC / f'contribute.{l}.json').exists():
+                    continue
+                s = contribute_page(l)
             else:
                 if not (SRC / f'{page}.{l}.html').exists():
                     continue

@@ -33,7 +33,7 @@ EN_META = {
 HOME_TITLE = {'ur': 'Trigpoint Studio | فرق پیدا کرنے والی ایپس', 'tr': 'Trigpoint Studio | Fark yaratan uygulamalar',
               'fr': 'Trigpoint Studio | Des applis qui font la différence', 'de': 'Trigpoint Studio | Apps, die den Unterschied machen',
               'es': 'Trigpoint Studio | Apps que marcan la diferencia'}
-EN_PAGE = re.compile(r'^(?:|index\.html|tools\.html|about\.html|pricing\.html|legal\.html|tools/[a-z0-9-]+\.html|products/[a-z0-9-]+\.html)$')
+EN_PAGE = re.compile(r'^(?:|index\.html|tools\.html|about\.html|pricing\.html|legal\.html|contribute\.html|tools/[a-z0-9-]+\.html|products/[a-z0-9-]+\.html)$')
 
 
 def pages():
