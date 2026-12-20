@@ -39,3 +39,19 @@
 /assets/tools/Trigpoint-LEGEND-Map-Legend.zip /tools/legend   301
 /assets/tools/Trigpoint-SOSA-Arabic-Text.zip  /tools/sosa     301
 /assets/tools/DWG-KML-VLX.zip                 /tools/dwgkmlvlx 301
+
+# Build-only files: not part of the website, so don't serve them (security hardening, 20 Dec 2026)
+/counter/*        /404  302
+/scripts/*        /404  302
+/pages_src/*      /404  302
+/i18n/src/*       /404  302
+/README.md        /404  302
+/.gitignore       /404  302
+/stamp.py         /404  302
+/static_pages.py  /404  302
+/i18n_pages.py    /404  302
+/nav_labels.py    /404  302
+/a11y_i18n.py     /404  302
+/schema_ld.py     /404  302
+/share_pages.py   /404  302
+/reviews.json     /404  302
