@@ -33,6 +33,8 @@
  "limits": ["Known limits", "What doesn't the tool do?"],
  "faq": ["One or two common questions with answers", ""],
  "author": ["Name shown on the site", "Your name, team or company, or a nickname."],
+ "about": ["Who are you and what do you do?", "A line or two about your field and current work. For review only, never published."],
+ "profile": ["Link to your professional profile", "LinkedIn, GitHub or a page about you. For review only, never published."],
  "role": ["Your link to the tool", ""],
  "permission": ["Permission details", "Who is the author, and how did they give permission?"],
  "email": ["Your email", "Only to contact you about the review. Never shown on the site."],

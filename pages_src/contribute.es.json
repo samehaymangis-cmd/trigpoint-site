@@ -27,6 +27,8 @@
  "roadmap": ["Hoja de ruta", "¿Qué piensas añadir después?"], "limits": ["Límites conocidos", "¿Qué no hace la herramienta?"],
  "faq": ["Una o dos preguntas frecuentes con respuesta", ""],
  "author": ["Nombre que se mostrará", "Tu nombre, tu equipo o empresa, o un seudónimo."],
+ "about": ["¿Quién eres y a qué te dedicas?", "Una o dos líneas sobre tu área y tu trabajo actual. Solo para la revisión, nunca se publica."],
+ "profile": ["Enlace a tu perfil profesional", "LinkedIn, GitHub o una página sobre ti. Solo para la revisión, nunca se publica."],
  "role": ["Tu relación con la herramienta", ""], "permission": ["Detalles del permiso", "¿Quién es el autor y cómo te dio permiso?"],
  "email": ["Tu correo", "Solo para contactarte sobre la revisión. Nunca se muestra en la web."],
  "links": ["Enlaces de contacto públicos (opcional)", "Uno por línea: LinkedIn, GitHub, web o YouTube. No recomendamos publicar un número de teléfono."],

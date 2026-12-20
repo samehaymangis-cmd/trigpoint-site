@@ -27,6 +27,8 @@
  "roadmap": ["Roadmap", "Was planen Sie als Nächstes?"], "limits": ["Bekannte Grenzen", "Was kann das Tool nicht?"],
  "faq": ["Eine oder zwei häufige Fragen mit Antwort", ""],
  "author": ["Name auf der Website", "Ihr Name, Ihr Team oder Ihre Firma oder ein Pseudonym."],
+ "about": ["Wer sind Sie und was machen Sie beruflich?", "Ein, zwei Sätze zu Ihrem Fachgebiet und Ihrer aktuellen Tätigkeit. Nur für die Prüfung, wird nie veröffentlicht."],
+ "profile": ["Link zu Ihrem beruflichen Profil", "LinkedIn, GitHub oder eine Seite über Sie. Nur für die Prüfung, wird nie veröffentlicht."],
  "role": ["Ihr Bezug zum Tool", ""], "permission": ["Angaben zur Erlaubnis", "Wer ist der Autor und wie hat er die Erlaubnis gegeben?"],
  "email": ["Ihre E-Mail", "Nur für Rückfragen zur Prüfung. Wird nie auf der Website gezeigt."],
  "links": ["Öffentliche Kontaktlinks (optional)", "Einer pro Zeile: LinkedIn, GitHub, Website oder YouTube. Wir raten davon ab, eine Telefonnummer zu veröffentlichen."],

@@ -4,8 +4,9 @@
    No cookies, no IPs stored. Keys outside the allow-list are ignored.
    Community tools (see community.js):
    GET  /submit  -> { open }            POST /submit  form from /contribute (Turnstile checked)
+   GET  /confirm  confirmation link mailed to whoever sends a tool (when RESEND_API_KEY + MAIL_FROM are set)
    GET  /review  private review page    (Cloudflare Access only; fails closed when not set up) */
-import { handleSubmit, submitStatus, handleReview } from './community.js';
+import { handleSubmit, submitStatus, handleReview, handleConfirm } from './community.js';
 const APPS = ['waypoint107', 'benchmark-gisp', 'baseline-pmp'];
 const TOOLS = ['geoconvert', 'xyz2cad', 'geoformats', 'tppts', 'legend', 'kml', 'sosa', 'geokml', 'excel2cad', 'coordconv', 'dwgkmlvlx', 'ecoor', 'poa', 'arearon', 'autodim', 'dgrid'];
 const EXT = ['webodm','emlid','swmaps','cloudcompare','projectlibre','leemac','qfield','whitebox','mapshaper','ganttproject','rtklib','missionplanner','b4ufly'];
@@ -40,6 +41,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: h });
 
     if (url.pathname === '/submit') return req.method === 'POST' ? handleSubmit(req, env, h) : submitStatus(env, h);
+    if (url.pathname === '/confirm' && req.method === 'GET') return handleConfirm(req, env, url);
     if (url.pathname === '/review' || url.pathname.startsWith('/review/')) return handleReview(req, env, url);
 
     if (url.pathname === '/hit' && req.method === 'POST') {

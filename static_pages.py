@@ -331,6 +331,8 @@ def contribute_page(l):
 <fieldset><legend>{esc(t['s4'])}</legend>
 <div class="cf-two">{inp('author', True, mx=100)}{sel('role')}</div>
 <div data-when="role=permission">{area('permission', mx=500)}</div>
+{area('about', True, 300)}
+{inp('profile', True, 'url', 300, ' dir="ltr" placeholder="https://"')}
 <div class="cf-two">{inp('email', True, 'email', 200, ' dir="ltr" autocomplete="email"')}{inp('country', mx=60, extra=' autocomplete="country-name"')}</div>
 {area('links', mx=600)}
 {area('note', mx=1000)}

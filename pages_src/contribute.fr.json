@@ -27,6 +27,8 @@
  "roadmap": ["Feuille de route", "Que comptez-vous ajouter ensuite ?"], "limits": ["Limites connues", "Que ne fait pas l'outil ?"],
  "faq": ["Une ou deux questions fréquentes avec réponse", ""],
  "author": ["Nom affiché sur le site", "Votre nom, votre équipe ou entreprise, ou un pseudonyme."],
+ "about": ["Qui êtes-vous et que faites-vous ?", "Une ou deux lignes sur votre domaine et votre travail actuel. Pour la relecture seulement, jamais publié."],
+ "profile": ["Lien vers votre profil professionnel", "LinkedIn, GitHub ou une page qui vous présente. Pour la relecture seulement, jamais publié."],
  "role": ["Votre lien avec l'outil", ""], "permission": ["Détails de la permission", "Qui est l'auteur et comment a-t-il donné son accord ?"],
  "email": ["Votre e-mail", "Uniquement pour vous contacter au sujet de la relecture. Jamais affiché sur le site."],
  "links": ["Liens de contact publics (facultatif)", "Un par ligne : LinkedIn, GitHub, site ou YouTube. Nous déconseillons de publier un numéro de téléphone."],

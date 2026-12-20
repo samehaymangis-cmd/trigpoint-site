@@ -27,6 +27,8 @@
  "roadmap": ["Yol haritası", "Sonra ne eklemeyi planlıyorsunuz?"], "limits": ["Bilinen sınırlar", "Araç neyi yapmaz?"],
  "faq": ["Bir veya iki sık soru ve cevabı", ""],
  "author": ["Sitede görünecek ad", "Adınız, ekibiniz veya şirketiniz ya da bir takma ad."],
+ "about": ["Kimsiniz ve ne iş yapıyorsunuz?", "Alanınız ve şu anki işiniz hakkında bir iki satır. Yalnızca inceleme için, yayınlanmaz."],
+ "profile": ["Profesyonel profil bağlantınız", "LinkedIn, GitHub ya da sizi tanıtan bir sayfa. Yalnızca inceleme için, yayınlanmaz."],
  "role": ["Araçla ilişkiniz", ""], "permission": ["İzin ayrıntıları", "Aracın sahibi kim ve izni nasıl verdi?"],
  "email": ["E-postanız", "Yalnızca inceleme için size ulaşmak amacıyla. Sitede asla görünmez."],
  "links": ["Herkese açık iletişim bağlantıları (isteğe bağlı)", "Her satıra bir tane: LinkedIn, GitHub, web sitesi veya YouTube. Telefon numarası yayınlamanızı önermeyiz."],

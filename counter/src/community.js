@@ -6,6 +6,10 @@
      ACCESS_TEAM_DOMAIN  e.g. https://<team>.cloudflareaccess.com  (Zero Trust > Settings > Custom Pages / team domain)
      ACCESS_AUD          the "Application Audience (AUD) Tag" of the Access application that protects /review
      REVIEWERS           optional: comma-separated emails allowed to review (Access already limits who gets in)
+     RESEND_API_KEY      secret: API key from resend.com (free plan). With it and MAIL_FROM set, each new submission stays
+                         hidden ("pending") until the sender clicks the confirmation link mailed to them.
+     MAIL_FROM           e.g. "Trigpoint Studio <no-reply@trigpointstudio.com>" (the domain must be verified in Resend)
+     MAIL_REPLY_TO       optional reply-to address for those mails
    Optional e-mail on each new submission: a send_email binding called NOTIFY plus NOTIFY_FROM / NOTIFY_TO vars
    (Email Routing must be on for the domain and NOTIFY_TO verified). Without them nothing is sent.
 
@@ -18,13 +22,14 @@ const CATS = ['lisp', 'excel', 'gis', 'gnss', 'drone', 'scan', 'pm', 'cad', 'oth
 const LICENSES = ['MIT', 'GPL-3.0', 'GPL-2.0', 'Apache-2.0', 'BSD', 'MPL-2.0', 'CC-BY-4.0', 'freeware', 'other'];
 const ROLES = ['author', 'team', 'permission'];
 const LANGS = ['ar', 'en', 'ur', 'tr', 'fr', 'de', 'es'];
-const STATUSES = ['new', 'approved', 'rejected', 'published'];
+const STATUSES = ['new', 'approved', 'rejected', 'published'];   // 'pending' = e-mail not confirmed yet, never listed
+const CONFIRM_DAYS = 7;
 // key: [max length, required]
 const FIELDS = {
   name: [80, 1], type: [20, 1], cat: [20, 1], summary: [160, 1], problem: [1500, 1], features: [2000, 1], usage: [2500, 1],
   commands: [300, 0], platform: [300, 1], url: [400, 1], license: [20, 1], licenseOther: [120, 0], source: [5, 1],
   version: [60, 0], media: [400, 0], roadmap: [1500, 0], limits: [1000, 0], faq: [2000, 0],
-  author: [100, 1], role: [20, 1], permission: [500, 0], email: [200, 1], links: [600, 0], country: [60, 0], note: [1000, 0]
+  author: [100, 1], about: [300, 1], profile: [300, 1], role: [20, 1], permission: [500, 0], email: [200, 1], links: [600, 0], country: [60, 0], note: [1000, 0]
 };
 
 const enc = new TextEncoder();
@@ -41,13 +46,16 @@ async function ensure(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS submissions_ip_day ON submissions (ip_day)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS submissions_status ON submissions (status, created)')
   ]);
+  const cols = (await env.DB.prepare('PRAGMA table_info(submissions)').all()).results.map(c => c.name);
+  if (!cols.includes('token')) await env.DB.prepare('ALTER TABLE submissions ADD COLUMN token TEXT').run();
   ready = true;
 }
 
 const allowedOrigin = (req, env) => (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(req.headers.get('Origin') || '');
 
+const mailOn = env => !!(env.RESEND_API_KEY && env.MAIL_FROM);
 export function submitStatus(env, h) {
-  return json({ open: !!env.TURNSTILE_SECRET }, h);
+  return json({ open: !!env.TURNSTILE_SECRET, confirm: mailOn(env) }, h);
 }
 
 async function turnstileOk(env, token, ip) {
@@ -79,6 +87,7 @@ function clean(raw) {
   if (out.source && !['yes', 'no'].includes(out.source)) err.push('source');
   if (out.url && !isUrl(out.url)) err.push('url');
   if (out.media && !out.media.split(/\s+/).every(isUrl)) err.push('media');
+  if (out.profile && !isUrl(out.profile)) err.push('profile');
   if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(out.email)) err.push('email');
   for (const c of ['c1', 'c2', 'c3', 'c4']) if (raw[c] !== true) err.push(c);
   return { out, err: [...new Set(err)] };
@@ -107,15 +116,89 @@ export async function handleSubmit(req, env, h) {
   const lang = LANGS.includes(raw.lang) ? raw.lang : 'ar';
   const { email, ...data } = out;
   const now = new Date().toISOString();
-  const res = await env.DB.prepare('INSERT INTO submissions (created, lang, status, email, data, ip_day) VALUES (?1, ?2, ?3, ?4, ?5, ?6)')
-    .bind(now, lang, 'new', email, JSON.stringify(data), ipDay).run();
-  // keep the table small: unpublished submissions older than 12 months go
-  await env.DB.prepare("DELETE FROM submissions WHERE status != 'published' AND created < ?1").bind(new Date(Date.now() - 365 * 864e5).toISOString()).run();
+  const confirm = mailOn(env);
+  const tok = confirm ? hex(crypto.getRandomValues(new Uint8Array(24))) : null;
+  const tokHash = tok ? hex(await crypto.subtle.digest('SHA-256', enc.encode(tok))) : null;
+  const res = await env.DB.prepare('INSERT INTO submissions (created, lang, status, email, data, ip_day, token) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
+    .bind(now, lang, confirm ? 'pending' : 'new', email, JSON.stringify(data), ipDay, tokHash).run();
+  // keep the table small: unpublished submissions older than 12 months go, unconfirmed ones after a week
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM submissions WHERE status != 'published' AND created < ?1").bind(new Date(Date.now() - 365 * 864e5).toISOString()),
+    env.DB.prepare("DELETE FROM submissions WHERE status = 'pending' AND created < ?1").bind(new Date(Date.now() - CONFIRM_DAYS * 864e5).toISOString())
+  ]);
   const id = res.meta?.last_row_id;
+  if (confirm) {
+    const link = new URL(req.url).origin + '/confirm?id=' + id + '&t=' + tok + '&l=' + lang;
+    const sent = await sendConfirm(env, email, lang, out.name, link);
+    if (!sent) {
+      await env.DB.prepare('DELETE FROM submissions WHERE id = ?1').bind(id).run();
+      return json({ ok: false, error: 'mail' }, h, 502);
+    }
+    return json({ ok: true, id, confirm: true }, h);
+  }
   if (env.NOTIFY && env.NOTIFY_FROM && env.NOTIFY_TO) {
     try { await notify(env, id, out, lang); } catch (e) { console.log('notify failed', String(e)); }
   }
   return json({ ok: true, id }, h);
+}
+
+// ---- e-mail confirmation (Resend free plan) ----
+const CT = {
+  ar: { subj: 'أكّد مشاركة أداتك: ', hi: 'مرحبًا،', p1: 'وصلتنا أداتك «{n}» من صفحة «شارك أداتك» في Trigpoint Studio.', p2: 'اضغط الرابط التالي لتأكيد بريدك، وبعدها تصل الأداة إلى المراجعة:', p3: 'الرابط صالح لمدة 7 أيام. إذا لم ترسل أي أداة فتجاهل هذه الرسالة ولن يُحفظ شيء.', btn: 'تأكيد البريد', okH: 'تم تأكيد بريدك', okP: 'شكرًا لك! وصلت أداتك إلى المراجعة، وسنراسلك على بريدك قبل النشر.', badH: 'الرابط غير صالح', badP: 'ربما انتهت صلاحيته أو استُخدم من قبل. يمكنك إرسال الأداة مرة أخرى من صفحة «شارك أداتك».', back: 'العودة إلى الموقع' },
+  en: { subj: 'Confirm your tool submission: ', hi: 'Hello,', p1: 'We received your tool “{n}” from the “Share your tool” page on Trigpoint Studio.', p2: 'Click the link below to confirm your email. Your tool then goes to review:', p3: 'The link works for 7 days. If you did not send a tool, ignore this email and nothing will be kept.', btn: 'Confirm email', okH: 'Your email is confirmed', okP: 'Thank you! Your tool is now in review, and we will email you before publishing.', badH: 'This link is not valid', badP: 'It may have expired or been used already. You can send the tool again from the “Share your tool” page.', back: 'Back to the site' },
+  ur: { subj: 'اپنے ٹول کی تصدیق کریں: ', hi: 'السلام علیکم،', p1: 'Trigpoint Studio کے «اپنا ٹول شیئر کریں» صفحے سے آپ کا ٹول «{n}» موصول ہوا۔', p2: 'اپنا ای میل تصدیق کرنے کے لیے نیچے دیا گیا لنک کھولیں، پھر ٹول جائزے میں جائے گا:', p3: 'یہ لنک 7 دن تک کام کرے گا۔ اگر آپ نے کوئی ٹول نہیں بھیجا تو یہ ای میل نظر انداز کریں، کچھ محفوظ نہیں ہوگا۔', btn: 'ای میل کی تصدیق', okH: 'آپ کا ای میل تصدیق ہوگیا', okP: 'شکریہ! آپ کا ٹول جائزے میں ہے، شائع کرنے سے پہلے ہم ای میل کریں گے۔', badH: 'یہ لنک درست نہیں', badP: 'شاید اس کی مدت ختم ہوگئی یا پہلے استعمال ہو چکا۔ آپ «اپنا ٹول شیئر کریں» صفحے سے دوبارہ بھیج سکتے ہیں۔', back: 'سائٹ پر واپس جائیں' },
+  tr: { subj: 'Araç gönderiminizi onaylayın: ', hi: 'Merhaba,', p1: 'Trigpoint Studio’daki “Aracınızı paylaşın” sayfasından “{n}” aracınız bize ulaştı.', p2: 'E-postanızı onaylamak için aşağıdaki bağlantıya tıklayın. Ardından aracınız incelemeye geçer:', p3: 'Bağlantı 7 gün geçerlidir. Bir araç göndermediyseniz bu e-postayı yok sayın, hiçbir şey saklanmaz.', btn: 'E-postayı onayla', okH: 'E-postanız onaylandı', okP: 'Teşekkürler! Aracınız incelemede; yayınlamadan önce size e-posta göndereceğiz.', badH: 'Bu bağlantı geçerli değil', badP: 'Süresi dolmuş ya da daha önce kullanılmış olabilir. Aracı “Aracınızı paylaşın” sayfasından yeniden gönderebilirsiniz.', back: 'Siteye dön' },
+  fr: { subj: 'Confirmez l’envoi de votre outil : ', hi: 'Bonjour,', p1: 'Nous avons reçu votre outil « {n} » depuis la page « Partagez votre outil » de Trigpoint Studio.', p2: 'Cliquez sur le lien ci-dessous pour confirmer votre e-mail. Votre outil passe ensuite en relecture :', p3: 'Le lien est valable 7 jours. Si vous n’avez envoyé aucun outil, ignorez cet e-mail : rien ne sera conservé.', btn: 'Confirmer l’e-mail', okH: 'Votre e-mail est confirmé', okP: 'Merci ! Votre outil est en relecture, et nous vous écrirons avant publication.', badH: 'Ce lien n’est pas valide', badP: 'Il a peut-être expiré ou déjà servi. Vous pouvez renvoyer l’outil depuis la page « Partagez votre outil ».', back: 'Retour au site' },
+  de: { subj: 'Bestätigen Sie Ihre Tool-Einsendung: ', hi: 'Hallo,', p1: 'Wir haben Ihr Tool „{n}“ über die Seite „Tool teilen“ von Trigpoint Studio erhalten.', p2: 'Klicken Sie auf den Link unten, um Ihre E-Mail zu bestätigen. Danach geht Ihr Tool in die Prüfung:', p3: 'Der Link gilt 7 Tage. Wenn Sie kein Tool gesendet haben, ignorieren Sie diese E-Mail; es wird nichts gespeichert.', btn: 'E-Mail bestätigen', okH: 'Ihre E-Mail ist bestätigt', okP: 'Danke! Ihr Tool ist in der Prüfung, und wir melden uns per E-Mail vor der Veröffentlichung.', badH: 'Dieser Link ist ungültig', badP: 'Er ist vielleicht abgelaufen oder wurde schon benutzt. Sie können das Tool über die Seite „Tool teilen“ erneut senden.', back: 'Zurück zur Website' },
+  es: { subj: 'Confirma el envío de tu herramienta: ', hi: 'Hola:', p1: 'Recibimos tu herramienta «{n}» desde la página «Comparte tu herramienta» de Trigpoint Studio.', p2: 'Haz clic en el enlace de abajo para confirmar tu correo. Después, tu herramienta pasa a revisión:', p3: 'El enlace sirve durante 7 días. Si no enviaste ninguna herramienta, ignora este correo y no se guardará nada.', btn: 'Confirmar correo', okH: 'Tu correo está confirmado', okP: '¡Gracias! Tu herramienta está en revisión y te escribiremos antes de publicarla.', badH: 'Este enlace no es válido', badP: 'Puede que haya caducado o ya se haya usado. Puedes enviar la herramienta de nuevo desde la página «Comparte tu herramienta».', back: 'Volver al sitio' }
+};
+const RTL = ['ar', 'ur'];
+const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SITE = 'https://trigpointstudio.com';
+const sitePage = (lang, page) => SITE + '/' + (lang === 'ar' ? '' : lang + '/') + page;
+
+async function sendConfirm(env, to, lang, name, link) {
+  const t = CT[lang] || CT.en, dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+  const p1 = t.p1.replace('{n}', name);
+  const html = `<div dir="${dir}" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;color:#1d1f1c;max-width:560px">
+<p>${escH(t.hi)}</p><p>${escH(p1)}</p><p>${escH(t.p2)}</p>
+<p><a href="${escH(link)}" style="display:inline-block;background:#123524;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none">${escH(t.btn)}</a></p>
+<p style="font-size:13px;color:#5d665f;word-break:break-all">${escH(link)}</p><p style="font-size:13px;color:#5d665f">${escH(t.p3)}</p>
+<p>Trigpoint Studio<br><a href="${SITE}">trigpointstudio.com</a></p></div>`;
+  const text = [t.hi, '', p1, t.p2, link, '', t.p3, '', 'Trigpoint Studio', SITE].join('\n');
+  const body = { from: env.MAIL_FROM, to: [to], subject: t.subj + name.slice(0, 60), html, text };
+  if (env.MAIL_REPLY_TO) body.reply_to = env.MAIL_REPLY_TO;
+  try {
+    const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) console.log('confirm mail failed', r.status, (await r.text()).slice(0, 300));
+    return r.ok;
+  } catch (e) { console.log('confirm mail error', String(e)); return false; }
+}
+
+function confirmPage(lang, ok) {
+  const t = CT[lang] || CT.en, dir = RTL.includes(lang) ? 'rtl' : 'ltr';
+  const html = `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>${escH(ok ? t.okH : t.badH)} · Trigpoint Studio</title><style>body{font:16px/1.7 system-ui,"Segoe UI",Tahoma,sans-serif;background:#f5f5f1;color:#1d1f1c;margin:0;display:grid;place-items:center;min-height:100vh}
+main{background:#fff;border:1px solid #dcded6;border-radius:16px;padding:28px 32px;max-width:520px;margin:20px}h1{margin:0 0 8px;font-size:22px;color:${ok ? '#123524' : '#7a2a2a'}}a{color:#1b5e3b}</style></head>
+<body><main><h1>${escH(ok ? t.okH : t.badH)}</h1><p>${escH(ok ? t.okP : t.badP)}</p><p><a href="${sitePage(lang, ok ? 'tools.html' : 'contribute.html')}">${escH(t.back)}</a></p></main></body></html>`;
+  return new Response(html, { status: ok ? 200 : 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'", 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' } });
+}
+
+export async function handleConfirm(req, env, url) {
+  const id = Number(url.searchParams.get('id')), tok = url.searchParams.get('t') || '';
+  let lang = LANGS.includes(url.searchParams.get('l')) ? url.searchParams.get('l') : 'ar';
+  if (!Number.isInteger(id) || !/^[0-9a-f]{48}$/.test(tok)) return confirmPage(lang, false);
+  await ensure(env);
+  const row = await env.DB.prepare("SELECT id, lang, status, token, created, email, data FROM submissions WHERE id = ?1").bind(id).first();
+  if (row && LANGS.includes(row.lang)) lang = row.lang;
+  const h = hex(await crypto.subtle.digest('SHA-256', enc.encode(tok)));
+  const fresh = row && Date.now() - Date.parse(row.created) < CONFIRM_DAYS * 864e5;
+  if (!row || row.status !== 'pending' || row.token !== h || !fresh) return confirmPage(lang, false);
+  await env.DB.prepare("UPDATE submissions SET status = 'new', token = NULL, updated = ?2 WHERE id = ?1 AND status = 'pending'").bind(id, new Date().toISOString()).run();
+  if (env.NOTIFY && env.NOTIFY_FROM && env.NOTIFY_TO) {
+    try { await notify(env, id, { ...JSON.parse(row.data), email: row.email }, row.lang); } catch (e) { console.log('notify failed', String(e)); }
+  }
+  return confirmPage(lang, true);
 }
 
 async function notify(env, id, d, lang) {
@@ -170,8 +253,8 @@ export async function handleReview(req, env, url) {
   if (url.pathname === '/review/list' && req.method === 'GET') {
     const st = url.searchParams.get('status');
     const q = STATUSES.includes(st) ? env.DB.prepare('SELECT * FROM submissions WHERE status = ?1 ORDER BY id DESC LIMIT 200').bind(st)
-      : env.DB.prepare('SELECT * FROM submissions ORDER BY id DESC LIMIT 200');
-    const rows = (await q.all()).results.map(r => ({ ...r, data: JSON.parse(r.data), ip_day: undefined }));
+      : env.DB.prepare("SELECT * FROM submissions WHERE status != 'pending' ORDER BY id DESC LIMIT 200");
+    const rows = (await q.all()).results.map(r => ({ ...r, data: JSON.parse(r.data), ip_day: undefined, token: undefined }));
     return json({ user, rows }, HSEC);
   }
   if (url.pathname === '/review/set' && req.method === 'POST') {
@@ -179,7 +262,7 @@ export async function handleReview(req, env, url) {
     if ((o && o !== url.origin) || !(req.headers.get('Content-Type') || '').startsWith('application/json')) return json({ ok: false }, HSEC, 403);
     let b; try { b = await req.json(); } catch { return json({ ok: false }, HSEC, 400); }
     if (!Number.isInteger(b.id) || !STATUSES.includes(b.status)) return json({ ok: false }, HSEC, 400);
-    await env.DB.prepare('UPDATE submissions SET status = ?1, note = ?2, updated = ?3 WHERE id = ?4')
+    await env.DB.prepare("UPDATE submissions SET status = ?1, note = ?2, updated = ?3 WHERE id = ?4 AND status != 'pending'")
       .bind(b.status, String(b.note || '').slice(0, 1000), new Date().toISOString(), b.id).run();
     return json({ ok: true }, HSEC);
   }
@@ -214,7 +297,7 @@ dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:10px 0}dt{co
 <option value="published">منشورة</option><option value="rejected">مرفوضة</option><option value="">الكل</option></select></label><button id="r">تحديث</button><span id="u"></span></header>
 <main id="m"></main><script>
 const L={name:'اسم الأداة',type:'النوع',cat:'المجال',summary:'وصف في سطر',problem:'المشكلة',features:'المميزات',usage:'طريقة الاستخدام',commands:'الأوامر',platform:'يعمل على',url:'الرابط',license:'الرخصة',licenseOther:'رخصة أخرى',source:'الكود متاح',version:'الإصدار',media:'صور/فيديو',roadmap:'خطة التطوير',limits:'حدود معروفة',faq:'أسئلة شائعة',note:'ملاحظة للمراجع'};
-const W={author:'الاسم الظاهر',role:'صلته بالأداة',permission:'الإذن',country:'الدولة',links:'روابط عامة'};
+const W={author:'الاسم الظاهر',about:'من هو وماذا يعمل',profile:'بروفايله المهني',role:'صلته بالأداة',permission:'الإذن',country:'الدولة',links:'روابط عامة'};
 const V={type:{lisp:'ليسب أو ملف أوتوكاد',python:'كود بايثون أو سكريبت',qgis:'إضافة QGIS',arcgis:'أداة ArcGIS',excel:'شيت إكسل أو ماكرو',web:'أداة ويب',app:'تطبيق موبايل أو ديسكتوب',template:'قالب أو مكتبة رموز',other:'أخرى'},cat:{lisp:'ليسبات أوتوكاد',cad:'أوتوكاد وCivil 3D',excel:'Excel',gis:'GIS وKML',gnss:'GNSS',drone:'الدرون',scan:'الليزر سكانر وسحابة النقاط',pm:'إدارة المشاريع',other:'أخرى'},source:{yes:'نعم',no:'لا'},license:{freeware:'مجانية ومغلقة المصدر',other:'أخرى'},role:{author:'هو المطوّر',team:'من فريق التطوير',permission:'يشاركها بإذن صاحبها'}};
 const S={new:'جديدة',approved:'موافَق عليها',rejected:'مرفوضة',published:'منشورة'};
 const m=document.getElementById('m'),f=document.getElementById('f');
@@ -222,7 +305,7 @@ function el(t,a,...k){const e=document.createElement(t);Object.assign(e,a||{});k
 async function load(){m.textContent='...';const r=await fetch('/review/list?status='+encodeURIComponent(f.value));if(!r.ok){m.textContent='تعذّر التحميل';return}
 const d=await r.json();document.getElementById('u').textContent=d.user;m.textContent='';if(!d.rows.length){m.append(el('p',{className:'empty',textContent:'لا توجد مشاركات هنا.'}));return}
 for(const s of d.rows){const row=(dl,k,v)=>{const dd=el('dd');v=(V[k]&&V[k][v])||v;
-if((k==='url'||k==='media'||k==='links')){v.split(/\\s+/).forEach(x=>{if(/^https?:\\/\\//.test(x)){dd.append(el('a',{href:x,textContent:x,target:'_blank',rel:'noopener noreferrer'}),' ')}else dd.append(x+' ')})}else dd.textContent=v;
+if((k==='url'||k==='media'||k==='links'||k==='profile')){v.split(/\\s+/).forEach(x=>{if(/^https?:\\/\\//.test(x)){dd.append(el('a',{href:x,textContent:x,target:'_blank',rel:'noopener noreferrer'}),' ')}else dd.append(x+' ')})}else dd.textContent=v;
 dl.append(el('dt',{textContent:(L[k]||W[k])}),dd)};
 const wl=el('dl');wl.append(el('dt',{textContent:'الإيميل (خاص)'}),el('dd',{},el('a',{href:'mailto:'+s.email,textContent:s.email})));for(const k in W){if(s.data[k])row(wl,k,s.data[k])}
 const dl=el('dl');for(const k in L){if(s.data[k])row(dl,k,s.data[k])}
