@@ -8,6 +8,9 @@ routes = [
 [vars]
 ALLOWED_ORIGINS = "https://trigpointstudio.com,https://www.trigpointstudio.com,https://trigpoint-studio.pages.dev,http://localhost:8765"
 GITHUB_REPO = "trigpointstudio/trigpoint-downloads"
+# Cloudflare Access protects /review; these let the worker check the Access token.
+ACCESS_TEAM_DOMAIN = "https://proud-star-e741.cloudflareaccess.com"
+ACCESS_AUD = "2f9d9276677beb72a2be0611cd243bb7c9fd504e73ed2a5417f9739055df281c"
 
 [[d1_databases]]
 binding = "DB"
