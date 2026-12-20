@@ -15,6 +15,17 @@ ACCESS_AUD = "2f9d9276677beb72a2be0611cd243bb7c9fd504e73ed2a5417f9739055df281c"
 MAIL_FROM = "Trigpoint Studio <no-reply@trigpointstudio.com>"
 MAIL_REPLY_TO = "info@trigpointstudio.com"
 
+# Rate limits per visitor address (Workers rate limiting, free): counter hits and tool submissions
+[[ratelimits]]
+name = "HIT_LIMIT"
+namespace_id = "2001"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "SUBMIT_LIMIT"
+namespace_id = "2002"
+simple = { limit = 6, period = 60 }
+
 [[d1_databases]]
 binding = "DB"
 database_name = "trigpoint-counter"

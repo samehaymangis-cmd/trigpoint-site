@@ -50,6 +50,9 @@ export default {
       const origin = req.headers.get('Origin') || '';
       if (!(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(origin)) return json({ ok: false }, h);
       const ip = req.headers.get('CF-Connecting-IP') || '';
+      if (env.HIT_LIMIT && ip) {   // Workers rate limiting binding: stops scripts from inflating the counts
+        try { const { success } = await env.HIT_LIMIT.limit({ key: ip }); if (!success) return json({ ok: false, limited: true }, h); } catch {}
+      }
       const tag = ip + '|' + k, now = Date.now();
       if (recent.has(tag) && now - recent.get(tag) < 60000) return json({ ok: true, dup: true }, h);
       recent.set(tag, now); if (recent.size > 5000) recent.clear();

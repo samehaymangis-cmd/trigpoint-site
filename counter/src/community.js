@@ -58,6 +58,9 @@ export function submitStatus(env, h) {
   return json({ open: !!env.TURNSTILE_SECRET, confirm: mailOn(env) }, h);
 }
 
+// Hostnames the Turnstile token may come from: the hosts in ALLOWED_ORIGINS.
+const allowedHosts = env => (env.ALLOWED_ORIGINS || '').split(',').map(s => { try { return new URL(s.trim()).hostname; } catch { return ''; } }).filter(Boolean);
+
 async function turnstileOk(env, token, ip) {
   const form = new FormData();
   form.append('secret', env.TURNSTILE_SECRET);
@@ -66,7 +69,10 @@ async function turnstileOk(env, token, ip) {
   try {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
     const d = await r.json();
-    return !!d.success;
+    if (!d.success) return false;
+    // the token must have been made on our own site, not on another page that copied the site key
+    if (d.hostname && !allowedHosts(env).includes(d.hostname)) return false;
+    return true;
   } catch { return false; }
 }
 
@@ -103,6 +109,9 @@ export async function handleSubmit(req, env, h) {
   if (!raw || typeof raw !== 'object') return json({ ok: false, error: 'bad' }, h, 400);
   if (raw.website) return json({ ok: true }, h);   // honeypot filled: quietly drop it
   const ip = req.headers.get('CF-Connecting-IP') || '';
+  if (env.SUBMIT_LIMIT && ip) {   // Workers rate limiting binding: a few tries a minute per address
+    try { const { success } = await env.SUBMIT_LIMIT.limit({ key: ip }); if (!success) return json({ ok: false, error: 'limit' }, h, 429); } catch {}
+  }
   if (!(await turnstileOk(env, String(raw.token || ''), ip))) return json({ ok: false, error: 'captcha' }, h, 400);
   const { out, err } = clean(raw);
   if (err.length) return json({ ok: false, error: 'fields', fields: err }, h, 400);
