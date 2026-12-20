@@ -207,20 +207,26 @@ main{max-width:980px;margin:0 auto;padding:18px}
 dl{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;margin:10px 0}dt{color:#5d665f}dd{margin:0;white-space:pre-wrap;word-break:break-word}
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.acts button{font:inherit;padding:6px 12px;border-radius:8px;border:1px solid #c8ccc2;background:#fff;cursor:pointer}
 .acts input{flex:1;min-width:200px;font:inherit;padding:6px 10px;border:1px solid #c8ccc2;border-radius:8px}
+.who{background:#eef5ec;border:1px solid #cfe0c9;border-radius:10px;padding:10px 14px;margin:10px 0}.who b{display:block;margin-bottom:4px;color:#123524}
+.who dl{margin:0}
 .empty{color:#5d665f;text-align:center;padding:40px}a{color:#1b5e3b}
 </style></head><body><header><b>مراجعة أدوات المجتمع</b><label>الحالة <select id="f"><option value="new">جديدة</option><option value="approved">موافَق عليها</option>
 <option value="published">منشورة</option><option value="rejected">مرفوضة</option><option value="">الكل</option></select></label><button id="r">تحديث</button><span id="u"></span></header>
 <main id="m"></main><script>
-const L={name:'اسم الأداة',type:'النوع',cat:'المجال',summary:'وصف في سطر',problem:'المشكلة',features:'المميزات',usage:'طريقة الاستخدام',commands:'الأوامر',platform:'يعمل على',url:'الرابط',license:'الرخصة',licenseOther:'رخصة أخرى',source:'الكود متاح',version:'الإصدار',media:'صور/فيديو',roadmap:'خطة التطوير',limits:'حدود معروفة',faq:'أسئلة شائعة',author:'الاسم الظاهر',role:'صلته بالأداة',permission:'الإذن',links:'روابط عامة',country:'الدولة',note:'ملاحظة للمراجع'};
+const L={name:'اسم الأداة',type:'النوع',cat:'المجال',summary:'وصف في سطر',problem:'المشكلة',features:'المميزات',usage:'طريقة الاستخدام',commands:'الأوامر',platform:'يعمل على',url:'الرابط',license:'الرخصة',licenseOther:'رخصة أخرى',source:'الكود متاح',version:'الإصدار',media:'صور/فيديو',roadmap:'خطة التطوير',limits:'حدود معروفة',faq:'أسئلة شائعة',note:'ملاحظة للمراجع'};
+const W={author:'الاسم الظاهر',role:'صلته بالأداة',permission:'الإذن',country:'الدولة',links:'روابط عامة'};
+const V={type:{lisp:'ليسب أو ملف أوتوكاد',python:'كود بايثون أو سكريبت',qgis:'إضافة QGIS',arcgis:'أداة ArcGIS',excel:'شيت إكسل أو ماكرو',web:'أداة ويب',app:'تطبيق موبايل أو ديسكتوب',template:'قالب أو مكتبة رموز',other:'أخرى'},cat:{lisp:'ليسبات أوتوكاد',cad:'أوتوكاد وCivil 3D',excel:'Excel',gis:'GIS وKML',gnss:'GNSS',drone:'الدرون',scan:'الليزر سكانر وسحابة النقاط',pm:'إدارة المشاريع',other:'أخرى'},source:{yes:'نعم',no:'لا'},license:{freeware:'مجانية ومغلقة المصدر',other:'أخرى'},role:{author:'هو المطوّر',team:'من فريق التطوير',permission:'يشاركها بإذن صاحبها'}};
 const S={new:'جديدة',approved:'موافَق عليها',rejected:'مرفوضة',published:'منشورة'};
 const m=document.getElementById('m'),f=document.getElementById('f');
 function el(t,a,...k){const e=document.createElement(t);Object.assign(e,a||{});k.forEach(x=>e.append(x));return e}
 async function load(){m.textContent='...';const r=await fetch('/review/list?status='+encodeURIComponent(f.value));if(!r.ok){m.textContent='تعذّر التحميل';return}
 const d=await r.json();document.getElementById('u').textContent=d.user;m.textContent='';if(!d.rows.length){m.append(el('p',{className:'empty',textContent:'لا توجد مشاركات هنا.'}));return}
-for(const s of d.rows){const dl=el('dl');for(const k in L){const v=s.data[k];if(!v)continue;const dd=el('dd');
+for(const s of d.rows){const row=(dl,k,v)=>{const dd=el('dd');v=(V[k]&&V[k][v])||v;
 if((k==='url'||k==='media'||k==='links')){v.split(/\\s+/).forEach(x=>{if(/^https?:\\/\\//.test(x)){dd.append(el('a',{href:x,textContent:x,target:'_blank',rel:'noopener noreferrer'}),' ')}else dd.append(x+' ')})}else dd.textContent=v;
-dl.append(el('dt',{textContent:L[k]}),dd)}
-dl.append(el('dt',{textContent:'الإيميل (خاص)'}),el('dd',{textContent:s.email}));
+dl.append(el('dt',{textContent:(L[k]||W[k])}),dd)};
+const wl=el('dl');wl.append(el('dt',{textContent:'الإيميل (خاص)'}),el('dd',{},el('a',{href:'mailto:'+s.email,textContent:s.email})));for(const k in W){if(s.data[k])row(wl,k,s.data[k])}
+const dl=el('dl');for(const k in L){if(s.data[k])row(dl,k,s.data[k])}
+const who=el('section',{className:'who'},el('b',{textContent:'صاحب الأداة'}),wl);
 const note=el('input',{value:s.note||'',placeholder:'ملاحظة (اختياري)'});
 const set=st=>async()=>{const r=await fetch('/review/set',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id,status:st,note:note.value})});if(r.ok)load();else alert('تعذّر الحفظ')};
 const del=async()=>{if(!confirm('حذف المشاركة نهائيًا؟'))return;const r=await fetch('/review/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:s.id})});if(r.ok)load()};
@@ -228,6 +234,6 @@ const copy=()=>navigator.clipboard.writeText(JSON.stringify({id:s.id,lang:s.lang
 const acts=el('div',{className:'acts'},note,el('button',{textContent:'موافقة',onclick:set('approved')}),el('button',{textContent:'رفض',onclick:set('rejected')}),
 el('button',{textContent:'تم النشر',onclick:set('published')}),el('button',{textContent:'نسخ البيانات',onclick:copy}),el('button',{textContent:'حذف',onclick:del}));
 m.append(el('article',{className:'card'},el('h2',{textContent:'#'+s.id+' · '+s.data.name}),
-el('div',{className:'meta'},el('span',{className:'st '+s.status,textContent:S[s.status]||s.status}),' · '+s.created.slice(0,16).replace('T',' ')+' · '+s.lang),dl,acts))}}
+el('div',{className:'meta'},el('span',{className:'st '+s.status,textContent:S[s.status]||s.status}),' · '+s.created.slice(0,16).replace('T',' ')+' · '+s.lang),who,dl,acts))}}
 f.onchange=load;document.getElementById('r').onclick=load;load();
 </script></body></html>`;
