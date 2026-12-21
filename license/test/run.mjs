@@ -1,0 +1,252 @@
+/* End-to-end test of the license server in Node 22, with no Cloudflare account and no Polar account:
+   - D1 is node:sqlite in memory, KV is a Map, Polar is a fake answering fetch().
+   - The "app" side re-does exactly what vault.js in Baseline PMP 2.7.4 does with a token and a pack
+     (verify the ECDSA token, check app/device/platform, unwrap the content key, decrypt, gunzip).
+   Run:  node --no-warnings license/test/run.mjs */
+import { DatabaseSync } from 'node:sqlite';
+import { deflateRawSync, crc32 } from 'node:zlib';
+import worker from '../src/index.js';
+import { b64u, resetKeyCache } from '../src/crypto.js';
+
+let pass = 0, failN = 0;
+const ok = (cond, name, extra = '') => { if (cond) { pass++; console.log('  ok  ', name); } else { failN++; console.log('  FAIL', name, extra); } };
+
+/* ---- fake D1 ---- */
+function d1() {
+  const db = new DatabaseSync(':memory:');
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    async first() { return db.prepare(sql).get(...args) ?? null; },
+    async all() { return { results: db.prepare(sql).all(...args) }; },
+    async run() { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } }; },
+    _exec() { const p = db.prepare(sql); return /^\s*(select|insert.*returning)/i.test(sql) ? p.all(...args) : p.run(...args); }
+  });
+  return { prepare: sql => stmt(sql), async batch(list) { return list.map(s => s._exec()); }, _db: db };
+}
+/* ---- fake KV ---- */
+function kv() {
+  const m = new Map();
+  return {
+    async get(k, type) { if (!m.has(k)) return null; const v = m.get(k); if (type === 'json') return JSON.parse(typeof v === 'string' ? v : Buffer.from(v).toString()); if (type === 'arrayBuffer') return (typeof v === 'string' ? Buffer.from(v) : v).buffer.slice(0); return typeof v === 'string' ? v : Buffer.from(v).toString(); },
+    async put(k, v) { m.set(k, v); }
+  };
+}
+
+/* ---- keys, env ---- */
+const { subtle } = globalThis.crypto;
+const kp = await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+const priv = await subtle.exportKey('jwk', kp.privateKey);
+const serverKeyJwk = { kty: 'EC', crv: 'P-256', x: priv.x, y: priv.y };
+const BEN = { pmp: '11111111-1111-1111-1111-111111111111', wp: '22222222-2222-2222-2222-222222222222', gisp: '33333333-3333-3333-3333-333333333333' };
+const WHSEC = 'whsec_' + Buffer.from('webhook-test-secret-32-bytes-long!!').toString('base64');
+const env = {
+  DB: d1(), PACKS: kv(),
+  SERVER_KEY_JWK: JSON.stringify(priv), PACK_SECRET: 'pack-secret-for-tests', POLAR_TOKEN: 'polar_oat_test', POLAR_ORG_ID: 'org-test',
+  POLAR_WEBHOOK_SECRET: WHSEC, ADMIN_TOKEN: 'admin-token-for-tests-0123456789',
+  POLAR_API: 'https://polar.fake', TRANSFERS_PER_YEAR: '2', POLAR_RECHECK_HOURS: '24', ACTIVATE_PER_HOUR: '20',
+  APPS: JSON.stringify({ 'baseline-pmp': { benefits: [BEN.pmp] }, waypoint107: { benefits: [BEN.wp] }, benchmarkgisp: { benefits: [BEN.gisp] } })
+};
+resetKeyCache();
+
+/* ---- fake Polar ---- */
+const polarKeys = new Map([
+  ['PMP-AAAA-1111', { benefit_id: BEN.pmp, email: 'buyer1@example.com', name: 'Buyer One' }],
+  ['WP107-BBBB-2222', { benefit_id: BEN.wp, email: 'buyer2@example.com', name: null }],
+  ['PMP-CCCC-3333', { benefit_id: BEN.pmp, email: 'buyer3@example.com', name: 'Buyer Three' }]
+]);
+let polarDown = false, polarCalls = 0;
+globalThis.fetch = async (url, init) => {
+  if (String(url).startsWith('https://polar.fake/v1/license-keys/validate')) {
+    polarCalls++;
+    if (polarDown) return new Response('{}', { status: 500 });
+    if (init.headers.Authorization !== 'Bearer polar_oat_test') return new Response('{}', { status: 401 });
+    const b = JSON.parse(init.body);
+    const k = polarKeys.get(b.key);
+    if (!k || b.organization_id !== 'org-test') return new Response('{"detail":"not found"}', { status: 404 });
+    return new Response(JSON.stringify({ id: 'lk_' + b.key, status: 'granted', benefit_id: k.benefit_id, customer_id: 'cus_' + k.email, customer: { email: k.email, name: k.name } }), { status: 200 });
+  }
+  throw new Error('unexpected fetch ' + url);
+};
+
+/* ---- the paid content for one version ---- */
+const CONTENT = { lessons: Array.from({ length: 26 }, (_, i) => ({ id: 'l' + i, text: 'درس ' + i + ' '.repeat(10) + 'x'.repeat(2000) })), questions: Array.from({ length: 2059 }, (_, i) => ({ id: 'q' + i, q: 'Question ' + i + ' — سؤال', a: [1, 2, 3, 4], expl: 'شرح '.repeat(80) })) };
+const DATA = { CONTENT, VISUALS: { v: 1 }, AUDIO: { k: 'audio-key-xyz' } };
+function uploadPack(app, ver) {
+  const rest = Buffer.from(`"ver":${JSON.stringify(ver)},"data":${JSON.stringify(DATA)}}`, 'utf8');
+  env.PACKS.put(`pack:${app}:${ver}`, new Uint8Array(deflateRawSync(rest, { level: 9 })));
+  env.PACKS.put(`meta:${app}:${ver}`, JSON.stringify({ crc: crc32(rest), len: rest.length }));
+  env.PACKS.put('current:' + app, ver);
+  return rest.length;
+}
+const contentBytes = uploadPack('baseline-pmp', '2.7.4');
+
+/* ---- the app side, as in vault.js ---- */
+const te = new TextEncoder(), td = new TextDecoder();
+async function appVerify(token, appId, dev, plat) {
+  try {
+    const [t, a] = token.trim().split('.');
+    const k = await subtle.importKey('jwk', serverKeyJwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    if (!await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, k, b64u.dec(a), te.encode(t))) return null;
+    const n = JSON.parse(td.decode(b64u.dec(t)));
+    return n.v !== 1 || n.app !== appId || n.dev !== dev || (n.plat && plat && n.plat !== plat) ? null : n;
+  } catch { return null; }
+}
+async function appOpenPack(bytes, t) {
+  const sha = async s => new Uint8Array(await subtle.digest('SHA-256', te.encode(s)));
+  const w = b64u.dec(t.wk);
+  const kek = await subtle.importKey('raw', await sha('baseline-dk|' + t.app + '|' + t.lic + '|' + t.dev), 'AES-GCM', false, ['decrypt']);
+  const ck = await subtle.importKey('raw', new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: w.slice(0, 12) }, kek, w.slice(12))), 'AES-GCM', false, ['decrypt']);
+  if (td.decode(bytes.slice(0, 4)) !== 'BLP1') throw new Error('bad pack');
+  const plain = await subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(4, 16), additionalData: te.encode(t.lic) }, ck, bytes.slice(16));
+  const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const n = JSON.parse(txt);
+  if (n.lic !== t.lic || !n.data || !n.data.CONTENT) throw new Error('bad pack');
+  return n;
+}
+
+/* ---- request helpers ---- */
+const UA = { android: 'Mozilla/5.0 (Linux; Android 14; SM-A546E Build/UP1A; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Electron/33.0 Safari/537.36' };
+let ipN = 0;
+async function call(path, { method = 'POST', body, ua = UA.android, auth, headers = {}, ip } = {}) {
+  const h = { 'Content-Type': 'application/json', 'User-Agent': ua, 'CF-Connecting-IP': ip || '10.0.0.' + (++ipN % 250), ...headers };
+  if (auth) h.Authorization = 'Bearer ' + auth;
+  const r = await worker.fetch(new Request('https://license.test' + path, { method, headers: h, body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) }), env);
+  const ct = r.headers.get('Content-Type') || '';
+  return { status: r.status, headers: r.headers, body: ct.includes('json') ? await r.json() : new Uint8Array(await r.arrayBuffer()) };
+}
+const activate = (code, device, app = 'baseline-pmp', ua = UA.android, extra = {}) => call('/api/activate', { body: { code, device, app, ver: '2.7.4', ...extra }, ua });
+
+console.log('Activation and the full version');
+let r = await activate('pmp-aaaa-1111', 'A1A1-A1A1-A1A1-A1A1');
+ok(r.status === 200 && r.body.token, 'Polar key activates on Android (code typed in lower case)', JSON.stringify(r.body));
+const tokA = r.body.token;
+const pA = await appVerify(tokA, 'baseline-pmp', 'A1A1-A1A1-A1A1-A1A1', 'android');
+ok(pA && pA.plat === 'android' && pA.buyer === 'Buyer One', 'app accepts the token (signature, app, device, platform, buyer)');
+ok(!(await appVerify(tokA, 'baseline-pmp', 'A1A1-A1A1-A1A1-A1A1', 'win')), 'the same token is refused by a Windows copy');
+ok(!(await appVerify(tokA, 'baseline-pmp', 'OTHER-DEVICE', 'android')), 'the same token is refused on another device');
+const t0 = performance.now();
+r = await call('/api/pack', { method: 'GET', auth: tokA });
+const packMs = performance.now() - t0;
+ok(r.status === 200 && r.headers.get('Content-Length') === String(r.body.length), 'pack downloads with Content-Length', r.status);
+let opened = null; try { opened = await appOpenPack(r.body, pA); } catch (e) { console.log(e); }
+ok(opened && opened.ver === '2.7.4' && JSON.stringify(opened.data) === JSON.stringify(DATA), 'app decrypts and unzips the pack to the exact content');
+console.log(`        content ${(contentBytes / 1e6).toFixed(2)} MB, pack ${(r.body.length / 1e6).toFixed(2)} MB, server time ${packMs.toFixed(1)} ms in Node (includes D1 + KV fakes)`);
+r = await call('/api/pack', { method: 'GET', auth: tokA.slice(0, -3) + 'AAA' });
+ok(r.status === 401 && r.body.error === 'bad_token', 'a changed token is refused');
+
+console.log('One Android + one Windows');
+r = await activate('PMP-AAAA-1111', 'W1W1-W1W1-W1W1-W1W1', 'baseline-pmp', UA.win);
+ok(r.status === 200, 'same code activates one Windows PC');
+const tokW = r.body.token;
+ok(!!(await appVerify(tokW, 'baseline-pmp', 'W1W1-W1W1-W1W1-W1W1', 'win')), 'Windows token carries plat "win"');
+r = await activate('PMP-AAAA-1111', 'A2A2-A2A2-A2A2-A2A2');
+ok(r.status === 403 && r.body.error === 'device_limit', 'a second Android phone is refused (device_limit)');
+r = await activate('PMP-AAAA-1111', 'W2W2', 'baseline-pmp', UA.win);
+ok(r.status === 403 && r.body.error === 'device_limit', 'a second Windows PC is refused');
+r = await activate('PMP-AAAA-1111', 'A1A1-A1A1-A1A1-A1A1');
+ok(r.status === 200, 'reinstall on the same phone works again (same Device ID)');
+r = await activate('PMP-AAAA-1111', 'A3A3', 'baseline-pmp', 'curl/8', { plat: 'android' });
+ok(r.status === 403, 'an explicit plat value is honoured too');
+
+console.log('Wrong codes');
+r = await activate('WP107-BBBB-2222', 'A9', 'baseline-pmp');
+ok(r.status === 400 && r.body.error === 'invalid_code', 'a Waypoint 107 key does not open Baseline PMP');
+r = await activate('WP107-BBBB-2222', 'A9', 'waypoint107');
+ok(r.status === 200, 'the Waypoint 107 key opens Waypoint 107');
+r = await activate('NOPE-0000', 'A9');
+ok(r.status === 400 && r.body.error === 'invalid_code', 'an unknown key is invalid_code');
+r = await activate('TS-0000-0000-0000-0000', 'A9');
+ok(r.status === 400 && r.body.error === 'invalid_code', 'an unknown manual code is invalid_code (no Polar call)');
+r = await activate('PMP-AAAA-1111', 'A9', 'some-other-app');
+ok(r.status === 400, 'an unknown app id is refused');
+polarDown = true;
+r = await activate('PMP-CCCC-3333', 'A5');
+ok(r.status === 503 && r.body.error === 'server', 'Polar down on first use -> "server", nothing stored');
+polarDown = false;
+
+console.log('Check and transfers');
+r = await call('/api/check', { body: { token: tokA } });
+ok(r.status === 200 && r.body.status === 'active' && r.body.current === '2.7.4', 'check says active + current version');
+r = await call('/api/deactivate', { body: { token: tokA } });
+ok(r.status === 200 && r.body.ok, 'transfer button frees the Android slot');
+r = await call('/api/check', { body: { token: tokA } });
+ok(r.status === 403 && r.body.error === 'device_removed', 'old phone gets device_removed at its next check');
+r = await call('/api/pack', { method: 'GET', auth: tokA });
+ok(r.status === 403, 'old phone cannot download the pack any more');
+let tok = (await activate('PMP-AAAA-1111', 'A2A2-A2A2-A2A2-A2A2')).body.token;
+ok(!!tok, 'new phone activates (transfer 1)');
+await call('/api/deactivate', { body: { token: tok } });
+tok = (await activate('PMP-AAAA-1111', 'A3A3-A3A3-A3A3-A3A3')).body.token;
+ok(!!tok, 'transfer 2 works');
+await call('/api/deactivate', { body: { token: tok } });
+r = await activate('PMP-AAAA-1111', 'A4A4-A4A4-A4A4-A4A4');
+ok(r.status === 403 && r.body.error === 'device_limit', 'transfer 3 in the same year is refused (contact support)');
+
+console.log('Admin');
+const adm = (path, body) => call('/admin/api/' + path, { method: body ? 'POST' : 'GET', body, auth: env.ADMIN_TOKEN });
+r = await call('/admin/api/stats', { method: 'GET', auth: 'wrong-token-wrong-token-wrong' });
+ok(r.status === 403, 'admin refuses a wrong token');
+r = await call('/admin', { method: 'GET' });
+ok(r.status === 200 && Buffer.from(r.body).toString().includes('<html'), 'admin page loads (holds no data)');
+const licA = pA.lic;
+r = await adm('find?q=buyer1@example.com');
+ok(r.status === 200 && r.body.licenses.length === 1 && r.body.licenses[0].devices.length >= 4, 'find by email shows the purchase with every device and transfer');
+r = await adm('free', { lic: licA, plat: 'android' });
+r = await activate('PMP-AAAA-1111', 'A4A4-A4A4-A4A4-A4A4');
+ok(r.status === 403, 'nothing to free when no phone is active; limit still applies');
+r = await adm('restore', { lic: licA });
+env.DB._db.prepare("UPDATE devices SET removed = '2025-01-01T00:00:00Z' WHERE lic = ? AND removed_by = 'user'").run(licA);
+r = await activate('PMP-AAAA-1111', 'A4A4-A4A4-A4A4-A4A4');
+ok(r.status === 200, 'transfers older than a year no longer count');
+const tokA4 = r.body.token;
+r = await adm('free', { lic: licA, plat: 'android' });
+ok(r.status === 200 && r.body.freed === 1, 'admin frees a lost phone (not counted as a transfer)');
+r = await activate('PMP-AAAA-1111', 'A5A5-A5A5-A5A5-A5A5');
+ok(r.status === 200, 'buyer activates the replacement phone');
+r = await adm('issue', { app: 'benchmarkgisp', buyer: 'WhatsApp buyer', email: 'wa@example.com', note: 'bank transfer 123' });
+ok(r.status === 200 && /^TS-/.test(r.body.code), 'manual sale issues a TS- code', JSON.stringify(r.body));
+const manual = r.body.code;
+const before = polarCalls;
+r = await activate(manual, 'G1', 'benchmarkgisp', UA.win);
+ok(r.status === 200 && polarCalls === before, 'manual code activates without asking Polar');
+r = await adm('revoke', { lic: (await appVerify(r.body.token, 'benchmarkgisp', 'G1', 'win')).lic, reason: 'test' });
+ok(r.body.changed === 1, 'admin can revoke');
+r = await activate(manual, 'G1', 'benchmarkgisp', UA.win);
+ok(r.status === 403 && r.body.error === 'revoked', 'revoked code stops working');
+
+console.log('Refunds');
+polarKeys.delete('PMP-AAAA-1111');
+r = await call('/api/check', { body: { token: tokW } });
+ok(r.status === 200, 'within 24 h of the last Polar check the app keeps working');
+env.DB._db.prepare("UPDATE licenses SET polar_checked = '2025-01-01T00:00:00Z' WHERE lic = ?").run(licA);
+r = await call('/api/check', { body: { token: tokW } });
+ok(r.status === 403 && r.body.error === 'revoked', 'after a refund, the next daily check returns revoked');
+
+/* webhooks */
+async function hook(event, { secret = WHSEC, id = 'msg_' + Math.random(), ts = Math.floor(Date.now() / 1000) } = {}) {
+  const raw = JSON.stringify(event);
+  const { createHmac } = await import('node:crypto');
+  const sig = createHmac('sha256', Buffer.from(secret.replace('whsec_', ''), 'base64')).update(`${id}.${ts}.${raw}`).digest('base64');
+  return call('/webhook/polar', { body: raw, headers: { 'webhook-id': id, 'webhook-timestamp': String(ts), 'webhook-signature': 'v1,' + sig } });
+}
+r = await hook({ type: 'order.paid', data: { id: 'ord_1', status: 'paid', created_at: '2026-12-20T10:00:00Z', customer: { email: 'buyer3@example.com' }, product: { name: 'Baseline PMP' }, total_amount: 3200, currency: 'usd' } });
+ok(r.status === 202, 'signed order.paid accepted');
+r = await adm('find?q=buyer3@example.com');
+ok(r.body.orders.length === 1 && r.body.orders[0].amount === 3200, 'order is in the purchase record');
+r = await hook({ type: 'order.paid', data: { id: 'ord_2' } }, { secret: 'whsec_' + Buffer.from('wrong').toString('base64') });
+ok(r.status === 403, 'webhook with a wrong signature is refused');
+r = await hook({ type: 'order.paid', data: { id: 'ord_3' } }, { ts: Math.floor(Date.now() / 1000) - 3600 });
+ok(r.status === 403, 'webhook older than 5 minutes is refused');
+r = await activate('PMP-CCCC-3333', 'A7A7-A7A7-A7A7-A7A7');
+const t3 = r.body.token;
+r = await hook({ type: 'benefit_grant.revoked', data: { id: 'bg_1', properties: { license_key_id: 'lk_PMP-CCCC-3333' } } });
+r = await call('/api/check', { body: { token: t3 } });
+ok(r.status === 403 && r.body.error === 'revoked', 'benefit_grant.revoked stops that key at once');
+
+console.log('Abuse limit');
+let last;
+for (let i = 0; i < 22; i++) last = await call('/api/activate', { body: { code: 'GUESS-' + i, device: 'X', app: 'baseline-pmp' }, ip: '203.0.113.9' });
+ok(last.status === 429, 'more than 20 activation tries per hour from one address are refused');
+
+console.log(`\n${pass} passed, ${failN} failed`);
+process.exit(failN ? 1 : 0);

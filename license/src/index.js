@@ -1,0 +1,264 @@
+/* Trigpoint license server — Cloudflare Worker + D1 + KV (free plan).
+   Speaks the activation protocol already built into the apps' vault.js (Baseline template):
+     POST /api/activate   {code, device, app, ver[, plat]}  -> {token}
+     GET  /api/pack       Authorization: Bearer <token>    -> encrypted full version for this device
+     POST /api/check      {token}                          -> {status:"active", current} | {error:"revoked"|"device_removed"}
+     POST /api/deactivate {token}                          -> {ok:true}   (frees the device's slot = a transfer)
+   Plus:
+     POST /webhook/polar  Polar order + benefit events (purchase record, refunds)
+     GET  /admin          private page for manual sales, freeing slots, revoking (ADMIN_TOKEN)
+     GET  /api/health
+   Rules: a code works for one app; one active Android and one active Windows device per code;
+   user transfers are limited per year (TRANSFERS_PER_YEAR, default 2); refunded or revoked keys stop
+   at the app's next online check. Polar keys are checked with Polar; manual codes (TS-...) live here. */
+import { signToken, readToken, contentKey, wrapKey, sealPack, gzipWithPrefix, sha256, randomId, manualCode, isManualCode, sameText } from './crypto.js';
+import { validateKey, verifyWebhook } from './polar.js';
+import { adminPage } from './admin.js';
+
+const SCHEMA = [
+  "CREATE TABLE IF NOT EXISTS licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT)",
+  "CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email)",
+  "CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id)",
+  "CREATE TABLE IF NOT EXISTS devices (id INTEGER PRIMARY KEY AUTOINCREMENT, lic TEXT NOT NULL, device TEXT NOT NULL, plat TEXT NOT NULL, ver TEXT, activated TEXT NOT NULL, last_seen TEXT, removed TEXT, removed_by TEXT)",
+  "CREATE INDEX IF NOT EXISTS devices_lic ON devices (lic, removed)",
+  "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, product TEXT, amount INTEGER, currency TEXT, status TEXT NOT NULL DEFAULT 'paid', raw TEXT)",
+  "CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, type TEXT, received TEXT NOT NULL)",
+  "CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)"
+];
+let schemaReady = false;
+async function ensureSchema(env) {
+  if (schemaReady) return;
+  await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
+  schemaReady = true;
+}
+
+const now = () => new Date().toISOString();
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Max-Age': '86400' };
+const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CORS, ...extra } });
+const fail = (error, status = 400) => json({ error }, status);
+
+function apps(env) {
+  try { return typeof env.APPS === 'string' ? JSON.parse(env.APPS) : (env.APPS || {}); } catch { return {}; }
+}
+const PLATS = ['android', 'win'];
+function platformOf(req, body) {
+  const p = String(body.plat || body.platform || '').toLowerCase();
+  if (p === 'android') return 'android';
+  if (p === 'win' || p === 'win32' || p === 'windows') return 'win';
+  const ua = req.headers.get('User-Agent') || '';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Windows/i.test(ua)) return 'win';
+  return 'other';
+}
+async function readJson(req) { try { return await req.json(); } catch { return {}; } }
+
+async function tooMany(env, req, bucket, limit) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'none';
+  const hour = Math.floor(Date.now() / 3600e3);
+  const k = bucket + ':' + Array.from((await sha256(ip + '|' + (env.PACK_SECRET || ''))).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('') + ':' + hour;
+  const row = await env.DB.prepare("INSERT INTO hits (k, n, until) VALUES (?1, 1, ?2) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, (hour + 1) * 3600).first();
+  if (Math.random() < 0.02) await env.DB.prepare('DELETE FROM hits WHERE until < ?1').bind(Math.floor(Date.now() / 1000)).run();
+  return row && row.n > limit;
+}
+
+/* Polar re-check for keys bought on Polar: at most once per POLAR_RECHECK_HOURS (default 24). */
+async function stillValid(env, lic) {
+  if (lic.status !== 'active') return false;
+  if (lic.source !== 'polar') return true;
+  const hours = Number(env.POLAR_RECHECK_HOURS || 24);
+  if (lic.polar_checked && Date.now() - Date.parse(lic.polar_checked) < hours * 3600e3) return true;
+  let v;
+  try { v = await validateKey(env, lic.code); } catch { return true; }   // Polar unreachable: keep the buyer working
+  if (v.status !== 'granted') {
+    await env.DB.prepare("UPDATE licenses SET status = 'revoked', note = trim(coalesce(note,'') || ' polar:missing ' || ?2) WHERE lic = ?1").bind(lic.lic, now()).run();
+    return false;
+  }
+  await env.DB.prepare('UPDATE licenses SET polar_checked = ?2 WHERE lic = ?1').bind(lic.lic, now()).run();
+  return true;
+}
+
+async function issueToken(env, lic, dev, plat) {
+  const ck = await contentKey(env, lic.app, lic.lic);
+  const payload = { v: 1, app: lic.app, dev, lic: lic.lic, buyer: lic.buyer || '', wk: await wrapKey(lic.app, lic.lic, dev, ck), iat: Math.floor(Date.now() / 1000) };
+  if (PLATS.includes(plat)) payload.plat = plat;
+  return signToken(env, payload);
+}
+
+async function activate(req, env) {
+  const body = await readJson(req);
+  const code = String(body.code || '').trim().toUpperCase();
+  const dev = String(body.device || '').trim();
+  const app = String(body.app || '').trim();
+  const cfg = apps(env)[app];
+  if (!cfg) return fail('invalid_code');
+  if (!code || code.length > 128 || !dev || dev.length > 128) return fail('invalid_code');
+  if (await tooMany(env, req, 'act', Number(env.ACTIVATE_PER_HOUR || 20))) return fail('server', 429);
+
+  let lic = await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1').bind(code).first();
+  if (!lic) {
+    if (isManualCode(code)) return fail('invalid_code');
+    let v;
+    try { v = await validateKey(env, code); } catch { return fail('server', 503); }
+    if (v.status !== 'granted' || !(cfg.benefits || []).includes(v.benefit_id)) return fail('invalid_code');
+    const row = { lic: 'L' + randomId(9), buyer: v.name || v.email || '' };
+    await env.DB.prepare("INSERT OR IGNORE INTO licenses (lic, code, app, source, status, polar_key_id, customer_id, buyer, email, created, polar_checked) VALUES (?1, ?2, ?3, 'polar', 'active', ?4, ?5, ?6, ?7, ?8, ?8)")
+      .bind(row.lic, code, app, v.id, v.customer_id, row.buyer, v.email, now()).run();
+    lic = await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1').bind(code).first();
+  }
+  if (!lic || lic.app !== app) return fail('invalid_code');
+  if (!(await stillValid(env, lic))) return fail('revoked', 403);
+
+  const plat = platformOf(req, body);
+  const active = (await env.DB.prepare('SELECT * FROM devices WHERE lic = ?1 AND removed IS NULL').bind(lic.lic).all()).results || [];
+  const same = active.find(d => d.device === dev);
+  if (same) {
+    await env.DB.prepare('UPDATE devices SET last_seen = ?2, ver = ?3, plat = ?4 WHERE id = ?1').bind(same.id, now(), String(body.ver || ''), plat === 'other' ? same.plat : plat).run();
+    return json({ token: await issueToken(env, lic, dev, plat === 'other' ? same.plat : plat) });
+  }
+  const slotTaken = plat === 'other' ? active.length >= 2 : active.some(d => d.plat === plat);
+  if (slotTaken || active.length >= 2) return fail('device_limit', 403);
+  const yearAgo = new Date(Date.now() - 365 * 864e5).toISOString();
+  const moves = await env.DB.prepare("SELECT count(*) AS n FROM devices WHERE lic = ?1 AND removed_by = 'user' AND removed > ?2").bind(lic.lic, yearAgo).first();
+  if ((moves?.n || 0) > Number(env.TRANSFERS_PER_YEAR ?? 2)) return fail('device_limit', 403);
+  await env.DB.prepare('INSERT INTO devices (lic, device, plat, ver, activated, last_seen) VALUES (?1, ?2, ?3, ?4, ?5, ?5)').bind(lic.lic, dev, plat, String(body.ver || ''), now()).run();
+  return json({ token: await issueToken(env, lic, dev, plat) });
+}
+
+/* Token -> license + active device, or an error response. */
+async function fromToken(env, token) {
+  const p = await readToken(env, token);
+  if (!p) return { err: fail('bad_token', 401) };
+  const lic = await env.DB.prepare('SELECT * FROM licenses WHERE lic = ?1').bind(p.lic).first();
+  if (!lic || lic.app !== p.app) return { err: fail('revoked', 403) };
+  const dev = await env.DB.prepare('SELECT * FROM devices WHERE lic = ?1 AND device = ?2 ORDER BY id DESC LIMIT 1').bind(p.lic, p.dev).first();
+  return { p, lic, dev };
+}
+const bearer = req => (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+
+async function currentPack(env, app) {
+  const ver = await env.PACKS.get('current:' + app);
+  if (!ver) return null;
+  const meta = await env.PACKS.get(`meta:${app}:${ver}`, 'json');
+  const rest = await env.PACKS.get(`pack:${app}:${ver}`, 'arrayBuffer');
+  if (!meta || !rest) return null;
+  return { ver, meta, rest: new Uint8Array(rest) };
+}
+
+async function pack(req, env) {
+  const t = await fromToken(env, bearer(req));
+  if (t.err) return t.err;
+  if (!t.dev || t.dev.removed) return fail('device_removed', 403);
+  if (!(await stillValid(env, t.lic))) return fail('revoked', 403);
+  const pk = await currentPack(env, t.lic.app);
+  if (!pk) return fail('server', 503);
+  const gz = gzipWithPrefix(`{"lic":${JSON.stringify(t.lic.lic)},`, pk.rest, pk.meta.crc, pk.meta.len);
+  const sealed = await sealPack(await contentKey(env, t.lic.app, t.lic.lic), t.lic.lic, gz);
+  await env.DB.prepare('UPDATE devices SET last_seen = ?2 WHERE id = ?1').bind(t.dev.id, now()).run();
+  return new Response(sealed, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(sealed.length), 'Cache-Control': 'no-store', ...CORS } });
+}
+
+async function check(req, env) {
+  const body = await readJson(req);
+  const t = await fromToken(env, body.token);
+  if (t.err) return t.err;
+  if (!(await stillValid(env, t.lic))) return fail('revoked', 403);
+  if (!t.dev || t.dev.removed) return fail('device_removed', 403);
+  await env.DB.prepare('UPDATE devices SET last_seen = ?2 WHERE id = ?1').bind(t.dev.id, now()).run();
+  return json({ status: 'active', current: (await env.PACKS.get('current:' + t.lic.app)) || null });
+}
+
+async function deactivate(req, env) {
+  const body = await readJson(req);
+  const t = await fromToken(env, body.token);
+  if (t.err) return t.err;
+  if (t.dev && !t.dev.removed) await env.DB.prepare("UPDATE devices SET removed = ?2, removed_by = 'user' WHERE id = ?1").bind(t.dev.id, now()).run();
+  return json({ ok: true });
+}
+
+/* ---- Polar webhooks: purchase record + refunds ---- */
+async function webhook(req, env) {
+  const raw = await req.text();
+  if (!(await verifyWebhook(env, req, raw))) return new Response('bad signature', { status: 403 });
+  let ev; try { ev = JSON.parse(raw); } catch { return new Response('bad json', { status: 400 }); }
+  const id = req.headers.get('webhook-id');
+  const seen = await env.DB.prepare('INSERT OR IGNORE INTO events (id, type, received) VALUES (?1, ?2, ?3) RETURNING id').bind(id, ev.type || '', now()).first();
+  if (!seen) return new Response('duplicate', { status: 202 });
+  const d = ev.data || {};
+  if (ev.type === 'order.paid' || (ev.type === 'order.updated' && d.status === 'paid')) {
+    const email = d.customer?.email || d.customer_email || null;
+    const product = d.product?.name || (d.items || []).map(i => i.label).join(' + ') || null;
+    await env.DB.prepare('INSERT OR IGNORE INTO orders (id, created, email, product, amount, currency, status, raw) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)')
+      .bind(d.id, d.created_at || now(), email, product, d.total_amount ?? d.amount ?? null, d.currency || null, 'paid', raw.slice(0, 20000)).run();
+  } else if (ev.type === 'order.refunded') {
+    await env.DB.prepare('UPDATE orders SET status = ?2 WHERE id = ?1').bind(d.id, d.status || 'refunded').run();
+  } else if (ev.type === 'benefit_grant.revoked') {
+    const keyId = d.properties?.license_key_id;
+    if (keyId) await env.DB.prepare("UPDATE licenses SET status = 'revoked', note = trim(coalesce(note,'') || ' grant revoked ' || ?2) WHERE polar_key_id = ?1").bind(keyId, now()).run();
+  }
+  return new Response('ok', { status: 202 });
+}
+
+/* ---- Admin API (Bearer ADMIN_TOKEN). Put /admin behind Cloudflare Access as well when possible. ---- */
+async function admin(req, env, url) {
+  if (url.pathname === '/admin' || url.pathname === '/admin/') {
+    return new Response(adminPage(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" } });
+  }
+  if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 24 || !sameText(bearer(req), env.ADMIN_TOKEN)) return json({ error: 'forbidden' }, 403);
+  const body = req.method === 'POST' ? await readJson(req) : {};
+  const route = url.pathname.replace(/^\/admin\/api\//, '');
+  if (route === 'find') {
+    const q = String(url.searchParams.get('q') || '').trim();
+    if (q.length < 3) return json({ licenses: [] });
+    const like = '%' + q + '%';
+    const lics = (await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1 OR lic = ?3 OR email LIKE ?2 OR buyer LIKE ?2 OR note LIKE ?2 ORDER BY created DESC LIMIT 50').bind(q.toUpperCase(), like, q).all()).results || [];
+    for (const l of lics) l.devices = (await env.DB.prepare('SELECT * FROM devices WHERE lic = ?1 ORDER BY id').bind(l.lic).all()).results || [];
+    const orders = (await env.DB.prepare('SELECT id, created, email, product, amount, currency, status FROM orders WHERE email LIKE ?1 OR id = ?2 ORDER BY created DESC LIMIT 20').bind(like, q).all()).results || [];
+    return json({ licenses: lics, orders });
+  }
+  if (route === 'issue' && req.method === 'POST') {
+    const app = String(body.app || '');
+    if (!apps(env)[app]) return json({ error: 'unknown app' }, 400);
+    const code = manualCode(), lic = 'L' + randomId(9);
+    await env.DB.prepare("INSERT INTO licenses (lic, code, app, source, status, buyer, email, note, created) VALUES (?1, ?2, ?3, 'manual', 'active', ?4, ?5, ?6, ?7)")
+      .bind(lic, code, app, String(body.buyer || '').slice(0, 120), String(body.email || '').slice(0, 200) || null, String(body.note || '').slice(0, 500), now()).run();
+    return json({ code, lic, app });
+  }
+  if (route === 'free' && req.method === 'POST') {
+    const r = await env.DB.prepare("UPDATE devices SET removed = ?3, removed_by = 'admin' WHERE lic = ?1 AND removed IS NULL AND (?2 = '' OR plat = ?2 OR device = ?2)").bind(String(body.lic || ''), String(body.plat || body.device || ''), now()).run();
+    return json({ freed: r.meta?.changes ?? 0 });
+  }
+  if ((route === 'revoke' || route === 'restore') && req.method === 'POST') {
+    const st = route === 'revoke' ? 'revoked' : 'active';
+    const r = await env.DB.prepare("UPDATE licenses SET status = ?2, note = trim(coalesce(note,'') || ' ' || ?3), polar_checked = NULL WHERE lic = ?1").bind(String(body.lic || ''), st, `${route} ${now()} ${String(body.reason || '').slice(0, 200)}`).run();
+    return json({ changed: r.meta?.changes ?? 0 });
+  }
+  if (route === 'stats') {
+    const a = await env.DB.prepare("SELECT app, source, status, count(*) AS n FROM licenses GROUP BY app, source, status").all();
+    const d = await env.DB.prepare("SELECT plat, count(*) AS n FROM devices WHERE removed IS NULL GROUP BY plat").all();
+    const packs = {};
+    for (const id of Object.keys(apps(env))) packs[id] = (await env.PACKS.get('current:' + id)) || null;
+    return json({ licenses: a.results, devices: d.results, packs });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+    try {
+      if (url.pathname === '/api/health') return json({ ok: true, apps: Object.keys(apps(env)) });
+      await ensureSchema(env);
+      if (url.pathname === '/api/activate' && req.method === 'POST') return await activate(req, env);
+      if (url.pathname === '/api/pack' && req.method === 'GET') return await pack(req, env);
+      if (url.pathname === '/api/check' && req.method === 'POST') return await check(req, env);
+      if (url.pathname === '/api/deactivate' && req.method === 'POST') return await deactivate(req, env);
+      if (url.pathname === '/webhook/polar' && req.method === 'POST') return await webhook(req, env);
+      if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return await admin(req, env, url);
+      return fail('not_found', 404);
+    } catch (e) {
+      console.log('error', url.pathname, String(e && e.stack || e));
+      return fail('server', 500);
+    }
+  }
+};

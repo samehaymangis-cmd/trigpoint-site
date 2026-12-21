@@ -1,0 +1,35 @@
+# Trigpoint license server. Not deployed yet: the ids and secrets below are filled in at setup
+# (see license/README_AR.md). Deploy from this folder:  npx wrangler deploy
+name = "trigpoint-license"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+routes = [
+  { pattern = "license.trigpointstudio.com", custom_domain = true }
+]
+
+[vars]
+POLAR_API = "https://api.polar.sh"            # sandbox for tests: https://sandbox-api.polar.sh
+POLAR_ORG_ID = ""                             # Polar > Settings > Identifiers
+TRANSFERS_PER_YEAR = "2"
+POLAR_RECHECK_HOURS = "24"
+ACTIVATE_PER_HOUR = "20"
+# One entry per app id (the appId inside each app). "benefits" = the Polar License Key benefit id(s)
+# that unlock that app (one benefit per app, attached to the app's own product and to the bundles).
+APPS = '{"baseline-pmp":{"benefits":[]},"waypoint107":{"benefits":[]},"benchmarkgisp":{"benefits":[]}}'
+
+# Secrets (npx wrangler secret put NAME), never in this file:
+#   SERVER_KEY_JWK        private ECDSA P-256 key whose public half is in the app (serverKeyJwk)
+#   PACK_SECRET           random, makes each license's content key
+#   POLAR_TOKEN           Polar organization access token, scope license_keys:write
+#   POLAR_WEBHOOK_SECRET  whsec_... from the Polar webhook endpoint
+#   ADMIN_TOKEN           long random password for /admin
+
+[[d1_databases]]
+binding = "DB"
+database_name = "trigpoint-license"
+database_id = "FILL-AT-SETUP"
+
+[[kv_namespaces]]
+binding = "PACKS"
+id = "FILL-AT-SETUP"

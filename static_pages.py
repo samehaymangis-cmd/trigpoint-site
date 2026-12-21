@@ -235,7 +235,8 @@ def pricing_page(l, pr):
         if n == 3:
             after = round(total * (1 - off / 100), 2)
             bx.append(f'<div class="box"><b>{esc(t[key])}</b><div class="big"><del>{money(total)}</del>'
-                      f'<span data-usd="{after:g}">{money(after)}</span></div><div class="price-loc" data-loc="{after:g}"></div><p>{offtxt}</p></div>')
+                      f'<span data-usd="{after:g}">{money(after)}</span></div><div class="price-loc" data-loc="{after:g}"></div><p>{offtxt}</p>'
+                      f'<a class="button button-lime" data-pay="bundle3" rel="noopener" target="_blank">{esc(t["payOnline"])}</a></div>')
         else:
             bx.append(f'<div class="box"><b>{esc(t[key])}</b><div class="big">{offtxt}</div></div>')
     disc = ''.join(f'<div class="box"><b>{esc(a)}</b><div class="big">{esc(b)}</div><p>{esc(c)}</p></div>' for a, b, c in t['disc'])

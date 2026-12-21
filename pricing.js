@@ -4,9 +4,16 @@
    in the browser; attribution is shown under the prices as its terms require. If the rates cannot
    be loaded, the page simply shows US dollars. */
 
-/* Online payment links, one per app, added later. Leave an app out (or empty) to hide its button.
-   Example: 'waypoint107':'https://pay.example.com/...'  */
+/* Online payment links (Polar checkout links). An empty value keeps that button hidden, so the
+   page looks exactly as today until a link is pasted here. Only https links are used.
+   Polar: Products > the product > Checkout link (one per app, one for the 3-app bundle).
+   After paying, Polar shows the buyer a license key; the app's Activate screen takes that key
+   and the license server (license/ folder) unlocks the full version on its own. */
 const PAY_LINKS={
+  'waypoint107':'',
+  'benchmark-gisp':'',
+  'baseline-pmp':'',
+  'bundle3':''
 };
 
 (function(){

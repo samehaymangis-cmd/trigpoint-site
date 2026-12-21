@@ -42,6 +42,7 @@
 
 # Build-only files: not part of the website, so don't serve them (security hardening, 20 Dec 2026)
 /counter/*        /404  302
+/license/*        /404  302
 /scripts/*        /404  302
 /pages_src/*      /404  302
 /i18n/src/*       /404  302
