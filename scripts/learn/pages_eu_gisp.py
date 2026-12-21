@@ -7,9 +7,9 @@ LANGS = ('fr', 'de', 'es')
 
 # ---------------- GISP exam guide ----------------
 WN = {
- 'fr': ['Fondements conceptuels', 'Fondamentaux des données géospatiales', 'Cartographie et visualisation', 'Acquisition des données', 'Manipulation des données', 'Méthodes d’analyse', 'Conception et gestion de bases de données', 'Développement d’applications', 'Conception et gestion des systèmes', 'Pratique professionnelle'],
- 'de': ['Konzeptionelle Grundlagen', 'Grundlagen raumbezogener Daten', 'Kartografie und Visualisierung', 'Datenerfassung', 'Datenbearbeitung', 'Analysemethoden', 'Datenbankentwurf und -verwaltung', 'Anwendungsentwicklung', 'Systementwurf und -management', 'Berufspraxis'],
- 'es': ['Fundamentos conceptuales', 'Fundamentos de datos geoespaciales', 'Cartografía y visualización', 'Adquisición de datos', 'Manipulación de datos', 'Métodos analíticos', 'Diseño y gestión de bases de datos', 'Desarrollo de aplicaciones', 'Diseño y gestión de sistemas', 'Práctica profesional'],
+ 'fr': ['Fondements conceptuels', 'Fondamentaux des données géospatiales', 'Cartographie et visualisation', 'Acquisition des données', 'Manipulation des données', 'Méthodes d’analyse', 'Conception et gestion des bases de données et des systèmes', 'Développement d’applications', 'Technologies géospatiales appliquées', 'Pratique professionnelle'],
+ 'de': ['Konzeptionelle Grundlagen', 'Grundlagen raumbezogener Daten', 'Kartografie und Visualisierung', 'Datenerfassung', 'Datenbearbeitung', 'Analysemethoden', 'Datenbank- und Systementwurf und -management', 'Anwendungsentwicklung', 'Angewandte Geotechnologien', 'Berufspraxis'],
+ 'es': ['Fundamentos conceptuales', 'Fundamentos de datos geoespaciales', 'Cartografía y visualización', 'Adquisición de datos', 'Manipulación de datos', 'Métodos analíticos', 'Diseño y gestión de bases de datos y sistemas', 'Desarrollo de aplicaciones', 'Tecnologías geoespaciales aplicadas', 'Práctica profesional'],
 }
 TH = {'fr': ('Domaine', 'Poids'), 'de': ('Wissensgebiet', 'Gewicht'), 'es': ('Área', 'Peso')}
 PCT = {'fr': ' %', 'de': ' %', 'es': ' %'}
@@ -20,7 +20,7 @@ def wtable(l):
 
 QZ = {
 'fr': [Q('Combien de questions notées compte l’examen GISCI ?', ['60', '100', '150', '160'], 1, '100 questions notées plus jusqu’à 60 questions test non notées, en 4 heures.'),
-       Q('Quel domaine a le poids le plus élevé ?', ['Méthodes d’analyse', 'Fondamentaux des données géospatiales', 'Cartographie et visualisation', 'Pratique professionnelle'], 1, 'Les fondamentaux des données géospatiales pèsent 15 % ; les trois suivants 11 % chacun.'),
+       Q('Quel domaine a le poids le plus élevé ?', ['Méthodes d’analyse', 'Fondamentaux des données géospatiales', 'Cartographie et visualisation', 'Pratique professionnelle'], 1, 'Dans le référentiel 2026, les fondamentaux des données géospatiales pèsent 14 % ; la manipulation des données et les méthodes d’analyse suivent avec 12 % chacune.'),
        Q('Quelle est la largeur d’un fuseau UTM en longitude ?', ['3°', '6°', '10°', '15°'], 1, 'Les 60 fuseaux UTM font chacun 6° de longitude.'),
        Q('Quel est le code EPSG des coordonnées géographiques WGS 84 ?', ['3857', '4326', '32638', '4269'], 1, 'EPSG:4326 correspond à WGS 84 latitude/longitude ; 3857 est Web Mercator.'),
        Q('Un raster à cellules de 30 m couvre 3 km × 3 km. Combien de cellules ?', ['1 000', '9 000', '10 000', '90 000'], 2, '3 000 ÷ 30 = 100 cellules par côté, donc 100 × 100 = 10 000.'),
@@ -28,7 +28,7 @@ QZ = {
        Q('Sur une carte au 1:50 000, 2 cm sur la carte valent…', ['100 m', '500 m', '1 km', '10 km'], 2, '2 cm × 50 000 = 100 000 cm = 1 km.'),
        Q('Vous échouez deux fois de suite. Que se passe-t-il ?', ['Vous repassez le lendemain', 'Vous sautez une session avant de vous réinscrire', 'Vous attendez deux ans', 'Vous refaites votre portfolio'], 1, 'Après deux échecs consécutifs, le GISCI impose de sauter une session d’examen.')],
 'de': [Q('Wie viele gewertete Fragen hat die GISCI-Prüfung?', ['60', '100', '150', '160'], 1, '100 gewertete Fragen plus bis zu 60 ungewertete Testfragen, in 4 Stunden.'),
-       Q('Welches Wissensgebiet hat das größte Gewicht?', ['Analysemethoden', 'Grundlagen raumbezogener Daten', 'Kartografie und Visualisierung', 'Berufspraxis'], 1, 'Grundlagen raumbezogener Daten zählen 15 %; die nächsten drei je 11 %.'),
+       Q('Welches Wissensgebiet hat das größte Gewicht?', ['Analysemethoden', 'Grundlagen raumbezogener Daten', 'Kartografie und Visualisierung', 'Berufspraxis'], 1, 'Im Blueprint 2026 zählen die Grundlagen raumbezogener Daten 14 %; Datenbearbeitung und Analysemethoden folgen mit je 12 %.'),
        Q('Wie breit ist eine UTM-Zone in Längengraden?', ['3°', '6°', '10°', '15°'], 1, 'Die 60 UTM-Zonen sind jeweils 6° Länge breit.'),
        Q('Welcher EPSG-Code steht für geografische WGS-84-Koordinaten?', ['3857', '4326', '32638', '4269'], 1, 'EPSG:4326 ist WGS 84 Breite/Länge; 3857 ist Web Mercator.'),
        Q('Ein Raster mit 30-m-Zellen deckt 3 km × 3 km ab. Wie viele Zellen sind das?', ['1.000', '9.000', '10.000', '90.000'], 2, '3.000 ÷ 30 = 100 Zellen pro Seite, also 100 × 100 = 10.000.'),
@@ -36,7 +36,7 @@ QZ = {
        Q('Auf einer Karte 1:50.000 entsprechen 2 cm auf der Karte…', ['100 m', '500 m', '1 km', '10 km'], 2, '2 cm × 50.000 = 100.000 cm = 1 km.'),
        Q('Sie fallen zweimal hintereinander durch. Was passiert?', ['Wiederholung am nächsten Tag', 'Sie setzen einen Prüfungstermin aus, bevor Sie sich neu anmelden', 'Sie warten zwei Jahre', 'Sie müssen das Portfolio neu machen'], 1, 'Nach zwei Fehlversuchen in Folge verlangt GISCI, einen Prüfungstermin auszusetzen.')],
 'es': [Q('¿Cuántas preguntas puntuables tiene el examen de GISCI?', ['60', '100', '150', '160'], 1, '100 preguntas puntuables más hasta 60 preguntas de prueba sin puntuar, en 4 horas.'),
-       Q('¿Qué área tiene el mayor peso?', ['Métodos analíticos', 'Fundamentos de datos geoespaciales', 'Cartografía y visualización', 'Práctica profesional'], 1, 'Fundamentos de datos geoespaciales pesa 15 %; las tres siguientes, 11 % cada una.'),
+       Q('¿Qué área tiene el mayor peso?', ['Métodos analíticos', 'Fundamentos de datos geoespaciales', 'Cartografía y visualización', 'Práctica profesional'], 1, 'En el temario 2026, fundamentos de datos geoespaciales pesa 14 %; manipulación de datos y métodos analíticos siguen con 12 % cada una.'),
        Q('¿Qué ancho tiene una zona UTM en longitud?', ['3°', '6°', '10°', '15°'], 1, 'Las 60 zonas UTM tienen 6° de longitud cada una.'),
        Q('¿Cuál es el código EPSG de las coordenadas geográficas WGS 84?', ['3857', '4326', '32638', '4269'], 1, 'EPSG:4326 es WGS 84 latitud/longitud; 3857 es Web Mercator.'),
        Q('Un ráster con celdas de 30 m cubre 3 km × 3 km. ¿Cuántas celdas son?', ['1.000', '9.000', '10.000', '90.000'], 2, '3.000 ÷ 30 = 100 celdas por lado, así que 100 × 100 = 10.000.'),
@@ -52,10 +52,10 @@ GUIDE = {
 <li><b>Format :</b> sur ordinateur, surveillé par Pearson VUE.</li><li><b>Frais :</b> 250 USD par tentative, le même prix dans tous les pays, non remboursables.</li><li><b>Réussite :</b> score pondéré de 73. Le résultat est réussite ou échec ; en cas d’échec, vous recevez un rapport par domaine.</li>
 <li><b>Sessions :</b> deux fois par an, en juin et en décembre. La prochaine a lieu du 5 au 13 juin 2027 ; les inscriptions ouvrent le 1er février 2027.</li>
 <li><b>Nouvelle tentative :</b> à la session suivante ; après deux échecs de suite, il faut sauter une session.</li></ul>
-<h2>Domaines et poids</h2>{wtable('fr')}
-<p>Les fondamentaux des données géospatiales pèsent à eux seuls 15 % : systèmes de coordonnées, datums, projections, modèles de données et précision.</p>
+<h2>Domaines et poids (référentiel 2026)</h2>{wtable('fr')}
+<p>Dès la session de juin 2027, tous les examens suivent le référentiel 2026 ; celui de 2019 s’est arrêté en décembre 2026. Les fondamentaux des données géospatiales sont le plus gros domaine, avec 14 % : systèmes de coordonnées, datums, projections, modèles de données et précision. Le nouveau domaine des technologies géospatiales appliquées (8 %) couvre le SIG dans le cloud et la GeoAI.</p>
 <h2>Le portfolio</h2>
-<p>Il faut <b>150 points</b> : au moins 30 pour la formation, 60 pour l’expérience professionnelle et 8 pour les contributions à la profession, plus 52 dans n’importe quelle catégorie. L’expérience doit couvrir au moins quatre ans. Après l’examen, vous avez six ans pour compléter le portfolio.</p>
+<p>Il faut <b>150 points</b> : au moins 30 pour la formation, 60 pour l’expérience professionnelle et 8 pour les contributions à la profession, plus 52 dans n’importe quelle catégorie. L’expérience doit couvrir au moins quatre ans. Vous avez jusqu’à six ans pour terminer la certification, à compter de votre première étape : dépôt du portfolio ou examen, selon ce qui vient en premier.</p>
 <h2>Vérification rapide</h2><p>Huit questions sur les thèmes de l’examen. Testez les questions UTM et datum avec notre outil gratuit <a href="/fr/tools/geoconvert">GeoConvert</a>.</p>
 {{{{QUIZ:main}}}}
 <h2>Un plan de révision efficace</h2>
@@ -69,10 +69,10 @@ GUIDE = {
 <li><b>Form:</b> am Computer, beaufsichtigt von Pearson VUE.</li><li><b>Gebühr:</b> 250 USD pro Versuch, in jedem Land gleich, nicht erstattungsfähig.</li><li><b>Bestehensgrenze:</b> skalierter Wert von 73. Ergebnis nur bestanden oder nicht bestanden; bei Nichtbestehen gibt es einen Bericht pro Wissensgebiet.</li>
 <li><b>Termine:</b> zweimal im Jahr, im Juni und Dezember. Der nächste ist vom 5. bis 13. Juni 2027; die Anmeldung öffnet am 1. Februar 2027.</li>
 <li><b>Wiederholung:</b> zum nächsten Termin; nach zwei Fehlversuchen in Folge einen Termin aussetzen.</li></ul>
-<h2>Wissensgebiete und Gewichtung</h2>{wtable('de')}
-<p>Allein die Grundlagen raumbezogener Daten machen 15 % aus: Koordinatensysteme, Datums, Projektionen, Datenmodelle und Genauigkeit.</p>
+<h2>Wissensgebiete und Gewichtung (Blueprint 2026)</h2>{wtable('de')}
+<p>Ab dem Termin im Juni 2027 folgt jede Prüfung dem Blueprint 2026; der Blueprint 2019 endete mit Dezember 2026. Die Grundlagen raumbezogener Daten sind mit 14 % das größte Gebiet: Koordinatensysteme, Datums, Projektionen, Datenmodelle und Genauigkeit. Das neue Gebiet Angewandte Geotechnologien (8 %) umfasst Cloud-GIS und GeoAI.</p>
 <h2>Das Portfolio</h2>
-<p>Sie brauchen <b>150 Punkte</b>: mindestens 30 für Ausbildung, 60 für Berufserfahrung und 8 für Beiträge zum Berufsstand, dazu 52 aus beliebigen Kategorien. Die Erfahrung muss mindestens vier Jahre umfassen. Nach bestandener Prüfung haben Sie sechs Jahre, um das Portfolio abzuschließen.</p>
+<p>Sie brauchen <b>150 Punkte</b>: mindestens 30 für Ausbildung, 60 für Berufserfahrung und 8 für Beiträge zum Berufsstand, dazu 52 aus beliebigen Kategorien. Die Erfahrung muss mindestens vier Jahre umfassen. Für die gesamte Zertifizierung haben Sie bis zu sechs Jahre ab Ihrem ersten Schritt: Portfolio-Einreichung oder Prüfung, je nachdem, was zuerst kommt.</p>
 <h2>Kurzer Wissenstest</h2><p>Acht Fragen zu den Prüfungsthemen. Probieren Sie die UTM- und Datum-Fragen mit unserem kostenlosen Werkzeug <a href="/de/tools/geoconvert">GeoConvert</a> aus.</p>
 {{{{QUIZ:main}}}}
 <h2>Ein Lernplan, der funktioniert</h2>
@@ -86,10 +86,10 @@ GUIDE = {
 <li><b>Formato:</b> por ordenador, supervisado por Pearson VUE.</li><li><b>Tasa:</b> 250 USD por intento, igual en todos los países, no reembolsable.</li><li><b>Aprobado:</b> puntuación escalada de 73. El resultado es solo apto o no apto; si no aprueba, recibe un informe por área.</li>
 <li><b>Convocatorias:</b> dos al año, en junio y diciembre. La próxima es del 5 al 13 de junio de 2027; la inscripción abre el 1 de febrero de 2027.</li>
 <li><b>Repetición:</b> en la convocatoria siguiente; tras dos suspensos seguidos, hay que saltarse una.</li></ul>
-<h2>Áreas y pesos</h2>{wtable('es')}
-<p>Solo los fundamentos de datos geoespaciales pesan 15 %: sistemas de coordenadas, datums, proyecciones, modelos de datos y precisión.</p>
+<h2>Áreas y pesos (temario 2026)</h2>{wtable('es')}
+<p>Desde la convocatoria de junio de 2027 todos los exámenes siguen el temario 2026; el de 2019 terminó en diciembre de 2026. Los fundamentos de datos geoespaciales son el área más grande, con 14 %: sistemas de coordenadas, datums, proyecciones, modelos de datos y precisión. La nueva área de tecnologías geoespaciales aplicadas (8 %) cubre el SIG en la nube y la GeoAI.</p>
 <h2>El portafolio</h2>
-<p>Necesita <b>150 puntos</b>: al menos 30 de formación, 60 de experiencia profesional y 8 de contribuciones a la profesión, más 52 de cualquier categoría. La experiencia debe ser de al menos cuatro años. Tras aprobar el examen tiene seis años para completar el portafolio.</p>
+<p>Necesita <b>150 puntos</b>: al menos 30 de formación, 60 de experiencia profesional y 8 de contribuciones a la profesión, más 52 de cualquier categoría. La experiencia debe ser de al menos cuatro años. Tiene hasta seis años para completar la certificación, contados desde su primer paso: presentar el portafolio o hacer el examen, lo que ocurra antes.</p>
 <h2>Comprobación rápida</h2><p>Ocho preguntas sobre los temas del examen. Pruebe las de UTM y datum con nuestra herramienta gratuita <a href="/es/tools/geoconvert">GeoConvert</a>.</p>
 {{{{QUIZ:main}}}}
 <h2>Un plan de estudio que funciona</h2>

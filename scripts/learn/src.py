@@ -18,3 +18,4 @@ PMI_ECO = ('PMI — New PMP Examination Content Outline 2026 (PDF)', 'https://ww
 GISCI_ECM = ('GISCI — Exam Candidate Manual, updated August 2026 (PDF)', 'https://www.gisci.org/Portals/0/Instructions/Exam%20Candidate%20Manual.pdf')
 GISCI_INFO = ('GISCI — Exam Candidate Information', 'https://www.gisci.org/Want-to-be-a-GISP/The-Exam/Exam-Candidate-Information')
 GISCI_PORT = ('GISCI — Portfolio', 'https://www.gisci.org/Want-to-be-a-GISP/Portfolio')
+GISCI_APM = ('GISCI — Applicant Procedures Manual, May 2025 (PDF)', 'https://www.gisci.org/Portals/0/Instructions/Applicant%20Procedures%20Manual%20Web.pdf')
