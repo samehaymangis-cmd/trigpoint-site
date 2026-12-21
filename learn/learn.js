@@ -40,13 +40,19 @@ if(evm){
   const run=()=>{
     const BAC=v('bac'),PV=v('pv'),EV=v('ev'),AC=v('ac');
     if(![BAC,PV,EV,AC].every(Number.isFinite)||BAC<=0)return clearResults(evm);
-    const CV=EV-AC,SV=EV-PV,CPI=EV/AC,SPI=EV/PV,EAC=BAC/CPI,ETC=EAC-AC,VAC=BAC-EAC,TCPI=BAC>AC?(BAC-EV)/(BAC-AC):NaN;
+    /* No division by zero: with AC = 0 there is no CPI, so no CPI-based forecast (EAC, ETC, VAC). */
+    const CV=EV-AC,SV=EV-PV,CPI=AC>0?EV/AC:NaN,SPI=PV>0?EV/PV:NaN,EAC=Number.isFinite(CPI)&&CPI>0?BAC/CPI:NaN,ETC=EAC-AC,VAC=BAC-EAC,TCPI=BAC>AC?(BAC-EV)/(BAC-AC):NaN;
     const set=(k,x,d,good)=>{const el=$('[data-o="'+k+'"]',evm);if(!el)return;el.textContent=fmt(x,d);el.className=Number.isFinite(x)?(good===undefined?'':(good?'good':'bad')):''};
     set('cv',CV,2,CV>=0);set('sv',SV,2,SV>=0);set('cpi',CPI,3,CPI>=1);set('spi',SPI,3,SPI>=1);
     set('eac',EAC,2);set('etc',ETC,2);set('vac',VAC,2,VAC>=0);set('tcpi',TCPI,3,TCPI<=1);
     const s=$('[data-o="say"]',evm);
-    if(s)s.textContent="";
-    if(s&&Number.isFinite(CPI)&&Number.isFinite(SPI))s.textContent=(CPI>=1?T.under:T.over)+' '+(SPI>=1?T.ahead:T.behind);
+    if(s){
+      const notes=[];
+      if(Number.isFinite(CPI)&&Number.isFinite(SPI))notes.push((CPI>=1?T.under:T.over)+' '+(SPI>=1?T.ahead:T.behind));
+      if(!(AC>0))notes.push(T.noAC||'');else if(!(CPI>0))notes.push(T.noEV||'');
+      if(!(PV>0))notes.push(T.noPV||'');
+      s.textContent=notes.filter(Boolean).join(' ');
+    }
   };
   $$('input',evm).forEach(i=>i.addEventListener('input',run));run();
 }

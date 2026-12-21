@@ -44,6 +44,19 @@ UI = {
             js=_js('{r} de {n}', 'Muy bien, está listo para el siguiente paso', 'Lea las explicaciones e inténtelo de nuevo', 'Por debajo del presupuesto', 'Por encima del presupuesto', 'y adelantado al cronograma.', 'y atrasado respecto al cronograma.', 'Introduzca al menos 3 puntos', 'Área {a} m² · perímetro {p} m')),
 }
 
+# EVM calculator: why some results are not available (added 2026-12-21)
+EVM_NA = {
+ 'ar': ('CPI وEAC وETC وVAC غير متاحة لأن التكلفة الفعلية (AC) صفر.', 'EAC وETC وVAC غير متاحة لأن القيمة المكتسبة (EV) صفر.', 'SPI غير متاح لأن القيمة المخططة (PV) صفر.'),
+ 'en': ('CPI, EAC, ETC and VAC are not available because actual cost (AC) is zero.', 'EAC, ETC and VAC are not available because earned value (EV) is zero.', 'SPI is not available because planned value (PV) is zero.'),
+ 'ur': ('CPI، EAC، ETC اور VAC دستیاب نہیں کیونکہ اصل لاگت (AC) صفر ہے۔', 'EAC، ETC اور VAC دستیاب نہیں کیونکہ حاصل شدہ قدر (EV) صفر ہے۔', 'SPI دستیاب نہیں کیونکہ منصوبہ بند قدر (PV) صفر ہے۔'),
+ 'tr': ('Gerçekleşen maliyet (AC) sıfır olduğu için CPI, EAC, ETC ve VAC hesaplanamaz.', 'Kazanılmış değer (EV) sıfır olduğu için EAC, ETC ve VAC hesaplanamaz.', 'Planlanan değer (PV) sıfır olduğu için SPI hesaplanamaz.'),
+ 'fr': ('CPI, EAC, ETC et VAC ne sont pas disponibles car le coût réel (AC) est nul.', 'EAC, ETC et VAC ne sont pas disponibles car la valeur acquise (EV) est nulle.', 'Le SPI n’est pas disponible car la valeur planifiée (PV) est nulle.'),
+ 'de': ('CPI, EAC, ETC und VAC sind nicht verfügbar, weil die Istkosten (AC) null sind.', 'EAC, ETC und VAC sind nicht verfügbar, weil der Fertigstellungswert (EV) null ist.', 'Der SPI ist nicht verfügbar, weil der Planwert (PV) null ist.'),
+ 'es': ('CPI, EAC, ETC y VAC no están disponibles porque el costo real (AC) es cero.', 'EAC, ETC y VAC no están disponibles porque el valor ganado (EV) es cero.', 'El SPI no está disponible porque el valor planificado (PV) es cero.'),
+}
+for _l, (_ac, _ev, _pv) in EVM_NA.items():
+    UI[_l]['js'].update(noAC=_ac, noEV=_ev, noPV=_pv)
+
 def _t(kicker, title, lead, points, button):
     return dict(kicker=kicker, title=title, lead=lead, points=points, button=button)
 
