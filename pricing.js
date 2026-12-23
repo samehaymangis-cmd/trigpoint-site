@@ -48,6 +48,11 @@ function load(){
 const today=new Date().toISOString().slice(0,10);
 document.querySelectorAll('[data-until]').forEach(el=>{if(today>el.dataset.until){el.remove();return}
   el.querySelectorAll('[data-date]').forEach(s=>{try{s.textContent=new Intl.DateTimeFormat(loc,{dateStyle:'long',timeZone:'UTC'}).format(new Date(s.dataset.date+'T00:00:00Z'))}catch(e){}})});
+/* a discount code the visitor typed earlier on the site or came with (?code=), kept 30 days: added to the WhatsApp message */
+let promoCode='';try{const u=new URLSearchParams(location.search);promoCode=(u.get('code')||u.get('ref')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40);
+ if(promoCode)localStorage.setItem('tp-code',JSON.stringify({c:promoCode,t:Date.now()}));else{const v=JSON.parse(localStorage.getItem('tp-code')||'null');if(v&&v.c&&Date.now()-v.t<30*864e5)promoCode=v.c}}catch(e){}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="wa.me/"]');if(!a||!promoCode)return;try{const u=new URL(a.href);const t=u.searchParams.get('text')||'';if(t.includes(promoCode))return;
+ a.href=u.origin+u.pathname+'?text='+encodeURIComponent((t?t+'\n':'')+({ar:'كود الخصم',ur:'ڈسکاؤنٹ کوڈ',tr:'İndirim kodu',fr:'Code promo',de:'Rabattcode',es:'Código de descuento'}[document.documentElement.lang.slice(0,2)]||'Discount code')+': '+promoCode)}catch(e){}},true);
 /* payment links (empty for now: buttons stay hidden) */
 document.querySelectorAll('[data-pay]').forEach(a=>{const u=PAY_LINKS[a.dataset.pay];if(u&&/^https:\/\//.test(u))a.href=u});
 /* Egypt: show the EGP line on each card and move the "Paying from Egypt" block up for visitors in Egypt

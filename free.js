@@ -98,7 +98,9 @@ if (FREE_MODE) {
         const live = co && Date.now() < new Date(co.until + 'T23:59:59+03:00').getTime();
         const usd = v => '$' + (Number.isInteger(v) ? v : v.toFixed(2));
         const pr = `<p class="fv-price"><span>${text('fvPriceL')}</span> <b dir="ltr">${usd(app.base)}</b> <small>USD · ${text('fvOnce')}</small> <a href="${assetUrl('pricing.html')}">${text('fvAll')} <span aria-hidden="true">↗</span></a>` +
-          (live ? `<span class="fv-launch">${text('fvLaunch').replace('{p}', String(co.price)).replace('{d}', co.until)} <code dir="ltr">${co.code}</code></span>` : '') + `</p>`;
+          (live ? `<span class="fv-launch">${text('fvLaunch').replace('{p}', String(co.price)).replace('{d}', co.until)} <code dir="ltr">${co.code}</code></span>` : '') +
+          /* the site's launch code, when the app has no bigger launch price of its own */
+          (!live && typeof SITE_CODE !== 'undefined' && codeLive(SITE_CODE.until) ? `<span class="fv-launch">${text('siteCodeLine').replace('{p}', SITE_CODE.pct)} <code dir="ltr">${SITE_CODE.code}</code><br>${text('siteCodeFree')}</span>` : '') + `</p>`;
         (main.querySelector('.fv-note') || main.querySelector('.product-facts'))?.insertAdjacentHTML(main.querySelector('.fv-note') ? 'beforebegin' : 'afterend', pr);
       }
     }
@@ -116,7 +118,8 @@ if (FREE_MODE) {
 
   /* ---- home: full-version band + free-tools teaser instead of bundle prices ---- */
   function fvHTML() {
-    return `<div class="fv-card"><div><span class="section-kicker">${text('fvKicker')}</span><h2>${text('fvTitle')}</h2><p>${text('fvText')}</p></div><div class="fv-actions"><button type="button" class="button button-lime" data-open-assistant="1">${text('fvCta')} <span>→</span></button><a class="button button-outline-light" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${text('fvWa')} <span>↗</span></a></div></div>`;
+    const sc = typeof SITE_CODE !== 'undefined' && codeLive(SITE_CODE.until) ? `<p class="fv-launch">${text('siteCodeLine').replace('{p}', SITE_CODE.pct)} <code dir="ltr">${SITE_CODE.code}</code><br>${text('siteCodeFree')}</p>` : '';
+    return `<div class="fv-card"><div><span class="section-kicker">${text('fvKicker')}</span><h2>${text('fvTitle')}</h2><p>${text('fvText')}</p>${sc}</div><div class="fv-actions"><button type="button" class="button button-lime" data-open-assistant="1">${text('fvCta')} <span>→</span></button><a class="button button-outline-light" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">${text('fvWa')} <span>↗</span></a></div></div>`;
   }
   function teaserHTML() {
     const pick = (window.FREE_TOOLS || []).filter(t => t.featured).slice(0, 4);
