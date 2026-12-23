@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6e7f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="/admin/manifest.webmanifest">
+<link rel="icon" href="/admin/icon-192.png">
+<link rel="apple-touch-icon" href="/admin/icon-192.png">
+<title>تفعيل Trigpoint</title>
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#12201f;--mut:#5d6d6b;--line:#dbe3e2;--brand:#0b6e7f;--brand2:#e3f2f4;--ok:#1d7a4e;--bad:#b3261e;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1716;--card:#18211f;--ink:#e7efed;--mut:#9eb0ad;--line:#2a3735;--brand2:#14333a}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px}
+h2{font-size:17px;margin:0 0 10px}label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px;color:var(--mut)}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:150px;font-size:14px}
+.ltr{direction:ltr;text-align:left}.row{display:flex;gap:8px}.row>*{flex:1}
+button{font:inherit;border:0;border-radius:10px;padding:12px 16px;background:var(--brand);color:#fff;cursor:pointer}
+button.alt{background:var(--brand2);color:var(--ink)}button.bad{background:var(--bad)}button.sm{padding:7px 11px;font-size:14px}
+button:disabled{opacity:.5}
+.big{width:100%;margin-top:14px;font-size:17px;padding:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:var(--brand2);border-radius:99px;padding:4px 11px;font-size:13px;cursor:pointer;border:0;color:var(--ink)}
+.code{direction:ltr;font:700 21px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.5px;background:var(--brand2);border-radius:10px;padding:12px;text-align:center;margin:8px 0;user-select:all;word-break:break-all}
+.res{border:2px solid var(--brand)}.btns{display:flex;flex-wrap:wrap;gap:8px}.btns button{flex:1 1 140px}
+.muted{color:var(--mut);font-size:14px}.ok{color:var(--ok)}.err{color:var(--bad)}
+.item{border-top:1px solid var(--line);padding:9px 0;display:flex;gap:10px;align-items:flex-start}.item:first-child{border-top:0}
+.item .grow{flex:1;min-width:0}.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--brand2)}.tag.bad{background:#fde8e6;color:var(--bad)}
+.mono{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px 9px;font-size:13px;line-height:1.25}
+nav button b{display:block;font-size:15px}nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+.pin{font:700 26px/1 ui-monospace,monospace;letter-spacing:10px;text-align:center;direction:ltr}
+.lock{max-width:420px;margin:8vh auto 0}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
+dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.45)}
+[hidden]{display:none!important}
+@media (min-width:900px){nav{position:static;max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}body{padding-bottom:20px}}
+</style>
+</head>
+<body>
+<header><h1>تفعيل Trigpoint</h1><button id="lockBtn" hidden>قفل</button></header>
+
+<!-- lock screen -->
+<main id="lockView" hidden>
+  <section class="card lock" id="setup" hidden>
+    <h2>أول مرة على الجهاز ده</h2>
+    <p class="muted">الصق كلمة الإدارة (ADMIN_TOKEN) مرة واحدة، واختار رقم سري. الكلمة بتتحفظ مشفّرة على الجهاز ده بس، والرقم السري هو اللي يفتحها كل مرة.</p>
+    <label for="tok">كلمة الإدارة</label><input id="tok" type="password" class="ltr" autocomplete="off" spellcheck="false">
+    <label for="pin1">رقم سري جديد (6 أرقام أو أكتر)</label><input id="pin1" type="password" inputmode="numeric" class="pin" autocomplete="new-password">
+    <label for="pin2">اكتبه تاني</label><input id="pin2" type="password" inputmode="numeric" class="pin" autocomplete="new-password">
+    <button id="setupGo" class="big">احفظ وادخل</button><p id="setupMsg" class="err"></p>
+  </section>
+  <section class="card lock" id="unlock" hidden>
+    <h2>افتح الأداة</h2>
+    <label for="pin">الرقم السري</label><input id="pin" type="password" inputmode="numeric" class="pin" autocomplete="current-password">
+    <button id="unlockGo" class="big">فتح</button><p id="unlockMsg" class="err"></p>
+    <details><summary>نسيت الرقم السري؟</summary><p class="muted">امسح الكلمة المحفوظة من الجهاز ده وادخّلها تاني برقم جديد.</p><button class="alt sm" id="wipe">امسح من الجهاز ده</button></details>
+  </section>
+</main>
+
+<!-- app -->
+<main id="appView" hidden>
+  <section class="card" id="issueCard">
+    <h2 id="issueTitle"></h2>
+    <div id="priceChips" class="chips"></div>
+    <label for="buyer">اسم المشتري (بيظهر جوه التطبيق)</label><input id="buyer" autocomplete="off">
+    <label for="phone">رقم واتساب بكود الدولة</label><input id="phone" type="tel" class="ltr" placeholder="2010xxxxxxxx" autocomplete="off">
+    <div class="row"><div><label for="amount">المبلغ المدفوع</label><input id="amount" type="number" inputmode="decimal" step="0.01" min="0" class="ltr"></div>
+      <div><label for="currency">العملة</label><select id="currency"><option>EGP</option><option>USD</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option></select></div></div>
+    <label for="method">طريقة الدفع</label><select id="method"><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>بطاقة / Polar</option><option>كاش</option><option>هدية / تجربة</option><option>أخرى</option></select>
+    <details><summary>إيميل وملاحظة (اختياري)</summary>
+      <label for="email">إيميل المشتري</label><input id="email" type="email" class="ltr" autocomplete="off">
+      <label for="note">ملاحظة (رقم العملية مثلاً)</label><input id="note" autocomplete="off">
+    </details>
+    <button id="issue" class="big">اطلع كود التفعيل</button><p id="issueMsg" class="err"></p>
+  </section>
+
+  <section class="card res" id="resultCard" hidden>
+    <h2>جاهز للإرسال</h2>
+    <div id="codes"></div>
+    <label for="msg">الرسالة للمشتري (تقدر تعدّلها قبل الإرسال)</label><textarea id="msg"></textarea>
+    <div class="btns" style="margin-top:10px"><button id="sendWa">افتح واتساب بالرسالة</button><button class="alt" id="copyMsg">انسخ الرسالة</button><button class="alt" id="copyCode">انسخ الكود بس</button></div>
+    <p id="copied" class="ok muted"></p>
+    <button class="alt sm" id="newSale" style="margin-top:6px">بيعة جديدة</button>
+  </section>
+
+  <section class="card" id="recentCard">
+    <div class="row" style="align-items:center"><h2 style="margin:0">آخر المبيعات</h2><button class="alt sm" id="reload" style="flex:0 0 auto">تحديث</button></div>
+    <div id="recent" class="muted" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" id="searchCard" hidden>
+    <h2>بحث وإدارة</h2>
+    <div class="row"><input id="q" placeholder="رقم الموبايل، الكود، الاسم، أو الإيميل"><button id="find" style="flex:0 0 auto">بحث</button></div>
+    <div id="found" style="margin-top:10px"></div>
+  </section>
+  <section class="card" id="toolsCard" hidden>
+    <h2>تصدير وإحصائيات</h2>
+    <div class="btns"><button class="alt" id="export">نزّل كل المبيعات (Excel)</button><button class="alt" id="stats">إحصائيات</button></div>
+    <pre id="st" class="mono muted" style="white-space:pre-wrap"></pre>
+    <details><summary>رسالة المشتري (القالب)</summary>
+      <p class="muted">{name} الاسم، {app} التطبيق، {codes} الكود أو الأكواد. القالب بيتحفظ على الجهاز ده.</p>
+      <textarea id="tpl"></textarea><div class="btns"><button class="sm" id="tplSave">احفظ القالب</button><button class="alt sm" id="tplReset">رجّع الأصلي</button></div>
+    </details>
+  </section>
+</main>
+
+<nav id="nav" hidden>
+  <button data-tab="baseline-pmp"><b>PMP</b>Baseline</button>
+  <button data-tab="waypoint107"><b>Waypoint</b>107</button>
+  <button data-tab="benchmarkgisp"><b>GISP</b>Benchmark</button>
+  <button data-tab="bundle"><b>الباقة</b>التلاتة</button>
+  <button data-tab="search"><b>بحث</b>وإدارة</button>
+</nav>
+
+<dialog id="confirmDlg"><h2>تأكيد</h2><p id="confirmText" style="white-space:pre-line"></p>
+  <div class="btns"><button id="confirmYes">أيوه</button><button class="alt" id="confirmNo">رجوع</button></div></dialog>
+
+<script>
+"use strict";
+const APPS = {
+  "baseline-pmp": { name: "Baseline PMP", usd: 32, egp: 1600 },
+  "waypoint107": { name: "Waypoint 107", usd: 35, egp: 1750 },
+  "benchmarkgisp": { name: "Benchmark GISP", usd: 39, egp: 1950, promo: { label: "عرض الإطلاق", egp: 1450, usd: 29, until: "2026-12-31" } },
+  "bundle": { name: "باقة التطبيقات التلاتة", usd: 63.6, egp: 3180, apps: ["baseline-pmp", "waypoint107", "benchmarkgisp"] }
+};
+const DEFAULT_TPL = "أهلاً {name}، شكراً لشرائك {app} من Trigpoint Studio.\n\n{codes}\n\nطريقة التفعيل:\n1) نزّل التطبيق من trigpointstudio.com لو مش عندك.\n2) افتح التطبيق، وادخل على صفحة التفعيل (الشراء والتفعيل).\n3) الصق الكود واضغط «تفعيل». محتاج إنترنت أول مرة بس.\n\nالكود بيفعّل جهاز أندرويد واحد وجهاز ويندوز واحد. احتفظ بيه، هتحتاجه لو غيّرت جهازك (نقل الترخيص من جوه التطبيق).\n\nلأي مساعدة ابعتلنا هنا.";
+const $ = id => document.getElementById(id);
+const te = new TextEncoder(), td = new TextDecoder();
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const b64 = u => btoa(String.fromCharCode.apply(null, new Uint8Array(u)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const VAULT = "tp-admin-vault", TPLK = "tp-admin-tpl", FAILK = "tp-admin-fails";
+let TOKEN = "", TAB = "baseline-pmp", LAST = null, amountTouched = false;
+
+/* ---------- PIN vault: the admin token is kept only encrypted (PBKDF2-SHA256 600k + AES-GCM) ---------- */
+async function pinKey(pin, salt) {
+  const base = await crypto.subtle.importKey("raw", te.encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function seal(token, pin) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pinKey(pin, salt), te.encode(token));
+  localStorage.setItem(VAULT, JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) }));
+}
+async function unseal(pin) {
+  const o = JSON.parse(localStorage.getItem(VAULT));
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.iv) }, await pinKey(pin, unb64(o.salt)), unb64(o.ct));
+  return td.decode(pt);
+}
+function showLock() {
+  TOKEN = ""; $("appView").hidden = true; $("nav").hidden = true; $("lockBtn").hidden = true; $("lockView").hidden = false;
+  const has = !!localStorage.getItem(VAULT);
+  $("setup").hidden = has; $("unlock").hidden = !has; $("pin").value = ""; $("unlockMsg").textContent = "";
+  setTimeout(() => (has ? $("pin") : $("tok")).focus(), 50);
+}
+function showApp() { $("lockView").hidden = true; $("appView").hidden = false; $("nav").hidden = false; $("lockBtn").hidden = false; setTab(TAB); }
+
+async function call(path, body) {
+  const r = await fetch("/admin/api/" + path, { method: body ? "POST" : "GET", headers: { "Authorization": "Bearer " + TOKEN, "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" });
+  if (r.status === 403) { const e = new Error("كلمة الإدارة مش مقبولة على الخادم"); e.forbidden = true; throw e; }
+  const j = await r.json().catch(() => ({ error: "رد غير مفهوم من الخادم" }));
+  if (!r.ok) throw new Error(j.error || ("خطأ " + r.status));
+  return j;
+}
+$("setupGo").onclick = async () => {
+  const tok = $("tok").value.trim(), p1 = $("pin1").value, p2 = $("pin2").value, m = $("setupMsg");
+  if (tok.length < 24) { m.textContent = "الكلمة قصيرة، الصقها كاملة."; return; }
+  if (!/^\d{6,12}$/.test(p1)) { m.textContent = "الرقم السري لازم يكون من 6 لـ 12 رقم."; return; }
+  if (p1 !== p2) { m.textContent = "الرقمين مش زي بعض."; return; }
+  m.textContent = ""; $("setupGo").disabled = true;
+  try { TOKEN = tok; await call("stats"); await seal(tok, p1); localStorage.removeItem(FAILK); $("tok").value = $("pin1").value = $("pin2").value = ""; showApp(); }
+  catch (e) { TOKEN = ""; m.textContent = e.forbidden ? "الخادم رفض الكلمة. اتأكد إنها نفس ADMIN_TOKEN." : "مقدرتش أوصل للخادم: " + e.message; }
+  finally { $("setupGo").disabled = false; }
+};
+async function doUnlock() {
+  const m = $("unlockMsg"); $("unlockGo").disabled = true;
+  try { TOKEN = await unseal($("pin").value); localStorage.removeItem(FAILK); showApp(); }
+  catch (e) {
+    const n = (+localStorage.getItem(FAILK) || 0) + 1; localStorage.setItem(FAILK, String(n));
+    if (n >= 5) { localStorage.removeItem(VAULT); localStorage.removeItem(FAILK); alert("5 محاولات غلط، فمسحت الكلمة من الجهاز ده. ادخّلها تاني برقم جديد."); showLock(); }
+    else m.textContent = "الرقم غلط. باقي " + (5 - n) + " محاولات قبل ما الكلمة تتمسح من الجهاز.";
+  } finally { $("unlockGo").disabled = false; $("pin").value = ""; }
+}
+$("unlockGo").onclick = doUnlock;
+$("pin").onkeydown = e => { if (e.key === "Enter") doUnlock(); };
+$("wipe").onclick = () => { if (confirm("أمسح الكلمة المحفوظة من الجهاز ده؟")) { localStorage.removeItem(VAULT); localStorage.removeItem(FAILK); showLock(); } };
+$("lockBtn").onclick = showLock;
+document.addEventListener("visibilitychange", () => { if (document.hidden) { window._hid = Date.now(); } else if (TOKEN && window._hid && Date.now() - window._hid > 5 * 60e3) showLock(); });
+
+/* ---------- tabs ---------- */
+function setTab(t) {
+  TAB = t;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  const isSearch = t === "search";
+  ["issueCard", "recentCard"].forEach(id => $(id).hidden = isSearch);
+  ["searchCard", "toolsCard"].forEach(id => $(id).hidden = !isSearch);
+  $("resultCard").hidden = true;
+  if (isSearch) { $("tpl").value = tpl(); return; }
+  const A = APPS[t];
+  $("issueTitle").textContent = t === "bundle" ? "بيع الباقة: 3 أكواد مرة واحدة" : "بيع " + A.name;
+  const chips = [["السعر بالجنيه", A.egp, "EGP"], ["السعر بالدولار", A.usd, "USD"]];
+  if (A.promo && new Date() <= new Date(A.promo.until + "T23:59:59")) chips.push([A.promo.label + " بالجنيه", A.promo.egp, "EGP"], [A.promo.label + " بالدولار", A.promo.usd, "USD"]);
+  $("priceChips").innerHTML = chips.map(c => '<button class="chip" data-a="' + c[1] + '" data-c="' + c[2] + '">' + esc(c[0]) + ": " + c[1] + "</button>").join("");
+  amountTouched = false; $("currency").value = "EGP"; $("amount").value = A.egp;
+  loadRecent();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("priceChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; $("amount").value = b.dataset.a; $("currency").value = b.dataset.c; amountTouched = true; };
+$("amount").oninput = () => amountTouched = true;
+$("currency").onchange = () => { if (amountTouched) return; const A = APPS[TAB]; $("amount").value = $("currency").value === "USD" ? A.usd : $("currency").value === "EGP" ? A.egp : ""; };
+
+/* ---------- issue ---------- */
+function ask(text) { return new Promise(ok => { $("confirmText").textContent = text; const d = $("confirmDlg"); $("confirmYes").onclick = () => { d.close(); ok(true); }; $("confirmNo").onclick = () => { d.close(); ok(false); }; d.showModal(); }); }
+const tpl = () => localStorage.getItem(TPLK) || DEFAULT_TPL;
+function message(name, appName, codes) {
+  const lines = codes.map(c => (codes.length > 1 ? APPS[c.app].name + ":\n" : "كود التفعيل:\n") + c.code).join("\n\n");
+  return tpl().replace(/\{name\}/g, name || "").replace(/\{app\}/g, appName).replace(/\{codes\}/g, lines).replace(/أهلاً ،/, "أهلاً،");
+}
+$("issue").onclick = async () => {
+  const m = $("issueMsg"); m.textContent = "";
+  const A = APPS[TAB], buyer = $("buyer").value.trim(), phone = $("phone").value.replace(/[^\d]/g, "");
+  if (!buyer) { m.textContent = "اكتب اسم المشتري."; $("buyer").focus(); return; }
+  if (phone && phone.length < 9) { m.textContent = "رقم الواتساب ناقص. اكتبه بكود الدولة، مثلاً 2010..."; return; }
+  const body = { buyer, phone, amount: $("amount").value, currency: $("currency").value, method: $("method").value, email: $("email").value.trim(), note: $("note").value.trim() };
+  if (A.apps) body.apps = A.apps; else body.app = TAB;
+  if (!(await ask("هطلّع " + (A.apps ? "3 أكواد (" + A.name + ")" : "كود " + A.name) + "\nللمشتري: " + buyer + "\nالمبلغ: " + (body.amount || "—") + " " + body.currency + " · " + body.method))) return;
+  $("issue").disabled = true;
+  try {
+    const j = await call("issue", body);
+    const codes = j.codes || [j];
+    LAST = { phone, codes };
+    $("codes").innerHTML = codes.map(c => (codes.length > 1 ? '<div class="muted">' + esc(APPS[c.app].name) + "</div>" : "") + '<div class="code">' + esc(c.code) + "</div>").join("");
+    $("msg").value = message(buyer, A.name, codes);
+    $("sendWa").disabled = false; $("sendWa").textContent = phone ? "افتح واتساب بالرسالة" : "افتح واتساب (اختار الشات)";
+    $("resultCard").hidden = false; $("issueCard").hidden = true; $("copied").textContent = "";
+    ["buyer", "phone", "email", "note"].forEach(id => $(id).value = "");
+    $("resultCard").scrollIntoView({ behavior: "smooth" });
+    loadRecent();
+  } catch (e) { if (e.forbidden) return showLock(); m.textContent = "ما اتطلعش كود: " + e.message; }
+  finally { $("issue").disabled = false; }
+};
+async function copy(text) { try { await navigator.clipboard.writeText(text); } catch (e) { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); } $("copied").textContent = "اتنسخ ✓"; }
+$("copyMsg").onclick = () => copy($("msg").value);
+$("copyCode").onclick = () => LAST && copy(LAST.codes.map(c => c.code).join("\n"));
+$("sendWa").onclick = () => { if (!LAST) return; const u = "https://wa.me/" + (LAST.phone || "") + "?text=" + encodeURIComponent($("msg").value); if (!window.open(u, "_blank", "noopener")) location.href = u; };
+$("newSale").onclick = () => { $("resultCard").hidden = true; $("issueCard").hidden = false; setTab(TAB); };
+
+/* ---------- lists ---------- */
+const appName = a => (APPS[a] && APPS[a].name) || a;
+const day = s => (s || "").slice(0, 10);
+function money(l) { return l.amount == null ? "" : (+l.amount).toLocaleString("en-US") + " " + (l.currency || ""); }
+async function loadRecent() {
+  if (TAB === "search") return;
+  const box = $("recent"); box.textContent = "…";
+  try {
+    const j = await call("recent?app=" + (APPS[TAB].apps ? "" : TAB));
+    const rows = (j.licenses || []).filter(l => !APPS[TAB].apps || l.bundle);
+    box.innerHTML = rows.length ? rows.map(l => '<div class="item"><div class="grow"><b>' + esc(l.buyer || "—") + "</b> " + (l.status !== "active" ? '<span class="tag bad">موقوف</span>' : "") +
+      '<br><span class="mono">' + esc(l.code) + "</span>" + (APPS[TAB].apps ? " · " + esc(appName(l.app)) : "") +
+      '<br><span class="muted">' + esc(day(l.created)) + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? " · " + esc(money(l)) + " " + esc(l.method || "") : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
+      : '<span class="muted">لسه مفيش مبيعات هنا.</span>';
+  } catch (e) { if (e.forbidden) return showLock(); box.innerHTML = '<span class="err">مقدرتش أجيب القايمة: ' + esc(e.message) + "</span>"; }
+}
+$("reload").onclick = loadRecent;
+$("recent").onclick = e => { const b = e.target.closest("[data-open]"); if (!b) return; setTab("search"); $("q").value = b.dataset.open; find(); };
+
+async function find() {
+  const q = $("q").value.trim(), box = $("found");
+  if (q.length < 3) { box.innerHTML = '<span class="muted">اكتب 3 حروف أو أرقام على الأقل.</span>'; return; }
+  box.textContent = "…";
+  try {
+    const j = await call("find?q=" + encodeURIComponent(q));
+    box.innerHTML = (j.licenses || []).map(l => {
+      const dv = (l.devices || []).map(d => '<div class="muted">' + (d.plat === "win" ? "ويندوز" : d.plat === "android" ? "أندرويد" : esc(d.plat)) + ' · <span class="mono">' + esc(d.device) + "</span> · " + esc(day(d.activated)) + (d.removed ? ' · <span class="err">اتفضّت ' + esc(day(d.removed)) + (d.removed_by === "user" ? " (نقل من العميل)" : "") + "</span>" : ' · <span class="ok">شغال</span>') + "</div>").join("") || '<div class="muted">لسه ما اتفعّلش على أي جهاز.</div>';
+      return '<div class="card" style="margin:8px 0"><b>' + esc(appName(l.app)) + "</b> · " + esc(l.buyer || "—") + " " + (l.status === "active" ? '<span class="tag">شغال</span>' : '<span class="tag bad">موقوف</span>') +
+        '<div class="code" style="font-size:17px">' + esc(l.code) + '</div><div class="muted">' + esc(day(l.created)) + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (l.email ? ' · <span class="mono">' + esc(l.email) + "</span>" : "") + (money(l) ? " · " + esc(money(l)) + " " + esc(l.method || "") : "") + (l.source === "polar" ? " · Polar" : "") + "</div>" +
+        (l.note ? '<div class="muted">' + esc(l.note) + "</div>" : "") + '<div style="margin:8px 0">' + dv + "</div>" +
+        '<div class="btns"><button class="alt sm" data-free="' + esc(l.lic) + '" data-plat="android">فضّي خانة الأندرويد</button><button class="alt sm" data-free="' + esc(l.lic) + '" data-plat="win">فضّي خانة الويندوز</button>' +
+        (l.status === "active" ? '<button class="bad sm" data-rev="' + esc(l.lic) + '">إيقاف الكود</button>' : '<button class="sm" data-res="' + esc(l.lic) + '">رجّع الكود</button>') + "</div></div>";
+    }).join("") || '<span class="muted">مفيش نتايج.</span>';
+  } catch (e) { if (e.forbidden) return showLock(); box.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+}
+$("find").onclick = find;
+$("q").onkeydown = e => { if (e.key === "Enter") find(); };
+$("found").onclick = async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.dataset.free) { if (!(await ask("تفضّي خانة " + (b.dataset.plat === "win" ? "الويندوز" : "الأندرويد") + " للكود ده؟\nالعميل يقدر يفعّل على جهاز جديد، ومش بتتحسب عليه نقلة."))) return; const j = await call("free", { lic: b.dataset.free, plat: b.dataset.plat }); alert(j.freed ? "اتفضّت." : "الخانة كانت فاضية أصلاً."); find(); }
+    if (b.dataset.rev) { const reason = prompt("سبب الإيقاف؟ (استرجاع فلوس مثلاً)\nالتطبيق بيقفل النسخة الكاملة أول ما يلاقي نت."); if (reason === null) return; await call("revoke", { lic: b.dataset.rev, reason }); find(); }
+    if (b.dataset.res) { await call("restore", { lic: b.dataset.res }); find(); }
+  } catch (err) { if (err.forbidden) return showLock(); alert(err.message); }
+};
+$("export").onclick = async () => {
+  try {
+    const r = await fetch("/admin/api/export", { headers: { Authorization: "Bearer " + TOKEN }, cache: "no-store" });
+    if (!r.ok) throw new Error("خطأ " + r.status);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "trigpoint-sales-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+  } catch (e) { alert(e.message); }
+};
+$("stats").onclick = async () => {
+  try {
+    const j = await call("stats"), out = [];
+    (j.licenses || []).forEach(r => out.push(appName(r.app) + " · " + (r.source === "manual" ? "يدوي" : "Polar") + " · " + (r.status === "active" ? "شغال" : "موقوف") + ": " + r.n));
+    (j.devices || []).forEach(r => out.push("أجهزة " + (r.plat === "win" ? "ويندوز" : r.plat === "android" ? "أندرويد" : r.plat) + " شغالة: " + r.n));
+    Object.keys(j.packs || {}).forEach(a => out.push("محتوى " + appName(a) + " على الخادم: " + (j.packs[a] || "مش مرفوع لسه")));
+    $("st").textContent = out.join("\n") || "لسه مفيش بيانات.";
+  } catch (e) { alert(e.message); }
+};
+$("tplSave").onclick = () => { localStorage.setItem(TPLK, $("tpl").value); alert("اتحفظ."); };
+$("tplReset").onclick = () => { localStorage.removeItem(TPLK); $("tpl").value = DEFAULT_TPL; };
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/admin/sw.js", { scope: "/admin/" }).catch(() => {});
+showLock();
+</script>
+</body>
+</html>

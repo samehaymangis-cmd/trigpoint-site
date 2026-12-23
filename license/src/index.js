@@ -13,10 +13,10 @@
    at the app's next online check. Polar keys are checked with Polar; manual codes (TS-...) live here. */
 import { signToken, readToken, contentKey, wrapKey, sealPack, gzipWithPrefix, sha256, randomId, manualCode, isManualCode, sameText } from './crypto.js';
 import { validateKey, verifyWebhook } from './polar.js';
-import { adminPage } from './admin.js';
+import { adminAsset } from './admin.js';
 
 const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT)",
+  "CREATE TABLE IF NOT EXISTS licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT, phone TEXT, amount REAL, currency TEXT, method TEXT, bundle TEXT)",
   "CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email)",
   "CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id)",
   "CREATE TABLE IF NOT EXISTS devices (id INTEGER PRIMARY KEY AUTOINCREMENT, lic TEXT NOT NULL, device TEXT NOT NULL, plat TEXT NOT NULL, ver TEXT, activated TEXT NOT NULL, last_seen TEXT, removed TEXT, removed_by TEXT)",
@@ -200,9 +200,8 @@ async function webhook(req, env) {
 
 /* ---- Admin API (Bearer ADMIN_TOKEN). Put /admin behind Cloudflare Access as well when possible. ---- */
 async function admin(req, env, url) {
-  if (url.pathname === '/admin' || url.pathname === '/admin/') {
-    return new Response(adminPage(), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'" } });
-  }
+  const asset = adminAsset(url.pathname);
+  if (asset) return asset;
   if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 24 || !sameText(bearer(req), env.ADMIN_TOKEN)) return json({ error: 'forbidden' }, 403);
   const body = req.method === 'POST' ? await readJson(req) : {};
   const route = url.pathname.replace(/^\/admin\/api\//, '');
@@ -210,18 +209,39 @@ async function admin(req, env, url) {
     const q = String(url.searchParams.get('q') || '').trim();
     if (q.length < 3) return json({ licenses: [] });
     const like = '%' + q + '%';
-    const lics = (await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1 OR lic = ?3 OR email LIKE ?2 OR buyer LIKE ?2 OR note LIKE ?2 ORDER BY created DESC LIMIT 50').bind(q.toUpperCase(), like, q).all()).results || [];
+    const lics = (await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1 OR lic = ?3 OR bundle = ?3 OR email LIKE ?2 OR buyer LIKE ?2 OR note LIKE ?2 OR phone LIKE ?4 ORDER BY created DESC LIMIT 50').bind(q.toUpperCase(), like, q, q.replace(/\D/g, '').length >= 6 ? '%' + q.replace(/\D/g, '').slice(-9) + '%' : '-').all()).results || [];
     for (const l of lics) l.devices = (await env.DB.prepare('SELECT * FROM devices WHERE lic = ?1 ORDER BY id').bind(l.lic).all()).results || [];
     const orders = (await env.DB.prepare('SELECT id, created, email, product, amount, currency, status FROM orders WHERE email LIKE ?1 OR id = ?2 ORDER BY created DESC LIMIT 20').bind(like, q).all()).results || [];
     return json({ licenses: lics, orders });
   }
   if (route === 'issue' && req.method === 'POST') {
-    const app = String(body.app || '');
-    if (!apps(env)[app]) return json({ error: 'unknown app' }, 400);
-    const code = manualCode(), lic = 'L' + randomId(9);
-    await env.DB.prepare("INSERT INTO licenses (lic, code, app, source, status, buyer, email, note, created) VALUES (?1, ?2, ?3, 'manual', 'active', ?4, ?5, ?6, ?7)")
-      .bind(lic, code, app, String(body.buyer || '').slice(0, 120), String(body.email || '').slice(0, 200) || null, String(body.note || '').slice(0, 500), now()).run();
-    return json({ code, lic, app });
+    /* one app ({app}) or a bundle ({apps:[...]}: one code per app, sharing one bundle id) */
+    const list = Array.isArray(body.apps) ? [...new Set(body.apps.map(String))] : [String(body.app || '')];
+    if (!list.length || list.length > 3 || list.some(a => !apps(env)[a])) return json({ error: 'unknown app' }, 400);
+    const bundle = list.length > 1 ? 'B' + randomId(7) : null;
+    const amt = body.amount === '' || body.amount == null || !isFinite(+body.amount) ? null : Math.round(+body.amount * 100) / 100;
+    const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+    const codes = [];
+    for (const app of list) {
+      const code = manualCode(), lic = 'L' + randomId(9);
+      await env.DB.prepare("INSERT INTO licenses (lic, code, app, source, status, buyer, email, note, created, phone, amount, currency, method, bundle) VALUES (?1, ?2, ?3, 'manual', 'active', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)")
+        .bind(lic, code, app, cut(body.buyer, 120), cut(body.email, 200) || null, cut(body.note, 500), now(), cut(body.phone, 30).replace(/[^\d+]/g, '') || null,
+          codes.length ? null : amt, cut(body.currency, 3).toUpperCase() || null, cut(body.method, 40) || null, bundle).run();
+      codes.push({ code, lic, app });
+    }
+    return json(bundle ? { bundle, codes } : codes[0]);
+  }
+  if (route === 'recent') {
+    const app = String(url.searchParams.get('app') || '');
+    const rows = (await env.DB.prepare("SELECT l.lic, l.code, l.app, l.source, l.status, l.buyer, l.phone, l.email, l.amount, l.currency, l.method, l.bundle, l.note, l.created, (SELECT count(*) FROM devices d WHERE d.lic = l.lic AND d.removed IS NULL) AS active FROM licenses l WHERE (?1 = '' OR l.app = ?1) ORDER BY l.created DESC LIMIT 30").bind(app).all()).results || [];
+    return json({ licenses: rows });
+  }
+  if (route === 'export') {
+    const rows = (await env.DB.prepare("SELECT l.created, l.app, l.code, l.lic, l.source, l.status, l.buyer, l.phone, l.email, l.amount, l.currency, l.method, l.bundle, l.note, (SELECT group_concat(d.plat || ':' || d.device || ':' || d.activated || CASE WHEN d.removed IS NULL THEN '' ELSE ':removed ' || d.removed END, ' | ') FROM devices d WHERE d.lic = l.lic) AS devices FROM licenses l ORDER BY l.created").all()).results || [];
+    const cols = ['created', 'app', 'code', 'lic', 'source', 'status', 'buyer', 'phone', 'email', 'amount', 'currency', 'method', 'bundle', 'note', 'devices'];
+    const cell = v => { v = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const csv = '\ufeff' + [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n');
+    return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="trigpoint-sales.csv"', 'Cache-Control': 'no-store' } });
   }
   if (route === 'free' && req.method === 'POST') {
     const r = await env.DB.prepare("UPDATE devices SET removed = ?3, removed_by = 'admin' WHERE lic = ?1 AND removed IS NULL AND (?2 = '' OR plat = ?2 OR device = ?2)").bind(String(body.lic || ''), String(body.plat || body.device || ''), now()).run();

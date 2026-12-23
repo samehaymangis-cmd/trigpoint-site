@@ -15,7 +15,12 @@ CREATE TABLE IF NOT EXISTS licenses (
   email        TEXT,
   note         TEXT,
   created      TEXT NOT NULL,
-  polar_checked TEXT                      -- last time Polar confirmed the key (UTC ISO)
+  polar_checked TEXT,                     -- last time Polar confirmed the key (UTC ISO)
+  phone        TEXT,                      -- manual sales: buyer's WhatsApp number
+  amount       REAL,                      -- manual sales: amount paid (first code of a bundle carries it)
+  currency     TEXT,                      -- EGP | USD | SAR ...
+  method       TEXT,                      -- InstaPay, Vodafone Cash, ...
+  bundle       TEXT                       -- same id on the codes of one bundle sale
 );
 CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email);
 CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id);

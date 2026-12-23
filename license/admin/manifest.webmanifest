@@ -1,0 +1,18 @@
+{
+  "name": "تفعيل Trigpoint",
+  "short_name": "تفعيل",
+  "description": "أكواد تفعيل Baseline PMP وWaypoint 107 وBenchmark GISP",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/admin/",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "standalone",
+  "background_color": "#f3f6f7",
+  "theme_color": "#0b6e7f",
+  "icons": [
+    { "src": "/admin/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/admin/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/admin/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
