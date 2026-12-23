@@ -121,7 +121,7 @@
 ],
 [
 "Which currency do I pay in?",
-"Prices are set in US dollars. We tell you the exact amount and the payment options in your currency before you pay."
+"Prices are set in US dollars. From Egypt you pay a fixed price in pounds, listed under “Paying from Egypt”. Elsewhere we tell you the exact amount and the payment options in your currency before you pay."
 ],
 [
 "Can I use it on two devices?",
@@ -132,5 +132,35 @@
 "Yes. Every app has a free version with lessons and questions from each section."
 ]
 ],
-"waMsg": "Hello, I would like to buy the full version of {app}."
+"waMsg": "Hello, I would like to buy the full version of {app}.",
+"eg": {
+"jump": "🇪🇬 In Egypt? See prices in Egyptian pounds and pay via WhatsApp",
+"cardLine": "From Egypt: EGP {egp}",
+"h": "🇪🇬 Paying from Egypt in Egyptian pounds",
+"lead": "Fixed prices in pounds. Order on WhatsApp and we send you the payment options available in Egypt (Vodafone Cash or InstaPay); then send the receipt and we activate your app.",
+"cur": "EGP",
+"order": "Order on WhatsApp",
+"launch": "With the launch code: EGP {egp} until {d}",
+"discNote": "The same discounts apply to the price in pounds: bundles, discount codes and student offers. Only the largest discount applies.",
+"how": [
+[
+"Order on WhatsApp",
+"Tap “Order on WhatsApp” next to the app; the message is written for you with the app and the price."
+],
+[
+"Get the payment details",
+"We reply in the same chat with the Vodafone Cash number or InstaPay address."
+],
+[
+"Send the receipt",
+"Send the exact amount, then a screenshot of the receipt with your device ID from the app’s activation page."
+],
+[
+"We activate",
+"As soon as the amount arrives, we send your activation in the same chat."
+]
+],
+"warn": "Payment details only come from the Trigpoint Studio WhatsApp chat on the number on this site. We will never ask for your card details or a password.",
+"waMsg": "Hello, I'm in Egypt and would like to buy the full version of {app} for EGP {egp}. Please send me the payment details."
+}
 }

@@ -77,6 +77,16 @@ CSS = """
 .faq summary{cursor:pointer;font-weight:700}
 .rates-src{font-size:12px;color:var(--muted);margin-top:24px}
 [data-pay]:not([href]){display:none}
+.price-eg{display:none;font-weight:700;color:var(--green);font-size:14px}.tp-eg .price-eg{display:block}
+.eg-jump{display:inline-block;margin:0 0 18px;font-weight:700}
+.eg-pay{background:#fff;border:2px solid var(--green2);border-radius:18px;padding:20px 22px;margin:34px 0}
+.eg-pay h2{margin-top:0}.eg-pay .lead{margin-top:0}
+.eg-table{width:100%;border-collapse:collapse;margin:8px 0 6px}
+.eg-table td{padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+.eg-table td.egp{font:800 20px Manrope,sans-serif;color:var(--green);white-space:nowrap}
+.eg-table td:last-child{text-align:end}.eg-table small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
+.eg-table .button{padding:9px 12px;font-size:14px}
+.eg-pay .steps{margin-top:10px}.eg-warn{font-size:13.5px;color:#69532d;margin:10px 0 0}
 .cf-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
 .cf-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 22px;padding:0;list-style:none}
 .cf-list li{padding-inline-start:22px;position:relative}.cf-list li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--green2);font-weight:800}
@@ -134,7 +144,9 @@ def prices():
     codes = {}
     for m in re.finditer(r"'([a-z0-9-]+)':\{code:'([^']+)',price:([0-9.]+),until:'([0-9-]+)'\}", shop):
         codes[m.group(1)] = {'code': m.group(2), 'price': float(m.group(3)), 'until': m.group(4)}
-    return {'apps': apps, 'bundle': bundle, 'codes': codes}
+    eg = re.search(r"EGP=\{rate:([0-9.]+)", shop)
+    egp = {'rate': float(eg.group(1))} if eg else None
+    return {'apps': apps, 'bundle': bundle, 'codes': codes, 'egp': egp}
 
 
 def chrome(l):
@@ -142,6 +154,15 @@ def chrome(l):
     if l in c:
         return c[l]
     return json.loads((SRC / f'pricing.{l}.json').read_text(encoding='utf-8'))['chrome']
+
+
+def egp_amount(usd, rate):
+    """EGP price: USD x the fixed rate, in whole pounds (35 x 50 = 1750)."""
+    return int(round(usd * rate))
+
+
+def egp_txt(v, l):
+    return f'{v:,}'
 
 
 def money(v):
@@ -207,6 +228,12 @@ def pricing_page(l, pr):
     t = json.loads((SRC / f'pricing.{l}.json').read_text(encoding='utf-8'))
     p = P(l)
     apps = pr['apps']
+    eg = t.get('eg') if pr.get('egp') else None
+
+    def eg_line(aid, base):
+        if not eg:
+            return ''
+        return f'<div class="price-eg">{esc(eg["cardLine"]).replace("{egp}", egp_txt(egp_amount(base, pr["egp"]["rate"]), l))}</div>'
     cards = []
     for aid, base in apps.items():
         name, blurb = t['apps'][aid]
@@ -221,7 +248,7 @@ def pricing_page(l, pr):
         cards.append(
             f'<article class="price-card" data-app="{aid}"><h2>{esc(name)}</h2><p>{esc(blurb)}</p>'
             f'<div class="price-big"><span data-usd="{base:g}">{money(base)}</span><small>USD · {esc(t["oneTime"])}</small></div>'
-            f'<div class="price-loc" data-loc="{base:g}"></div><div class="price-lic">{esc(t["license"])}</div>{launch}'
+            f'<div class="price-loc" data-loc="{base:g}"></div>{eg_line(aid, base)}<div class="price-lic">{esc(t["license"])}</div>{launch}'
             f'<div class="price-actions"><a class="button button-dark" href="https://wa.me/{WA}?text={H.escape(__import__("urllib.parse").parse.quote(msg))}" rel="noopener" target="_blank">{esc(t["order"])}</a>'
             f'<a class="button button-light" href="{p}products/{aid}.html">{esc(t["details"])}</a>'
             f'<a class="button button-lime" data-pay="{aid}" rel="noopener" target="_blank">{esc(t["payOnline"])}</a></div></article>')
@@ -251,12 +278,16 @@ def pricing_page(l, pr):
     ld = [ld, {'@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': l, 'mainEntity': [
         {'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in t['faq']]}]
     data = {'lang': l, 'apps': apps, 'rateSrc': t['rateSrc'], 'rateFail': t['rateFail'], 'pay': {}}
+    egsec = eg_section(l, t, pr) if eg else ''
+    egjump = f'<a class="eg-jump text-link" href="{p}pricing.html#egypt">{esc(eg["jump"])}</a>' if eg else ''
     body = f"""<main class="sp">
 <h1>{t['h1']}</h1>
 <p class="lead">{esc(t['lead'])}</p>
 <div class="cur-row"><label for="cur">{esc(t['curLabel'])}</label><select id="cur"></select></div>
 <p class="cur-note" id="cur-note">{esc(t['curNote'])}</p>
+{egjump}
 <div class="price-grid">{''.join(cards)}</div>
+{egsec}
 <h2>{esc(t['bundleH'])}</h2>
 <div class="bundle-grid">{''.join(bx)}</div>
 <p class="cur-note">{esc(t['bundleNote'])}</p>
@@ -279,6 +310,49 @@ def pricing_page(l, pr):
 """
     c = chrome(l)
     return head(l, 'pricing', t['title'], t['desc']) + header(l, 'pricing') + body + footer(l) + '</body>\n</html>\n'
+
+
+def eg_section(l, t, pr):
+    """'Paying from Egypt' block: fixed EGP prices, a WhatsApp button per line with a ready message, and the steps.
+    No wallet number is ever written into the page: the payment details are sent in the WhatsApp reply."""
+    from urllib.parse import quote
+    eg, rate, apps = t['eg'], pr['egp']['rate'], pr['apps']
+    names = {aid: t['apps'][aid][0] for aid in apps}
+
+    def wa(name, amount):
+        msg = eg['waMsg'].replace('{app}', name).replace('{egp}', egp_txt(amount, l))
+        return f'https://wa.me/{WA}?text={H.escape(quote(msg))}'
+
+    def row(label, sub, amount, wa_name):
+        return (f'<tr><td><b>{esc(label)}</b>{f"<small>{sub}</small>" if sub else ""}</td>'
+                f'<td class="egp">{egp_txt(amount, l)} <small>{esc(eg["cur"])}</small></td>'
+                f'<td><a class="button button-dark" href="{wa(wa_name, amount)}" rel="noopener" target="_blank">{esc(eg["order"])}</a></td></tr>')
+    rows = []
+    for aid, base in apps.items():
+        sub = ''
+        code = pr['codes'].get(aid)
+        if code:
+            d = code['until']
+            sub = (f'<span data-until="{d}">' + esc(eg['launch']).replace('{egp}', egp_txt(egp_amount(code['price'], rate), l))
+                   .replace('{d}', f'<span data-date="{d}">{d}</span>') + f' <code>{esc(code["code"])}</code></span>')
+        rows.append(row(names[aid], sub, egp_amount(base, rate), names[aid]))
+    ids = list(apps)
+    off2, off3 = pr['bundle'].get(2), pr['bundle'].get(3)
+    if off2:
+        for i in range(len(ids)):
+            for j in range(i + 1, len(ids)):
+                a, b = ids[i], ids[j]
+                usd = round((apps[a] + apps[b]) * (1 - off2 / 100), 2)
+                nm = f'{names[a]} + {names[b]}'
+                rows.append(row(nm, esc(t['off']).replace('{n}', f'{off2:g}'), egp_amount(usd, rate), nm))
+    if off3:
+        usd = round(sum(apps.values()) * (1 - off3 / 100), 2)
+        rows.append(row(t['bundle3'], esc(t['off']).replace('{n}', f'{off3:g}'), egp_amount(usd, rate), t['bundle3']))
+    steps = ''.join(f'<li><b>{esc(a)}</b>{esc(b)}</li>' for a, b in eg['how'])
+    return (f'<section class="eg-pay" id="egypt"><h2>{esc(eg["h"])}</h2><p class="lead">{esc(eg["lead"])}</p>'
+            f'<table class="eg-table"><tbody>{"".join(rows)}</tbody></table>'
+            f'<p class="cur-note">{esc(eg["discNote"])}</p>'
+            f'<ol class="steps">{steps}</ol><p class="eg-warn">{esc(eg["warn"])}</p></section>')
 
 
 def contribute_page(l):

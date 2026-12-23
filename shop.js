@@ -5,6 +5,8 @@ const BUNDLE={2:30,3:40};              // % off the order total for 2 apps / all
 const CODE_OFFERS={                    // public per-app codes shown on product pages (hidden after "until")
  'benchmark-gisp':{code:'LAUNCH-26-261113-261231-7T4P',price:29,until:'2026-12-31'}
 };
+const EGP={rate:50};                   // Egypt: fixed price in Egyptian pounds = USD price x rate; every % discount applies the same way.
+                                       // Wallet numbers (Vodafone Cash, InstaPay) are never put on the site: they are sent in the WhatsApp reply.
 /* -------------------------------- */
 
 const SHOP_UI={
@@ -24,6 +26,13 @@ es:{offerTitle:'Compra más, paga menos',offerDesc:'2 apps a elegir: 30 % de des
  featureList:{drone:['7 países y sus normas: Arabia Saudí, EAU, Catar, Kuwait, Baréin, Egipto, EE. UU.','Simulación del examen real y pruebas con explicación de cada respuesta','Modo escucha, lectura de cartas FAA y ruta profesional en fotogrametría'],gisp:['Más de 1.200 preguntas originales con traducción al árabe','11 unidades, 54 lecciones y 7 herramientas interactivas','Simulacro de 4 horas según el temario GISCI'],pmp:['1.926 preguntas, con 25 casos de estudio','26 lecciones, 381 tarjetas y un glosario de 254 términos','14 simulacros completos de 180 preguntas y herramientas de proyecto']}}
 };
 Object.keys(SHOP_UI).forEach(l=>{if(UI[l])Object.assign(UI[l],SHOP_UI[l])});
+/* Egypt: total in Egyptian pounds (USD x EGP.rate) and the Vodafone Cash number, when the region is Egypt or the buyer types Egypt */
+const EG_UI={ar:{egTotal:'الإجمالي بالجنيه المصري',egCur:'جنيه',egMsg:'الإجمالي بالجنيه',egAsk:'أنا من مصر، أرجو إرسال وسائل الدفع (فودافون كاش أو إنستاباي).'},
+ en:{egTotal:'Total in Egyptian pounds',egCur:'EGP',egMsg:'Total in EGP',egAsk:'I am in Egypt; please send me the payment details (Vodafone Cash or InstaPay).'}};
+Object.keys(UI).forEach(l=>Object.assign(UI[l],EG_UI[l]||EG_UI[l==='ur'?'ar':'en']));
+function egCart(){try{if(window.REGION&&REGION.get()==='eg')return true}catch{}const c=(document.getElementById('cart-country')?.value||'');return /مصر|egypt|masr|misr|égypte|egypte|ägypten|egipto|m[ıi]s[ıi]r/i.test(c)}
+function egp(usd){return Math.round(usd*EGP.rate)}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='cart-country')refreshCartUI()});
 const TAGLINE={"ar": "نقطة انطلاقك نحو الاعتماد المهني", "en": "Your starting point to professional certification", "ur": "پیشہ ورانہ سرٹیفکیشن کی طرف آپ کا نقطۂ آغاز", "tr": "Mesleki sertifikaya giden başlangıç noktanız", "fr": "Votre point de départ vers la certification professionnelle", "de": "Ihr Ausgangspunkt zur beruflichen Zertifizierung", "es": "Tu punto de partida hacia la certificación profesional"};Object.keys(TAGLINE).forEach(l=>{if(UI[l])UI[l].brandTag=TAGLINE[l]});
 
 /* ---- prices: one-time base price; discounts come from bundles or codes only ---- */
@@ -40,7 +49,7 @@ function removeFromCart(id){CART=CART.filter(x=>x!==id);saveCart();refreshCartUI
 function cartTotals(ids=CART){const items=ids.map(id=>APPS.find(a=>a.id===id)).filter(Boolean);const sub=items.reduce((s,a)=>s+a.base,0);const pct=BUNDLE[Math.min(items.length,3)]||0;const off=Math.round(sub*pct)/100;return{items,sub,pct,off,total:Math.round((sub-off)*100)/100}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
-function orderText(){const t=cartTotals();const ar=['ar','ur'].includes(currentLang);const g=id=>(document.getElementById('cart-'+id)?.value||'').trim();const dev=document.getElementById('cart-device');const devTxt=dev?dev.options[dev.selectedIndex].text:'';const L=ar?{h:'مرحباً، أريد شراء:',s:'المجموع',b:'خصم الباقة',t:'الإجمالي',n:'الاسم',c:'الدولة',d:'الأجهزة',e:'أرجو إرسال طرق الدفع.'}:{h:'Hello, I would like to buy:',s:'Subtotal',b:'Bundle discount',t:'Total',n:'Name',c:'Country',d:'Devices',e:'Please send the payment options.'};const lines=[L.h,...t.items.map(a=>`• ${a.name} v${a.version} — $${a.base.toFixed(2)}`),`${L.s}: $${t.sub.toFixed(2)}`];if(t.pct)lines.push(`${L.b} (${t.pct}%): −$${t.off.toFixed(2)}`);lines.push(`${L.t}: $${t.total.toFixed(2)}`,'',`${L.n}: ${g('name')||'—'}`,`${L.c}: ${g('country')||'—'}`,`${L.d}: ${devTxt}`,'',L.e);return lines.join('\n')}
+function orderText(){const t=cartTotals();const ar=['ar','ur'].includes(currentLang);const g=id=>(document.getElementById('cart-'+id)?.value||'').trim();const dev=document.getElementById('cart-device');const devTxt=dev?dev.options[dev.selectedIndex].text:'';const L=ar?{h:'مرحباً، أريد شراء:',s:'المجموع',b:'خصم الباقة',t:'الإجمالي',n:'الاسم',c:'الدولة',d:'الأجهزة',e:'أرجو إرسال طرق الدفع.'}:{h:'Hello, I would like to buy:',s:'Subtotal',b:'Bundle discount',t:'Total',n:'Name',c:'Country',d:'Devices',e:'Please send the payment options.'};const lines=[L.h,...t.items.map(a=>`• ${a.name} v${a.version} — $${a.base.toFixed(2)}`),`${L.s}: $${t.sub.toFixed(2)}`];if(t.pct)lines.push(`${L.b} (${t.pct}%): −$${t.off.toFixed(2)}`);lines.push(`${L.t}: $${t.total.toFixed(2)}`);const eg=egCart();if(eg)lines.push(`${text('egMsg')}: ${egp(t.total)} ${text('egCur')}`);lines.push('',`${L.n}: ${g('name')||'—'}`,`${L.c}: ${g('country')||'—'}`,`${L.d}: ${devTxt}`,'',eg?text('egAsk'):L.e);return lines.join('\n')}
 function sendOrder(via){const t=cartTotals();if(!t.items.length){toast(text('cartEmpty'));return}const msg=orderText();if(via==='wa')window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,'_blank','noopener');else location.href=`mailto:${EMAIL}?subject=${encodeURIComponent('Order: '+t.items.map(a=>a.name).join(' + '))}&body=${encodeURIComponent(msg)}`}
 
 /* ---- cart UI ---- */
@@ -60,7 +69,7 @@ function refreshCartUI(){
   body.innerHTML=t.items.length?`<ul class="cart-items">${t.items.map(a=>`<li><img src="${assetUrl(a.image)}" alt=""><div><b>${a.name}</b><small>v${a.version} · Android + Windows</small></div><span class="cart-price">${formatPrice(a.base)}</span><button type="button" class="cart-remove" data-remove="${a.id}" aria-label="${text('remove')} ${a.name}">×</button></li>`).join('')}</ul>
    <div class="cart-hint${t.items.length===3?' best':''}">${hint}</div>
    ${missing.length?`<div class="cart-upsell">${missing.map(a=>`<button type="button" data-quick-add="${a.id}">+ ${a.name} <span>${formatPrice(a.base)}</span></button>`).join('')}</div>`:''}
-   <dl class="cart-sum"><div><dt>${text('subtotal')}</dt><dd>${formatPrice(t.sub)}</dd></div>${t.pct?`<div class="off"><dt>${text('bundleOff')} (${t.pct}%)</dt><dd>−${formatPrice(t.off)}</dd></div>`:''}<div class="tot"><dt>${text('total')}</dt><dd>${formatPrice(t.total)}</dd></div></dl>
+   <dl class="cart-sum"><div><dt>${text('subtotal')}</dt><dd>${formatPrice(t.sub)}</dd></div>${t.pct?`<div class="off"><dt>${text('bundleOff')} (${t.pct}%)</dt><dd>−${formatPrice(t.off)}</dd></div>`:''}<div class="tot"><dt>${text('total')}</dt><dd>${formatPrice(t.total)}</dd></div>${egCart()?`<div class="tot egp"><dt>${text('egTotal')}</dt><dd>${egp(t.total).toLocaleString('en')} ${text('egCur')}</dd></div>`:''}</dl>
    <div class="cart-form"><label>${text('name')}<input id="cart-name" autocomplete="name" value="${esc(keep.name)}"></label><label>${text('country')}<input id="cart-country" autocomplete="country-name" value="${esc(keep.country)}"></label><label>${text('device')}<select id="cart-device"><option value="both">${text('devBoth')}</option><option value="android">${text('devAndroid')}</option><option value="windows">${text('devWindows')}</option></select></label></div>
    <button type="button" class="button button-dark cart-send" data-send="wa">${text('sendWA')} <span>↗</span></button>
    <button type="button" class="button button-light cart-send" data-send="mail">${text('sendMail')} <span>↗</span></button>

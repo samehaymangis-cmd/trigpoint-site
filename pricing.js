@@ -50,5 +50,11 @@ document.querySelectorAll('[data-until]').forEach(el=>{if(today>el.dataset.until
   el.querySelectorAll('[data-date]').forEach(s=>{try{s.textContent=new Intl.DateTimeFormat(loc,{dateStyle:'long',timeZone:'UTC'}).format(new Date(s.dataset.date+'T00:00:00Z'))}catch(e){}})});
 /* payment links (empty for now: buttons stay hidden) */
 document.querySelectorAll('[data-pay]').forEach(a=>{const u=PAY_LINKS[a.dataset.pay];if(u&&/^https:\/\//.test(u))a.href=u});
+/* Egypt: show the EGP line on each card and move the "Paying from Egypt" block up for visitors in Egypt
+   (region chosen on the site, or the Cairo time zone). The block itself is always on the page. */
+let eg=get('tp-region')==='eg';
+if(!get('tp-region')){try{eg=Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo'}catch(e){}}
+const egSec=document.getElementById('egypt');
+if(eg&&egSec){document.documentElement.classList.add('tp-eg');const grid=document.querySelector('.price-grid');if(grid)grid.before(egSec)}
 paint();load();
 })();
