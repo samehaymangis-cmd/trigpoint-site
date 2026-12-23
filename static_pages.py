@@ -148,9 +148,11 @@ def prices():
     codes = {}
     for m in re.finditer(r"'([a-z0-9-]+)':\{code:'([^']+)',price:([0-9.]+),until:'([0-9-]+)'\}", shop):
         codes[m.group(1)] = {'code': m.group(2), 'price': float(m.group(3)), 'until': m.group(4)}
+    sc = re.search(r"SITE_CODE=\{code:'([A-Z0-9]+)',pct:([0-9.]+),until:'([0-9-]+)'\}", shop)
+    site_code = {'code': sc.group(1), 'pct': float(sc.group(2)), 'until': sc.group(3)} if sc else None
     eg = re.search(r"EGP=\{rate:([0-9.]+)", shop)
     egp = {'rate': float(eg.group(1))} if eg else None
-    return {'apps': apps, 'bundle': bundle, 'codes': codes, 'egp': egp}
+    return {'apps': apps, 'bundle': bundle, 'codes': codes, 'egp': egp, 'site_code': site_code}
 
 
 def chrome(l):
@@ -270,6 +272,12 @@ def pricing_page(l, pr):
         else:
             bx.append(f'<div class="box"><b>{esc(t[key])}</b><div class="big">{offtxt}</div></div>')
     disc = ''.join(f'<div class="box"><b>{esc(a)}</b><div class="big">{esc(b)}</div><p>{esc(c)}</p></div>' for a, b, c in t['disc'])
+    scode = pr.get('site_code')
+    if scode and t.get('siteCode'):
+        d = scode['until']
+        h, big, note = t['siteCode']
+        disc = (f'<div class="box" data-until="{d}"><b>{esc(h)}</b><div class="big">{esc(big).replace("{p}", "%g" % scode["pct"])}</div>'
+                f'<p>{esc(note).replace("{code}", f"<code>{esc(scode["code"])}</code>")}</p></div>') + disc
     cmp = ''.join(f'<tr><td>{esc(a)}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in t['cmp'])
     how = ''.join(f'<li><b>{esc(a)}</b>{esc(b)}</li>' for a, b in t['how'])
     faq = ''.join(f'<details><summary>{esc(a)}</summary><p>{esc(b)}</p></details>' for a, b in t['faq'])

@@ -79,7 +79,7 @@ function decorateOffers(){
 function cartOfferFields(){const f=document.querySelector('.cart-form');if(!f||f.querySelector('#cart-offer'))return;
  f.insertAdjacentHTML('beforeend',`<label>${ot('field')}<select id="cart-offer"><option value="">${ot('none')}</option><option value="ref">${ot('ref')}</option><option value="passed">${ot('passed')}</option><option value="student">${ot('student')}</option></select></label><label class="cart-code-l"${OFFER_STATE.kind==='ref'?'':' hidden'}>${ot('code')}<input id="cart-ref" value="${esc(OFFER_STATE.code)}" autocomplete="off"></label>`);
  const sel=f.querySelector('#cart-offer');sel.value=OFFER_STATE.kind;
- sel.addEventListener('change',()=>{OFFER_STATE.kind=sel.value;f.querySelector('.cart-code-l').hidden=sel.value!=='ref'});
+ sel.addEventListener('change',()=>{OFFER_STATE.kind=sel.value;f.querySelector('.cart-code-l').hidden=sel.value!=='ref';refreshCartUI()});
  f.querySelector('#cart-ref').addEventListener('input',e=>OFFER_STATE.code=e.target.value.trim())}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-offer-wa]');if(!b)return;const o=ot('o')[+b.dataset.offerWa];window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(o.msg)}`,'_blank','noopener')});
 (function(){
