@@ -1,0 +1,48 @@
+نشر خادم التفعيل على Cloudflare (مرة واحدة)
+================================================
+
+الخادم هو اللي بيطلّع أكواد TS-... ويفعّل التطبيقات. كوده في GitHub:
+مستودع samehaymangis-cmd/trigpoint-site، فرع license-worker، مجلد license.
+المفاتيح السرية إنت بس اللي بتكتبها في Cloudflare. ما تبعتهاش في أي شات.
+
+اللي هتحتاجه قبل ما تبدأ
+--------------------------
+1) المفتاح الخاص بتاع Baseline PMP (SERVER_KEY_JWK):
+   ملف JSON في مجلد الأسرار بتاع أداة البائع بتاعة PMP، فيه "kty":"EC" و"crv":"P-256" و"d".
+   لازم يكون نصّه العام هو اللي جوه التطبيقات (x يبدأ بـ qBYq3a5A).
+   لو مش لاقيه، قولّي، ونعمل مفتاح جديد ونحدّث التطبيقات التلاتة (لسه ما اتباعش حاجة).
+2) كلمتين عشوائيتين: واحدة لـ ADMIN_TOKEN وواحدة لـ PACK_SECRET.
+   اعملهم من «الإعدادات» ← «مولّد كلمة سرية» في برنامج Trigpoint Activation،
+   واحفظ الاتنين في مدير كلمات السر. PACK_SECRET لازم ما يتغيّرش بعد كده.
+
+الخطوات (من dash.cloudflare.com وانت داخل بحسابك)
+---------------------------------------------------
+1. Storage & Databases ← D1 ← Create ← الاسم: trigpoint-license ← Create.
+   انسخ «Database ID» وابعتهولي (مش سر).
+2. Storage & Databases ← KV ← Create ← الاسم: trigpoint-license-packs ← Add.
+   انسخ «ID» وابعتهولي (مش سر).
+3. أنا أحط الرقمين في wrangler.toml وأرفعهم على الفرع.
+4. Workers & Pages ← Create ← Import a repository ← GitHub
+   (وافق إن Cloudflare يقرأ مستودع trigpoint-site بس).
+   - Project name: trigpoint-license
+   - Production branch: license-worker
+   - Root directory: license
+   - Deploy command: npx wrangler deploy
+5. بعد أول نشر: الـ Worker ← Settings ← Variables and Secrets ← Add، واختار Type = Secret لكل واحد:
+   - SERVER_KEY_JWK  = محتوى ملف المفتاح الخاص كله (سطر JSON واحد)
+   - PACK_SECRET     = الكلمة العشوائية التانية
+   - ADMIN_TOKEN     = الكلمة العشوائية الأولى
+   ودوس Deploy.
+6. افتح https://license.trigpointstudio.com/api/health لازم يظهر {"ok":true,...}.
+
+بعد النشر
+---------
+- في برنامج Trigpoint Activation ← تاب «أكواد الخادم»: الصق ADMIN_TOKEN واختار رقم سري.
+- على الموبايل: افتح https://license.trigpointstudio.com/admin/ في Chrome ← القايمة ← «تثبيت التطبيق».
+- ارفع محتوى كل تطبيق: «بحث وإدارة» ← «تصدير وإحصائيات» ← «رفع محتوى إصدار جديد»،
+  واختار ملف full.json اللي بتطلّعه محادثة التطبيق ({"ver":"1.0.0","data":{...}}).
+  من غير المحتوى ده التطبيق مش هيقدر ينزّل النسخة الكاملة بعد التفعيل.
+- جرّب: اطلع كود لنفسك من كل تاب، وفعّله على التطبيق عندك (موبايل وويندوز).
+- مستحسن: Zero Trust ← Access ← حط https://license.trigpointstudio.com/admin* ورا كود على إيميل support، زي صفحة /review.
+
+لو حاجة وقفت، ابعتلي صورة الشاشة (من غير ما يظهر فيها أي مفتاح).

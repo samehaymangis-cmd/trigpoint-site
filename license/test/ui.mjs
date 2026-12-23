@@ -17,7 +17,7 @@ function open() {
       w.alert = m => { w.__alerts = (w.__alerts || []).concat(m); };
       w.confirm = () => true; w.prompt = () => 'refund test';
       for (const [k, v] of Object.entries(store)) w.localStorage.setItem(k, v);
-      w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
+      w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder; w.CompressionStream = CompressionStream; w.DecompressionStream = DecompressionStream; w.Response = Response; w.Blob = Blob;
       Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: async t => { w.__clip = t; } } });
       w.Element.prototype.scrollIntoView = () => {};
     } });
@@ -78,11 +78,16 @@ ok(await until(() => $(w, 'found').textContent.includes('WP-TEST-0001-AAAA')), '
 w.document.querySelector('[data-free][data-plat="android"]').click(); await yes(w);
 ok(await until(() => (w.__alerts || []).some(a => a.includes('اتفضّت'))), 'free the Android slot');
 w.document.querySelector('[data-rev]').click();
-ok(await until(() => $(w, 'found').textContent.includes('موقوف')), 'revoke the code');
+await until(() => w.__dlg && w.__dlg.open && !$(w, 'confirmInput').hidden); $(w, 'confirmInput').value = 'refund test'; $(w, 'confirmYes').click();
+ok(await until(() => $(w, 'found').textContent.includes('موقوف') && $(w, 'found').textContent.includes('refund test')), 'revoke the code, with the reason typed in the box');
 const act2 = await fetch(BASE + '/api/activate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code1, device: 'WP-TEST-0002-BBBB', app: 'waypoint107', ver: '1.0.0', plat: 'android' }) });
 ok(act2.status === 403, 'revoked code no longer activates');
+const full = JSON.stringify({ ver: '9.9.9', data: { CONTENT: { q: ['x'] }, VISUALS: {}, AUDIO: {} } });
+Object.defineProperty($(w, 'packFile'), 'files', { value: [new Blob([full], { type: 'application/json' })], configurable: true });
+$(w, 'packApp').value = 'benchmarkgisp'; $(w, 'packGo').click(); await yes(w);
+ok(await until(() => /اترفع/.test($(w, 'packMsg').textContent), 20000), 'upload a full.json from the tool', $(w, 'packMsg').textContent);
 $(w, 'stats').click();
-ok(await until(() => /Waypoint 107/.test($(w, 'st').textContent)), 'stats show counts per app');
+ok(await until(() => /Waypoint 107/.test($(w, 'st').textContent) && /Benchmark GISP على الخادم: 9.9.9/.test($(w, 'st').textContent)), 'stats show counts per app and the uploaded version', $(w, 'st').textContent);
 save(w); w.close();
 
 console.log('Next opening: PIN');

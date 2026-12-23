@@ -41,7 +41,9 @@
 - مصدر الصفحة في `license/admin/`. بعد أي تعديل: `node license/tools/build-admin.mjs` (بيكتب `src/admin-assets.js`).
 - اختبار الواجهة: `node --no-warnings license/test/ui-serve.mjs` وفي نافذة تانية `node --no-warnings license/test/ui.mjs` (محتاج `npm i jsdom`).
 
-ملفات التفعيل القديمة (`.w107lic` و`.bgisplic` و`.baseline`) لسه شغالة احتياطي من أدوات البائع على الكمبيوتر، ومش جوه الأداة دي.
+- **رفع محتوى إصدار:** من «بحث وإدارة» ← «رفع محتوى إصدار جديد»، تختار full.json بتاع التطبيق. الأداة بتضغطه على الجهاز وترفعه على `/admin/api/upload-pack` (نفس نتيجة `tools/make-pack.mjs`) ويبقى الإصدار الحالي.
+
+ملفات التفعيل القديمة (`.w107lic` و`.bgisplic` و`.baseline`) لسه شغالة احتياطي من أدوات البائع. برنامج الويندوز `activation-center/` بيجمع الاتنين: تاب «أكواد الخادم» وتاب لأداة البائع بتاعة كل تطبيق (من ملف HTML على الجهاز، من غير ما يقرا المفاتيح). البناء: `npm i` ثم `npx electron-builder --win --x64 --dir` ثم `node tools-set-icon.mjs "dist/win-unpacked/Trigpoint Activation.exe" build/icon.ico`. الاختبار على Linux: `xvfb-run -a npx electron --no-sandbox test/run.js`. خطوات النشر بالتفصيل في `activation-center/DEPLOY_AR.txt`.
 
 ## الاختبار
 

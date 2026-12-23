@@ -106,6 +106,12 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
     <h2>تصدير وإحصائيات</h2>
     <div class="btns"><button class="alt" id="export">نزّل كل المبيعات (Excel)</button><button class="alt" id="stats">إحصائيات</button></div>
     <pre id="st" class="mono muted" style="white-space:pre-wrap"></pre>
+    <details id="packBox"><summary>رفع محتوى إصدار جديد لتطبيق</summary>
+      <p class="muted">الملف full.json اللي بتطلّعه محادثة التطبيق، بالشكل {"ver":"1.0.0","data":{...}}. فيه المحتوى المدفوع كله: بيتضغط على الجهاز ده ويروح لخادمك بس.</p>
+      <label for="packApp">التطبيق</label><select id="packApp"><option value="baseline-pmp">Baseline PMP</option><option value="waypoint107">Waypoint 107</option><option value="benchmarkgisp">Benchmark GISP</option></select>
+      <label for="packFile">ملف full.json</label><input id="packFile" type="file" accept=".json,application/json">
+      <button class="sm" id="packGo" style="margin-top:10px">ارفع وخليه الإصدار الحالي</button><p id="packMsg" class="muted"></p>
+    </details>
     <details><summary>رسالة المشتري (القالب)</summary>
       <p class="muted">{name} الاسم، {app} التطبيق، {codes} الكود أو الأكواد. القالب بيتحفظ على الجهاز ده.</p>
       <textarea id="tpl"></textarea><div class="btns"><button class="sm" id="tplSave">احفظ القالب</button><button class="alt sm" id="tplReset">رجّع الأصلي</button></div>
@@ -121,7 +127,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
   <button data-tab="search"><b>بحث</b>وإدارة</button>
 </nav>
 
-<dialog id="confirmDlg"><h2>تأكيد</h2><p id="confirmText" style="white-space:pre-line"></p>
+<dialog id="confirmDlg"><h2>تأكيد</h2><p id="confirmText" style="white-space:pre-line"></p><input id="confirmInput" hidden autocomplete="off" style="margin-bottom:10px">
   <div class="btns"><button id="confirmYes">أيوه</button><button class="alt" id="confirmNo">رجوع</button></div></dialog>
 
 <script>
@@ -219,6 +225,7 @@ $("amount").oninput = () => amountTouched = true;
 $("currency").onchange = () => { if (amountTouched) return; const A = APPS[TAB]; $("amount").value = $("currency").value === "USD" ? A.usd : $("currency").value === "EGP" ? A.egp : ""; };
 
 /* ---------- issue ---------- */
+function askText(text) { return new Promise(ok => { $("confirmText").textContent = text; $("confirmInput").hidden = false; $("confirmInput").value = ""; const d = $("confirmDlg"); const end = v => { d.close(); $("confirmInput").hidden = true; ok(v); }; $("confirmYes").onclick = () => end($("confirmInput").value.trim()); $("confirmNo").onclick = () => end(null); d.showModal(); }); }
 function ask(text) { return new Promise(ok => { $("confirmText").textContent = text; const d = $("confirmDlg"); $("confirmYes").onclick = () => { d.close(); ok(true); }; $("confirmNo").onclick = () => { d.close(); ok(false); }; d.showModal(); }); }
 const tpl = () => localStorage.getItem(TPLK) || DEFAULT_TPL;
 function message(name, appName, codes) {
@@ -266,7 +273,7 @@ async function loadRecent() {
     const rows = (j.licenses || []).filter(l => !APPS[TAB].apps || l.bundle);
     box.innerHTML = rows.length ? rows.map(l => '<div class="item"><div class="grow"><b>' + esc(l.buyer || "—") + "</b> " + (l.status !== "active" ? '<span class="tag bad">موقوف</span>' : "") +
       '<br><span class="mono">' + esc(l.code) + "</span>" + (APPS[TAB].apps ? " · " + esc(appName(l.app)) : "") +
-      '<br><span class="muted">' + esc(day(l.created)) + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? " · " + esc(money(l)) + " " + esc(l.method || "") : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
+      '<br><span class="muted"><bdi>' + esc(day(l.created)) + '</bdi>' + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? ' · <bdi class="mono">' + esc(money(l)) + "</bdi> · " + esc(l.method || "") : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
       : '<span class="muted">لسه مفيش مبيعات هنا.</span>';
   } catch (e) { if (e.forbidden) return showLock(); box.innerHTML = '<span class="err">مقدرتش أجيب القايمة: ' + esc(e.message) + "</span>"; }
 }
@@ -282,7 +289,7 @@ async function find() {
     box.innerHTML = (j.licenses || []).map(l => {
       const dv = (l.devices || []).map(d => '<div class="muted">' + (d.plat === "win" ? "ويندوز" : d.plat === "android" ? "أندرويد" : esc(d.plat)) + ' · <span class="mono">' + esc(d.device) + "</span> · " + esc(day(d.activated)) + (d.removed ? ' · <span class="err">اتفضّت ' + esc(day(d.removed)) + (d.removed_by === "user" ? " (نقل من العميل)" : "") + "</span>" : ' · <span class="ok">شغال</span>') + "</div>").join("") || '<div class="muted">لسه ما اتفعّلش على أي جهاز.</div>';
       return '<div class="card" style="margin:8px 0"><b>' + esc(appName(l.app)) + "</b> · " + esc(l.buyer || "—") + " " + (l.status === "active" ? '<span class="tag">شغال</span>' : '<span class="tag bad">موقوف</span>') +
-        '<div class="code" style="font-size:17px">' + esc(l.code) + '</div><div class="muted">' + esc(day(l.created)) + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (l.email ? ' · <span class="mono">' + esc(l.email) + "</span>" : "") + (money(l) ? " · " + esc(money(l)) + " " + esc(l.method || "") : "") + (l.source === "polar" ? " · Polar" : "") + "</div>" +
+        '<div class="code" style="font-size:17px">' + esc(l.code) + '</div><div class="muted"><bdi>' + esc(day(l.created)) + '</bdi>' + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (l.email ? ' · <span class="mono">' + esc(l.email) + "</span>" : "") + (money(l) ? ' · <bdi class="mono">' + esc(money(l)) + "</bdi> · " + esc(l.method || "") : "") + (l.source === "polar" ? " · Polar" : "") + "</div>" +
         (l.note ? '<div class="muted">' + esc(l.note) + "</div>" : "") + '<div style="margin:8px 0">' + dv + "</div>" +
         '<div class="btns"><button class="alt sm" data-free="' + esc(l.lic) + '" data-plat="android">فضّي خانة الأندرويد</button><button class="alt sm" data-free="' + esc(l.lic) + '" data-plat="win">فضّي خانة الويندوز</button>' +
         (l.status === "active" ? '<button class="bad sm" data-rev="' + esc(l.lic) + '">إيقاف الكود</button>' : '<button class="sm" data-res="' + esc(l.lic) + '">رجّع الكود</button>') + "</div></div>";
@@ -295,7 +302,7 @@ $("found").onclick = async e => {
   const b = e.target.closest("button"); if (!b) return;
   try {
     if (b.dataset.free) { if (!(await ask("تفضّي خانة " + (b.dataset.plat === "win" ? "الويندوز" : "الأندرويد") + " للكود ده؟\nالعميل يقدر يفعّل على جهاز جديد، ومش بتتحسب عليه نقلة."))) return; const j = await call("free", { lic: b.dataset.free, plat: b.dataset.plat }); alert(j.freed ? "اتفضّت." : "الخانة كانت فاضية أصلاً."); find(); }
-    if (b.dataset.rev) { const reason = prompt("سبب الإيقاف؟ (استرجاع فلوس مثلاً)\nالتطبيق بيقفل النسخة الكاملة أول ما يلاقي نت."); if (reason === null) return; await call("revoke", { lic: b.dataset.rev, reason }); find(); }
+    if (b.dataset.rev) { const reason = await askText("توقف الكود ده؟ التطبيق بيقفل النسخة الكاملة أول ما يلاقي نت.\nاكتب السبب (استرجاع فلوس مثلاً):"); if (reason === null) return; await call("revoke", { lic: b.dataset.rev, reason }); find(); }
     if (b.dataset.res) { await call("restore", { lic: b.dataset.res }); find(); }
   } catch (err) { if (err.forbidden) return showLock(); alert(err.message); }
 };
@@ -314,6 +321,33 @@ $("stats").onclick = async () => {
     Object.keys(j.packs || {}).forEach(a => out.push("محتوى " + appName(a) + " على الخادم: " + (j.packs[a] || "مش مرفوع لسه")));
     $("st").textContent = out.join("\n") || "لسه مفيش بيانات.";
   } catch (e) { alert(e.message); }
+};
+/* ---------- content upload (same result as tools/make-pack.mjs) ---------- */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xffffffff; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+const pipe = async (u8, ts) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(ts)).arrayBuffer());
+$("packGo").onclick = async () => {
+  const m = $("packMsg"), f = $("packFile").files[0], app = $("packApp").value;
+  if (!f) { m.textContent = "اختار ملف full.json الأول."; return; }
+  $("packGo").disabled = true; m.textContent = "بقرا الملف…";
+  try {
+    let src; try { src = JSON.parse(await f.text()); } catch (e) { throw new Error("الملف مش JSON سليم."); }
+    if (!src || !src.ver || !src.data || !src.data.CONTENT) throw new Error('الملف لازم يكون بالشكل {"ver":..., "data":{"CONTENT":...}}.');
+    const ver = String(src.ver), rest = te.encode('"ver":' + JSON.stringify(ver) + ',"data":' + JSON.stringify(src.data) + "}");
+    m.textContent = "بضغط المحتوى…";
+    const crc = crc32(rest), def = await pipe(rest, new CompressionStream("deflate-raw"));
+    const back = await pipe(def, new DecompressionStream("deflate-raw"));
+    if (back.length !== rest.length || crc32(back) !== crc) throw new Error("الضغط ما طلعش سليم، جرّب تاني.");
+    if (def.length > 24 * 1024 * 1024) throw new Error("المحتوى أكبر من المسموح (24 ميجا بعد الضغط).");
+    if (!(await ask("هرفع محتوى " + appName(app) + " الإصدار " + ver + " (" + (def.length / 1048576).toFixed(1) + " ميجا)،\nويبقى هو اللي بيتحمّل للمشترين من دلوقتي."))) { m.textContent = ""; return; }
+    m.textContent = "برفع…";
+    const r = await fetch("/admin/api/upload-pack?app=" + encodeURIComponent(app) + "&ver=" + encodeURIComponent(ver), { method: "POST", headers: { Authorization: "Bearer " + TOKEN, "Content-Type": "application/octet-stream", "X-Pack-Crc": String(crc), "X-Pack-Len": String(rest.length) }, body: def });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ("خطأ " + r.status));
+    m.innerHTML = '<span class="ok">اترفع ✓ ' + esc(appName(app)) + " " + esc(j.ver) + " بقى الإصدار الحالي.</span>";
+    $("packFile").value = "";
+  } catch (e) { m.innerHTML = '<span class="err">' + esc(e.message) + "</span>"; }
+  finally { $("packGo").disabled = false; }
 };
 $("tplSave").onclick = () => { localStorage.setItem(TPLK, $("tpl").value); alert("اتحفظ."); };
 $("tplReset").onclick = () => { localStorage.removeItem(TPLK); $("tpl").value = DEFAULT_TPL; };

@@ -1,0 +1,14 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{font:15px/1.5 "Segoe UI",Tahoma,sans-serif;margin:0;padding:16px;background:#fff;color:#12201f}p{white-space:pre-line;margin:0 0 10px;max-height:70px;overflow:auto}
+input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #c9d1e0;border-radius:8px}.b{display:flex;gap:8px;margin-top:12px}
+button{font:inherit;padding:8px 18px;border-radius:8px;border:0;background:#0b6e7f;color:#fff;cursor:pointer}button.g{background:#e3f2f4;color:#12201f}</style></head>
+<body><p id="m"></p><input id="v"><div class="b"><button id="ok">موافق</button><button class="g" id="no">إلغاء</button></div>
+<script>
+const q = new URLSearchParams(location.search);
+document.getElementById('m').textContent = q.get('m') || '';
+const v = document.getElementById('v'); v.value = q.get('d') || ''; v.focus(); v.select();
+document.getElementById('ok').onclick = () => tp.answer(v.value);
+document.getElementById('no').onclick = () => tp.answer(null);
+v.onkeydown = e => { if (e.key === 'Enter') tp.answer(v.value); if (e.key === 'Escape') tp.answer(null); };
+</script></body></html>

@@ -256,6 +256,26 @@ ok(Buffer.from(r.body).toString().includes(`"'=HYPERLINK(""x"")"`), 'export defu
 r = await call('/admin/api/export', { method: 'GET', auth: 'wrong-token-wrong-token-wrong' });
 ok(r.status === 403, 'export needs the admin token');
 
+console.log('Content upload from the tool');
+{
+  const full = { ver: '1.0.0', data: { CONTENT: { q: ['Waypoint question 1', 'سؤال 2'] }, VISUALS: {}, AUDIO: { k: 'wk-audio' } } };
+  const rest = Buffer.from(`"ver":${JSON.stringify(full.ver)},"data":${JSON.stringify(full.data)}}`, 'utf8');
+  const up = (q, h, b, auth = env.ADMIN_TOKEN) => worker.fetch(new Request('https://license.test/admin/api/upload-pack?' + q, { method: 'POST', headers: { Authorization: 'Bearer ' + auth, 'Content-Type': 'application/octet-stream', ...h }, body: b }), env);
+  let u = await up('app=waypoint107&ver=1.0.0', { 'X-Pack-Crc': String(crc32(rest)), 'X-Pack-Len': String(rest.length) }, deflateRawSync(rest), 'wrong-token-wrong-token-wrong');
+  ok(u.status === 403, 'content upload needs the admin token');
+  u = await up('app=nope&ver=1.0.0', { 'X-Pack-Crc': '1', 'X-Pack-Len': '99' }, deflateRawSync(rest));
+  ok(u.status === 400, 'content upload refuses an unknown app');
+  u = await up('app=waypoint107&ver=1.0.0', { 'X-Pack-Crc': String(crc32(rest)), 'X-Pack-Len': String(rest.length) }, deflateRawSync(rest));
+  const uj = await u.json();
+  ok(u.status === 200 && uj.current === '1.0.0', 'content uploaded from the tool becomes the current version', JSON.stringify(uj));
+  const sale = await adm('issue', { app: 'waypoint107', buyer: 'Pack test' });
+  r = await activate(sale.body.code, 'WP-PACK-TEST-0001', 'waypoint107', UA.android, { plat: 'android' });
+  const pt = await appVerify(r.body.token, 'waypoint107', 'WP-PACK-TEST-0001', 'android');
+  r = await call('/api/pack', { method: 'GET', headers: { Authorization: 'Bearer ' + r.body.token } });
+  let opened = null; try { opened = await appOpenPack(r.body, pt); } catch (e) { opened = String(e); }
+  ok(opened && opened.ver === '1.0.0' && opened.data.CONTENT.q[1] === 'سؤال 2', 'the app opens the uploaded content with its TS code', JSON.stringify(opened).slice(0, 200));
+}
+
 console.log('Refunds');
 polarKeys.delete('PMP-AAAA-1111');
 r = await call('/api/check', { body: { token: tokW } });

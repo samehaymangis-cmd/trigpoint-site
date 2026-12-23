@@ -1,0 +1,67 @@
+{
+  "name": "trigpoint-activation",
+  "productName": "Trigpoint Activation",
+  "version": "1.0.0",
+  "description": "مركز التفعيل: أكواد الخادم وأدوات البائع للتطبيقات التلاتة في برنامج واحد",
+  "main": "main.js",
+  "author": "Trigpoint Studio",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "electron test/run.js",
+    "dist": "electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.trigpointstudio.activation",
+    "productName": "Trigpoint Activation",
+    "files": [
+      "main.js",
+      "preload-*.js",
+      "shell.html",
+      "prompt.html",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Trigpoint Activation",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Trigpoint-Activation-Setup-${version}.exe"
+    },
+    "artifactName": "Trigpoint-Activation-${version}-win-x64.${ext}"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8",
+    "pe-library": "^1.0.1",
+    "resedit": "^2.0.3"
+  }
+}

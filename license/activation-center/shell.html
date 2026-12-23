@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'">
+<title>Trigpoint — مركز التفعيل</title>
+<style>
+:root{--brand:#0b6e7f;--ink:#12201f;--mut:#5d6d6b;--line:#dbe3e2;--bg:#f3f6f7;--soft:#e3f2f4}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:15px/1.5 "Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+#bar{height:56px;background:var(--brand);display:flex;align-items:stretch;padding:0 8px;gap:2px;overflow-x:auto}
+#bar .logo{color:#fff;font-weight:700;display:flex;align-items:center;padding:0 10px 0 16px;white-space:nowrap;font-size:15px}
+#bar button{background:none;border:0;color:rgba(255,255,255,.78);font:inherit;padding:6px 14px;cursor:pointer;white-space:nowrap;line-height:1.25;border-radius:10px 10px 0 0;margin-top:6px}
+#bar button small{display:block;font-size:11px;opacity:.85}
+#bar button:hover{color:#fff;background:rgba(255,255,255,.1)}
+#bar button.on{background:var(--bg);color:var(--ink)}
+#bar button .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f0b429;margin-inline-start:6px;vertical-align:middle}
+main{max-width:760px;margin:28px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:18px}p{margin:6px 0}.mut{color:var(--mut);font-size:14px}
+button.p,button.g{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--brand);color:#fff}button.g{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.path{direction:ltr;text-align:left;font:13px Consolas,monospace;background:var(--soft);border-radius:8px;padding:6px 10px;word-break:break-all}
+input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;flex:1;min-width:240px;direction:ltr}
+ol{padding-inline-start:20px;margin:6px 0}li{margin:3px 0}.err{color:#b3261e}.ok{color:#1d7a4e}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="bar"><div class="logo">Trigpoint · مركز التفعيل</div></div>
+<main id="empty" hidden></main>
+<main id="settings" hidden></main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+let S = null;
+function draw() {
+  const bar = $('bar');
+  bar.querySelectorAll('button').forEach(b => b.remove());
+  S.tabs.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.className = t.id === S.current ? 'on' : '';
+    b.title = 'Ctrl+' + (i + 1);
+    b.innerHTML = esc(t.title) + (t.kind === 'tool' && !t.ready ? '<span class="dot"></span>' : '') + (t.sub ? '<small>' + esc(t.sub) + '</small>' : '');
+    b.onclick = () => hub.show(t.id);
+    bar.appendChild(b);
+  });
+  const cur = S.tabs.find(t => t.id === S.current) || S.tabs[0];
+  $('settings').hidden = cur.kind !== 'settings';
+  $('empty').hidden = cur.kind === 'settings' || cur.ready;
+  if (cur.kind === 'settings') drawSettings();
+  else if (!cur.ready) drawEmpty(cur);
+}
+function drawEmpty(t) {
+  if (t.kind === 'server') {
+    $('empty').innerHTML = '<div class="card"><h2>أكواد الخادم</h2><p class="err">عنوان الخادم مش صالح.</p><button class="p" onclick="hub.show(\'settings\')">افتح الإعدادات</button></div>';
+    return;
+  }
+  $('empty').innerHTML = '<div class="card"><h2>' + esc(t.title) + ' · ملفات التفعيل</h2>' +
+    (t.missing ? '<p class="err">الملف اللي اخترته قبل كده اتنقل أو اتمسح:</p><div class="path">' + esc(t.file) + '</div>' : '<p>هنا بتشتغل أداة البائع بتاعة ' + esc(t.title) + ' اللي على جهازك، زي ما هي من غير أي تغيير، بمفاتيحها وسجل مبيعاتها.</p>') +
+    '<ol class="mut"><li>دوس «اختار أداة البائع».</li><li>افتح مجلد أدوات البائع بتاع ' + esc(t.title) + ' (اللي فيه المفتاح السري)، واختار صفحة الأداة (ملف ينتهي بـ .html، زي license-maker.html).</li><li>الأداة هتفتح هنا، وهتفضل محفوظة كل مرة تفتح البرنامج.</li></ol>' +
+    '<p class="mut">البرنامج ده عمره ما بيقرا المفتاح ولا بيبعته لأي حد: بيفتح الصفحة بس، والصفحة بتشتغل على جهازك.</p>' +
+    '<div class="row"><button class="p" onclick="hub.pick(\'' + t.id + '\')">اختار أداة البائع</button></div></div>';
+}
+function drawSettings() {
+  const tools = S.tabs.filter(t => t.kind === 'tool');
+  $('settings').innerHTML = '<div class="card"><h2>أكواد الخادم</h2><p class="mut">عنوان أداة التفعيل على خادمك. سيبه زي ما هو إلا لو غيّرت الدومين.</p>' +
+    '<div class="row"><input id="srv" value="' + esc(S.server) + '"><button class="p" id="srvSave">احفظ</button><button class="g" id="srvDef">الأصلي</button></div><p id="srvMsg" class="mut"></p></div>' +
+    '<div class="card"><h2>أدوات البائع (ملفات التفعيل)</h2>' + tools.map(t => '<div style="margin:12px 0"><b>' + esc(t.title) + '</b> ' + (t.ready ? '<span class="ok">✓ متوصّلة</span>' : t.missing ? '<span class="err">الملف مش موجود</span>' : '<span class="mut">لسه ما اتختارتش</span>') +
+      (t.file ? '<div class="path">' + esc(t.file) + '</div>' : '') +
+      '<div class="row"><button class="g" onclick="hub.pick(\'' + t.id + '\')">' + (t.file ? 'غيّر الملف' : 'اختار أداة البائع') + '</button>' + (t.file ? '<button class="g" onclick="hub.reveal(\'' + t.id + '\')">افتح مكانه</button><button class="g" onclick="if(confirm(\'أفصل الأداة دي عن البرنامج؟ ملف الأداة نفسه مش هيتمسح.\'))hub.forget(\'' + t.id + '\')">افصلها</button>' : '') + '</div></div>').join('') + '</div>' +
+    '<div class="card"><h2>مولّد كلمة سرية</h2><p class="mut">لـ ADMIN_TOKEN وPACK_SECRET وقت نشر الخادم. بتتعمل على الجهاز ده بس ومش بتتحفظ في البرنامج، فانسخها واحفظها في مدير كلمات السر قبل ما تقفل الصفحة.</p>' +
+    '<div class="row"><button class="g" id="genBtn">اعمل كلمة جديدة</button><button class="g" id="genCopy" hidden>انسخها</button></div><div class="path" id="genOut" hidden></div><p id="genMsg" class="ok"></p></div>' +
+    '<div class="card"><h2>مهم</h2><ul class="mut"><li>كل أداة ليها سجل مبيعات خاص بيها جوه البرنامج ده. لو كنت شغال على أداة قبل كده من المتصفح، نزّل منها «نسخة احتياطية كاملة» من المتصفح القديم، ورجّعها من نفس الأداة هنا.</li><li>خد نسخة احتياطية من كل أداة كل أسبوع، واحفظها مع ملف المفاتيح بتاعها.</li><li>اختصارات: Ctrl+1 لحد Ctrl+5 للتابات، وCtrl+R تعيد تحميل التاب.</li></ul></div>';
+  $('genBtn').onclick = () => { const a = crypto.getRandomValues(new Uint8Array(36)); const t = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_'); $('genOut').textContent = t; $('genOut').hidden = false; $('genCopy').hidden = false; $('genMsg').textContent = ''; };
+  $('genCopy').onclick = async () => { await navigator.clipboard.writeText($('genOut').textContent); $('genMsg').textContent = 'اتنسخت ✓'; };
+  $('srvSave').onclick = async () => { const r = await hub.server($('srv').value); $('srvMsg').textContent = r && r.error ? r.error : 'اتحفظ ✓'; };
+  $('srvDef').onclick = async () => { $('srv').value = S.defaultServer; await hub.server(S.defaultServer); $('srvMsg').textContent = 'رجع للأصلي ✓'; };
+}
+hub.onState(s => { S = s; draw(); });
+hub.state().then(s => { S = s; draw(); });
+</script>
+</body>
+</html>

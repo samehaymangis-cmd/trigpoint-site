@@ -203,8 +203,23 @@ async function admin(req, env, url) {
   const asset = adminAsset(url.pathname);
   if (asset) return asset;
   if (!env.ADMIN_TOKEN || env.ADMIN_TOKEN.length < 24 || !sameText(bearer(req), env.ADMIN_TOKEN)) return json({ error: 'forbidden' }, 403);
-  const body = req.method === 'POST' ? await readJson(req) : {};
   const route = url.pathname.replace(/^\/admin\/api\//, '');
+  if (route === 'upload-pack' && req.method === 'POST') {
+    /* one app version's full content, prepared in the activation tool from the app's full.json
+       (deflate-raw of `"ver":...,"data":...}` + its crc32 and length, as tools/make-pack.mjs does) */
+    const app = String(url.searchParams.get('app') || ''), ver = String(url.searchParams.get('ver') || '');
+    const crc = Number(req.headers.get('X-Pack-Crc')), len = Number(req.headers.get('X-Pack-Len'));
+    if (!apps(env)[app]) return json({ error: 'unknown app' }, 400);
+    if (!/^[0-9A-Za-z._-]{1,32}$/.test(ver)) return json({ error: 'bad version' }, 400);
+    if (!Number.isInteger(crc) || crc < 0 || crc > 0xffffffff || !Number.isInteger(len) || len < 20) return json({ error: 'bad meta' }, 400);
+    const bytes = new Uint8Array(await req.arrayBuffer());
+    if (bytes.length < 20 || bytes.length > 24 * 1024 * 1024) return json({ error: 'size' }, 413);
+    await env.PACKS.put(`pack:${app}:${ver}`, bytes);
+    await env.PACKS.put(`meta:${app}:${ver}`, JSON.stringify({ crc, len }));
+    if (url.searchParams.get('current') !== '0') await env.PACKS.put('current:' + app, ver);
+    return json({ ok: true, app, ver, bytes: bytes.length, current: (await env.PACKS.get('current:' + app)) || null });
+  }
+  const body = req.method === 'POST' ? await readJson(req) : {};
   if (route === 'find') {
     const q = String(url.searchParams.get('q') || '').trim();
     if (q.length < 3) return json({ licenses: [] });
