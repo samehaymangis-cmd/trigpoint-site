@@ -3,7 +3,7 @@
    ---- Settings you may edit ---- */
 const BUNDLE={2:30,3:40};              // % off the order total for 2 apps / all 3 apps
 const CODE_OFFERS={                    // public per-app codes shown on product pages (hidden after "until")
- 'benchmark-gisp':{code:'LAUNCH-26-261113-261231-7T4P',price:29,until:'2026-12-31'}
+ /* e.g. 'benchmark-gisp':{code:'...',price:29,until:'2026-12-31'} — none now: every app uses the site's launch code */
 };
 const SITE_CODE={code:'LAUNCH10',pct:10,until:'2027-02-28'};  // public launch code typed in the cart: % off one app (bundles are already at their lowest price).
                                        // The end date is never shown; the code just stops after "until".
