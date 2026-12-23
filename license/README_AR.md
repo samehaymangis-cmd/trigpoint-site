@@ -64,6 +64,9 @@ node --no-warnings license/test/run.mjs
 6. بعد ما العامل يتنشر: Webhook على `https://license.trigpointstudio.com/webhook/polar` بالأحداث `order.paid` و`order.refunded` و`benefit_grant.revoked`، وخد الـ secret (whsec_...).
 
 ### في Cloudflare (جلسة بمتصفحك أو إنت)
+
+النشر الحالي: Workers Builds في Cloudflare مربوط بالمستودع (فرع `license-worker`، مجلد `license`، أمر النشر `npx wrangler deploy`). أي دفع على الفرع بيعيد النشر لوحده. الأوامر اللي تحت للنشر اليدوي بس.
+
 ```
 cd license
 npx wrangler d1 create trigpoint-license        # حط الـ id في wrangler.toml
