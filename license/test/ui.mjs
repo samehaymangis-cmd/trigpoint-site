@@ -62,7 +62,7 @@ ok(await until(() => $(w, 'recent').textContent.includes(code1) && $(w, 'recent'
 console.log('GISP launch price + bundle');
 w.document.querySelector('nav button[data-tab="benchmarkgisp"]').click();
 const chips = $(w, 'priceChips').textContent;
-ok(chips.includes('1950') && (new Date() > new Date('2026-12-31T23:59:59') || chips.includes('1450')), 'GISP shows 1950 EGP and the launch price until 31 Dec');
+ok(chips.includes('1950') && !chips.includes('1450'), 'GISP shows 1950 EGP, no old launch price');
 w.document.querySelector('nav button[data-tab="bundle"]').click();
 ok($(w, 'amount').value === '3180', 'bundle tab: 3180 EGP');
 type(w, 'buyer', 'Sara'); type(w, 'phone', '966500000001'); $(w, 'issue').click(); await yes(w);
