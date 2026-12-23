@@ -1,4 +1,4 @@
-# Trigpoint license server. Not deployed yet: the ids and secrets below are filled in at setup
+# Trigpoint license server. D1 and KV ids are filled in (created 2026-12-23 in the Trigpoint Cloudflare account); secrets are set in Cloudflare only
 # (see license/README_AR.md). Deploy from this folder:  npx wrangler deploy
 name = "trigpoint-license"
 main = "src/index.js"
@@ -28,8 +28,8 @@ APPS = '{"baseline-pmp":{"benefits":[]},"waypoint107":{"benefits":[]},"benchmark
 [[d1_databases]]
 binding = "DB"
 database_name = "trigpoint-license"
-database_id = "FILL-AT-SETUP"
+database_id = "d8650c9f-68e3-46d3-a3f3-43f66199bced"
 
 [[kv_namespaces]]
 binding = "PACKS"
-id = "FILL-AT-SETUP"
+id = "159a17c5df914997a52ded37cd05ff42"
