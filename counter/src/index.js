@@ -5,7 +5,10 @@
    Community tools (see community.js):
    GET  /submit  -> { open }            POST /submit  form from /contribute (Turnstile checked)
    GET  /confirm  confirmation link mailed to whoever sends a tool (when RESEND_API_KEY + MAIL_FROM are set)
-   GET  /review  private review page    (Cloudflare Access only; fails closed when not set up) */
+   GET  /review  private review page    (Cloudflare Access only; fails closed when not set up)
+   POST /pay/eg  Egypt wallet details for the site assistant, only after the visitor says they are in Egypt.
+                 The numbers live only in the worker secrets EG_VODAFONE and EG_INSTAPAY (never in this public repo or
+                 the page code). Site origins only, 5 a minute per visitor address, never cached. */
 import { handleSubmit, submitStatus, handleReview, handleConfirm } from './community.js';
 const APPS = ['waypoint107', 'benchmark-gisp', 'baseline-pmp'];
 const TOOLS = ['geoconvert', 'xyz2cad', 'geoformats', 'tppts', 'legend', 'kml', 'sosa', 'geokml', 'excel2cad', 'coordconv', 'dwgkmlvlx', 'ecoor', 'poa', 'arearon', 'autodim', 'dgrid'];
@@ -43,6 +46,21 @@ export default {
     if (url.pathname === '/submit') return req.method === 'POST' ? handleSubmit(req, env, h) : submitStatus(env, h);
     if (url.pathname === '/confirm' && req.method === 'GET') return handleConfirm(req, env, url);
     if (url.pathname === '/review' || url.pathname.startsWith('/review/')) return handleReview(req, env, url);
+
+    if (url.pathname === '/pay/eg' && req.method === 'POST') {
+      const origin = req.headers.get('Origin') || '';
+      const nc = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' };
+      if (!(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).includes(origin)) return json({ ok: false }, h, nc);
+      let b = {}; try { b = await req.json(); } catch {}
+      if (b.country !== 'eg') return json({ ok: false }, h, nc);
+      const ip = req.headers.get('CF-Connecting-IP') || '';
+      if (env.PAY_LIMIT && ip) {
+        try { const { success } = await env.PAY_LIMIT.limit({ key: ip }); if (!success) return json({ ok: false, limited: true }, h, nc); } catch {}
+      }
+      const vodafone = String(env.EG_VODAFONE || '').trim(), instapay = String(env.EG_INSTAPAY || '').trim();
+      if (!vodafone && !instapay) return json({ ok: false }, h, nc);
+      return json({ ok: true, vodafone, instapay }, h, nc);
+    }
 
     if (url.pathname === '/hit' && req.method === 'POST') {
       let k = ''; try { k = String((await req.json()).k || ''); } catch {}

@@ -9,6 +9,16 @@ const APP_IDS=['waypoint107','benchmark-gisp','baseline-pmp'];
 const APP_NAME={'waypoint107':'Waypoint 107','benchmark-gisp':'Benchmark GISP','baseline-pmp':'Baseline PMP'};
 const PRICE={'waypoint107':35,'benchmark-gisp':39,'baseline-pmp':32};
 const BUNDLE_PCT=(typeof BUNDLE!=='undefined'?BUNDLE:{2:30,3:40});
+/* Egypt wallet details are never in the page: the worker sends them when an Egyptian visitor asks (POST /pay/eg). */
+const PAY_API='https://count.trigpointstudio.com/pay/eg';
+const EGU={ar:{show:'🇪🇬 أنا من مصر، اعرض وسائل الدفع',vf:'فودافون كاش',ip:'إنستاباي',got:'وسائل الدفع من مصر:',after:'حوّل المبلغ بالجنيه، وابعت صورة الإيصال مع رقم جهازك على واتساب، ونفعّل لك التطبيق.',fail:'مقدرتش أجيب وسائل الدفع دلوقتي. ابعتلنا على واتساب ونرد عليك بيها على طول.',wa:'اطلب وسائل الدفع على واتساب'},
+ en:{show:'🇪🇬 I\'m in Egypt, show the payment details',vf:'Vodafone Cash',ip:'InstaPay',got:'Payment options from Egypt:',after:'Send the amount in pounds, then send the receipt with your device ID on WhatsApp and we activate your app.',fail:'I couldn\'t load the payment details right now. Message us on WhatsApp and we\'ll send them straight away.',wa:'Ask on WhatsApp'}};
+const EGT=(k,l)=>((EGU[l]||EGU[l==='ur'?'ar':'en'])[k]);
+function egPay(l){fetch(PAY_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:'eg'})}).then(r=>r.json()).then(j=>{
+  if(!j||!j.ok)throw 0;const lines=[EGT('got',l)];if(j.vodafone)lines.push(`• ${EGT('vf',l)}: ${j.vodafone}`);if(j.instapay)lines.push(`• ${EGT('ip',l)}: ${j.instapay}`);lines.push('',EGT('after',l));
+  /* shown once, not kept in this browser's saved chat */
+  const m={r:'b',t:lines.join('\n'),o:{chips:[{t:T('start',l),act:'order'}]},ts:Date.now()};render(m,true)
+ }).catch(()=>bot(EGT('fail',l),{chips:[{t:EGT('wa',l),act:'handoff'}]}))}
 
 /* ---------- UI text (7 languages) ---------- */
 const U={
@@ -179,6 +189,7 @@ function answer(id,l,lvl,res){const e=entry(id,l);if(!e)return;if(!S.asked.inclu
  const rel=(e.rel||[]).filter(r=>KB.meta[r]).slice(0,3).map(r=>({t:titleOf(r,l),q:r}));
  const alt=(res||[]).slice(1,4).filter(r=>r.id!==id&&!rel.some(x=>x.q===r.id)&&r.score>res[0].score*.6).slice(0,1).map(r=>({t:titleOf(r.id,l),q:r.id}));
  const chips=rel.concat(alt);const hot=['price','bundle','pay','pay_sa','pay_eg','codes','negotiate','activate','trial','which'].includes(id)||Object.values(S.interest).some(v=>v>=2);
+ if(id==='pay_eg')chips.unshift({t:EGT('show',l),act:'egPay'});
  if(hot)chips.push({t:T('start',l),act:'order'});
  bot(text,{chips,img:lvl==='pro'&&e.img?e.img:''})}
 function upsell(l){const inCart=(typeof CART!=='undefined'?CART:[]);const focus=[...new Set(inCart.concat(Object.keys(S.interest).filter(k=>S.interest[k]>0)))].filter(a=>APP_IDS.includes(a));if(focus.length!==1)return'';const a=focus[0];const other=APP_IDS.filter(x=>x!==a).sort((x,y)=>PRICE[y]-PRICE[x]).find(x=>x!==a);const old=PRICE[a]+PRICE[other];const p=BUNDLE_PCT[2]||30;return T('save',l).replace('{app}',APP_NAME[other]).replace('{new}',fmt(old*(1-p/100))).replace('{old}',fmt(old)).replace('{p}',p)}
@@ -238,6 +249,7 @@ function onClick(e){const b=e.target.closest('button,[data-act]');if(!b||!root.c
  case'sendWA':return sendTo('wa',FLOW);
  case'sendMail':return sendTo('mail',FLOW);
  case'handoff':return sendTo('wa',null);
+ case'egPay':{user(b.textContent);return egPay(l)}
  }}
 
 /* ---------- browse all questions ---------- */

@@ -149,7 +149,7 @@
 ],
 [
 "Get the payment details",
-"We reply in the same chat with the Vodafone Cash number or InstaPay address."
+"We reply in the same chat with the Vodafone Cash number or InstaPay address, or ask the site’s smart assistant."
 ],
 [
 "Send the receipt",
@@ -160,7 +160,7 @@
 "As soon as the amount arrives, we send your activation in the same chat."
 ]
 ],
-"warn": "Payment details only come from the Trigpoint Studio WhatsApp chat on the number on this site. We will never ask for your card details or a password.",
+"warn": "Payment details only come from the Trigpoint Studio WhatsApp chat or the smart assistant on this site. We will never ask for your card details or a password.",
 "waMsg": "Hello, I'm in Egypt and would like to buy the full version of {app} for EGP {egp}. Please send me the payment details."
 }
 }

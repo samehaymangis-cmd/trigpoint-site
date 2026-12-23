@@ -26,6 +26,13 @@ name = "SUBMIT_LIMIT"
 namespace_id = "2002"
 simple = { limit = 6, period = 60 }
 
+# Egypt wallet details for the site assistant (POST /pay/eg). The numbers are secrets, set once with
+#   npx wrangler secret put EG_VODAFONE   and   npx wrangler secret put EG_INSTAPAY
+[[ratelimits]]
+name = "PAY_LIMIT"
+namespace_id = "2003"
+simple = { limit = 5, period = 60 }
+
 [[d1_databases]]
 binding = "DB"
 database_name = "trigpoint-counter"
