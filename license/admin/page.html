@@ -75,6 +75,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
     <label for="phone">رقم واتساب بكود الدولة</label><input id="phone" type="tel" class="ltr" placeholder="2010xxxxxxxx" autocomplete="off">
     <div class="row"><div><label for="amount">المبلغ المدفوع</label><input id="amount" type="number" inputmode="decimal" step="0.01" min="0" class="ltr"></div>
       <div><label for="currency">العملة</label><select id="currency"><option>EGP</option><option>USD</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option></select></div></div>
+    <label for="ref">كود الخصم اللي استخدمه المشتري (لو فيه)</label><input id="ref" class="ltr mono" list="refList" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LAUNCH10 أو كود مسوّق"><datalist id="refList"></datalist><p id="refMsg" class="muted" style="margin:4px 0 0"></p>
     <label for="method">طريقة الدفع</label><select id="method"><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>بطاقة / Polar</option><option>كاش</option><option>هدية / تجربة</option><option>أخرى</option></select>
     <details><summary>إيميل وملاحظة (اختياري)</summary>
       <label for="email">إيميل المشتري</label><input id="email" type="email" class="ltr" autocomplete="off">
@@ -95,6 +96,21 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
   <section class="card" id="recentCard">
     <div class="row" style="align-items:center"><h2 style="margin:0">آخر المبيعات</h2><button class="alt sm" id="reload" style="flex:0 0 auto">تحديث</button></div>
     <div id="recent" class="muted" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" id="partnersCard" hidden>
+    <h2>المسوّقين والعمولة</h2>
+    <p class="muted">كل مسوّق ليه كود بيدي المشتري خصم، والمسوّق ياخد عمولة على المبلغ اللي المشتري دفعه فعلاً. المبيعات بتتحسب من الكود اللي بتكتبه وانت بتطلّع التفعيل، ومن طلبات Polar اللي اتعملت بالكود. الأكواد اللي اتوقفت أو المرتجعة مش بتتحسب.</p>
+    <div id="partners" style="margin-top:8px"></div>
+    <details id="partnerBox"><summary>إضافة مسوّق أو تعديله</summary>
+      <label for="pCode">الكود (حروف إنجليزي وأرقام بس، عشان يشتغل في Polar كمان)</label><input id="pCode" class="ltr mono" autocapitalize="characters" autocomplete="off" placeholder="AHMED20">
+      <label for="pName">اسم المسوّق (مش بيظهر في الموقع)</label><input id="pName" autocomplete="off">
+      <label for="pPhone">رقم واتساب المسوّق</label><input id="pPhone" type="tel" class="ltr" autocomplete="off">
+      <div class="row"><div><label for="pDisc">خصم المشتري %</label><input id="pDisc" type="number" min="0" max="100" value="20" class="ltr"></div><div><label for="pComm">عمولة المسوّق %</label><input id="pComm" type="number" min="0" max="100" value="20" class="ltr"></div></div>
+      <label for="pPolar">رقم الخصم في Polar (اختياري، بعد ما تعمل الكود هناك)</label><input id="pPolar" class="ltr mono" autocomplete="off">
+      <label for="pNote">ملاحظة</label><input id="pNote" autocomplete="off">
+      <button class="sm" id="pSave" style="margin-top:10px">احفظ المسوّق</button><p id="pMsg" class="muted"></p>
+    </details>
   </section>
 
   <section class="card" id="searchCard" hidden>
@@ -124,6 +140,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
   <button data-tab="waypoint107"><b>Waypoint</b>107</button>
   <button data-tab="benchmarkgisp"><b>GISP</b>Benchmark</button>
   <button data-tab="bundle"><b>الباقة</b>التلاتة</button>
+  <button data-tab="partners"><b>مسوّقين</b>وعمولة</button>
   <button data-tab="search"><b>بحث</b>وإدارة</button>
 </nav>
 
@@ -138,6 +155,10 @@ const APPS = {
   "benchmarkgisp": { name: "Benchmark GISP", usd: 39, egp: 1950, promo: { label: "عرض الإطلاق", egp: 1450, usd: 29, until: "2026-12-31" } },
   "bundle": { name: "باقة التطبيقات التلاتة", usd: 63.6, egp: 3180, apps: ["baseline-pmp", "waypoint107", "benchmarkgisp"] }
 };
+/* discount codes: the site's public launch code and the marketers' codes (loaded from the server). Codes are for one app only:
+   bundles are already at their lowest price. Only the largest discount applies. */
+const SITE_CODES = { LAUNCH10: { pct: 10, until: "2027-02-28", label: "كود الإطلاق" } };
+let PARTNERS = [];
 const DEFAULT_TPL = "أهلاً {name}، شكراً لشرائك {app} من Trigpoint Studio.\n\n{codes}\n\nطريقة التفعيل:\n1) نزّل التطبيق من trigpointstudio.com لو مش عندك.\n2) افتح التطبيق، وادخل على صفحة التفعيل (الشراء والتفعيل).\n3) الصق الكود واضغط «تفعيل». محتاج إنترنت أول مرة بس.\n\nالكود بيفعّل جهاز أندرويد واحد وجهاز ويندوز واحد. احتفظ بيه، هتحتاجه لو غيّرت جهازك (نقل الترخيص من جوه التطبيق).\n\nلأي مساعدة ابعتلنا هنا.";
 const $ = id => document.getElementById(id);
 const te = new TextEncoder(), td = new TextDecoder();
@@ -206,23 +227,52 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) { win
 function setTab(t) {
   TAB = t;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  const isSearch = t === "search";
-  ["issueCard", "recentCard"].forEach(id => $(id).hidden = isSearch);
+  const isSearch = t === "search", isP = t === "partners";
+  ["issueCard", "recentCard"].forEach(id => $(id).hidden = isSearch || isP);
   ["searchCard", "toolsCard"].forEach(id => $(id).hidden = !isSearch);
+  $("partnersCard").hidden = !isP;
   $("resultCard").hidden = true;
+  if (isP) { loadPartners(); return; }
   if (isSearch) { $("tpl").value = tpl(); return; }
   const A = APPS[t];
   $("issueTitle").textContent = t === "bundle" ? "بيع الباقة: 3 أكواد مرة واحدة" : "بيع " + A.name;
   const chips = [["السعر بالجنيه", A.egp, "EGP"], ["السعر بالدولار", A.usd, "USD"]];
   if (A.promo && new Date() <= new Date(A.promo.until + "T23:59:59")) chips.push([A.promo.label + " بالجنيه", A.promo.egp, "EGP"], [A.promo.label + " بالدولار", A.promo.usd, "USD"]);
   $("priceChips").innerHTML = chips.map(c => '<button class="chip" data-a="' + c[1] + '" data-c="' + c[2] + '">' + esc(c[0]) + ": " + c[1] + "</button>").join("");
-  amountTouched = false; $("currency").value = "EGP"; $("amount").value = A.egp;
-  loadRecent();
+  amountTouched = false; $("currency").value = "EGP"; $("ref").value = ""; $("refMsg").textContent = ""; $("amount").value = A.egp;
+  loadRecent(); if (!PARTNERS.length) loadPartners(true);
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 $("priceChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; $("amount").value = b.dataset.a; $("currency").value = b.dataset.c; amountTouched = true; };
 $("amount").oninput = () => amountTouched = true;
-$("currency").onchange = () => { if (amountTouched) return; const A = APPS[TAB]; $("amount").value = $("currency").value === "USD" ? A.usd : $("currency").value === "EGP" ? A.egp : ""; };
+function codeInfo(code) {
+  const c = String(code || "").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  if (!c) return null;
+  const s = SITE_CODES[c];
+  if (s) return new Date() <= new Date(s.until + "T23:59:59+03:00") ? { code: c, pct: s.pct, label: s.label } : { code: c, pct: 0, label: "كود الإطلاق (انتهى)" };
+  const p = PARTNERS.find(x => x.code === c);
+  if (p) return { code: c, pct: p.active ? +p.discount_pct : 0, label: "كود المسوّق " + p.name + (p.active ? "" : " (موقوف)") };
+  return { code: c, pct: 0, label: "كود مش متسجّل: هيتسجّل زي ما هو" };
+}
+/* the price to charge: the largest discount only (a code, or the app's own launch price); bundles stay at their price */
+function bestPrice(cur) {
+  const A = APPS[TAB], base = cur === "USD" ? A.usd : A.egp;
+  if (A.apps) return { price: base, why: "سعر الباقة (الأكواد مش بتتطبق على الباقات)" };
+  let best = { price: base, why: "السعر الأصلي" };
+  if (A.promo && new Date() <= new Date(A.promo.until + "T23:59:59")) { const v = cur === "USD" ? A.promo.usd : A.promo.egp; if (v < best.price) best = { price: v, why: A.promo.label }; }
+  const ci = codeInfo($("ref").value);
+  if (ci && ci.pct) { const v = cur === "USD" ? Math.round(base * (100 - ci.pct)) / 100 : Math.round(base * (100 - ci.pct) / 100); if (v < best.price) best = { price: v, why: ci.label + " −" + ci.pct + "%" }; }
+  return best;
+}
+function priceFromCode() {
+  const ci = codeInfo($("ref").value), cur = $("currency").value;
+  if (cur !== "USD" && cur !== "EGP") { $("refMsg").textContent = ci ? ci.label : ""; return; }
+  const b = bestPrice(cur);
+  $("refMsg").textContent = ci ? ci.label + " · المبلغ: " + b.price + " " + cur + " (" + b.why + ")" : "";
+  if (!amountTouched) $("amount").value = b.price;
+}
+$("ref").oninput = priceFromCode;
+$("currency").onchange = () => { if (amountTouched) return; const A = APPS[TAB]; if ($("currency").value === "USD" || $("currency").value === "EGP") { $("amount").value = bestPrice($("currency").value).price; } else $("amount").value = ""; };
 
 /* ---------- issue ---------- */
 function askText(text) { return new Promise(ok => { $("confirmText").textContent = text; $("confirmInput").hidden = false; $("confirmInput").value = ""; const d = $("confirmDlg"); const end = v => { d.close(); $("confirmInput").hidden = true; ok(v); }; $("confirmYes").onclick = () => end($("confirmInput").value.trim()); $("confirmNo").onclick = () => end(null); d.showModal(); }); }
@@ -237,9 +287,10 @@ $("issue").onclick = async () => {
   const A = APPS[TAB], buyer = $("buyer").value.trim(), phone = $("phone").value.replace(/[^\d]/g, "");
   if (!buyer) { m.textContent = "اكتب اسم المشتري."; $("buyer").focus(); return; }
   if (phone && phone.length < 9) { m.textContent = "رقم الواتساب ناقص. اكتبه بكود الدولة، مثلاً 2010..."; return; }
-  const body = { buyer, phone, amount: $("amount").value, currency: $("currency").value, method: $("method").value, email: $("email").value.trim(), note: $("note").value.trim() };
+  const ref = $("ref").value.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+  const body = { buyer, phone, amount: $("amount").value, currency: $("currency").value, method: $("method").value, email: $("email").value.trim(), note: $("note").value.trim(), ref };
   if (A.apps) body.apps = A.apps; else body.app = TAB;
-  if (!(await ask("هطلّع " + (A.apps ? "3 أكواد (" + A.name + ")" : "كود " + A.name) + "\nللمشتري: " + buyer + "\nالمبلغ: " + (body.amount || "—") + " " + body.currency + " · " + body.method))) return;
+  if (!(await ask("هطلّع " + (A.apps ? "3 أكواد (" + A.name + ")" : "كود " + A.name) + "\nللمشتري: " + buyer + "\nالمبلغ: " + (body.amount || "—") + " " + body.currency + " · " + body.method + (ref ? "\nكود الخصم: " + ref : "")))) return;
   $("issue").disabled = true;
   try {
     const j = await call("issue", body);
@@ -249,7 +300,7 @@ $("issue").onclick = async () => {
     $("msg").value = message(buyer, A.name, codes);
     $("sendWa").disabled = false; $("sendWa").textContent = phone ? "افتح واتساب بالرسالة" : "افتح واتساب (اختار الشات)";
     $("resultCard").hidden = false; $("issueCard").hidden = true; $("copied").textContent = "";
-    ["buyer", "phone", "email", "note"].forEach(id => $(id).value = "");
+    ["buyer", "phone", "email", "note", "ref"].forEach(id => $(id).value = ""); $("refMsg").textContent = "";
     $("resultCard").scrollIntoView({ behavior: "smooth" });
     loadRecent();
   } catch (e) { if (e.forbidden) return showLock(); m.textContent = "ما اتطلعش كود: " + e.message; }
@@ -260,6 +311,39 @@ $("copyMsg").onclick = () => copy($("msg").value);
 $("copyCode").onclick = () => LAST && copy(LAST.codes.map(c => c.code).join("\n"));
 $("sendWa").onclick = () => { if (!LAST) return; const u = "https://wa.me/" + (LAST.phone || "") + "?text=" + encodeURIComponent($("msg").value); if (!window.open(u, "_blank", "noopener")) location.href = u; };
 $("newSale").onclick = () => { $("resultCard").hidden = true; $("issueCard").hidden = false; setTab(TAB); };
+
+/* ---------- marketers ---------- */
+const fmtMoney = o => Object.entries(o || {}).map(([c, v]) => (+v).toLocaleString("en-US") + " " + c).join(" + ") || "0";
+async function loadPartners(quiet) {
+  const box = $("partners"); if (!quiet) box.textContent = "…";
+  try {
+    const j = await call("partners");
+    PARTNERS = j.partners || [];
+    $("refList").innerHTML = Object.keys(SITE_CODES).concat(PARTNERS.filter(p => p.active).map(p => p.code)).map(c => '<option value="' + esc(c) + '">').join("");
+    if (quiet) return;
+    const rows = PARTNERS.map(p => '<div class="item"><div class="grow"><b>' + esc(p.name) + '</b> <span class="mono">' + esc(p.code) + "</span> " + (p.active ? "" : '<span class="tag bad">موقوف</span>') +
+      '<br><span class="muted">خصم المشتري ' + p.discount_pct + "% · عمولة " + p.commission_pct + "% · مبيعات: " + p.sales + " · المدفوع: <bdi class=\"mono\">" + esc(fmtMoney(p.paid)) + "</bdi></span>" +
+      '<br><b class="ok">العمولة المستحقة: <bdi class="mono">' + esc(fmtMoney(p.commission)) + '</bdi></b></div><button class="alt sm" data-edit="' + esc(p.code) + '">تعديل</button></div>');
+    const other = (j.other || []).map(o => '<div class="item"><div class="grow"><span class="mono">' + esc(o.code) + '</span> <span class="muted">· مبيعات: ' + o.sales + " · المدفوع: <bdi class=\"mono\">" + esc(fmtMoney(o.paid)) + "</bdi> (مش كود مسوّق، مفيش عمولة)</span></div></div>");
+    box.innerHTML = (rows.join("") || '<span class="muted">لسه مفيش مسوّقين. ضيف أول واحد من تحت.</span>') + (other.length ? '<h3 style="margin:14px 0 4px;font-size:14px">أكواد تانية اتستخدمت</h3>' + other.join("") : "");
+  } catch (e) { if (e.forbidden) return showLock(); if (!quiet) box.innerHTML = '<span class="err">مقدرتش أجيب المسوّقين: ' + esc(e.message) + "</span>"; }
+}
+$("partners").onclick = e => { const b = e.target.closest("[data-edit]"); if (!b) return; const p = PARTNERS.find(x => x.code === b.dataset.edit); if (!p) return;
+  $("pCode").value = p.code; $("pName").value = p.name; $("pPhone").value = p.phone || ""; $("pDisc").value = p.discount_pct; $("pComm").value = p.commission_pct; $("pPolar").value = p.polar_discount_id || ""; $("pNote").value = p.note || ""; $("partnerBox").open = true; $("pCode").scrollIntoView({ behavior: "smooth" }); };
+$("pSave").onclick = async () => {
+  const m = $("pMsg"), code = $("pCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length < 3) { m.textContent = "الكود قصير. حروف إنجليزي وأرقام، 3 على الأقل."; return; }
+  if (SITE_CODES[code]) { m.textContent = "ده كود الموقع العام، اختار كود تاني للمسوّق."; return; }
+  if (!$("pName").value.trim()) { m.textContent = "اكتب اسم المسوّق."; return; }
+  $("pSave").disabled = true;
+  try {
+    const j = await call("partner-save", { code, name: $("pName").value.trim(), phone: $("pPhone").value, discount_pct: $("pDisc").value, commission_pct: $("pComm").value, polar_discount_id: $("pPolar").value.trim(), note: $("pNote").value.trim() });
+    m.innerHTML = "اتحفظ ✓<br>عشان الموقع يعرف الكود ده، السطر ده يتحط في قايمة CODES في shop.js (مفيهوش اسم المسوّق):<br><span class=\"mono\">'" + esc(j.fingerprint) + "',</span>";
+    ["pCode", "pName", "pPhone", "pPolar", "pNote"].forEach(id => $(id).value = "");
+    loadPartners();
+  } catch (e) { if (e.forbidden) return showLock(); m.textContent = "ما اتحفظش: " + e.message; }
+  finally { $("pSave").disabled = false; }
+};
 
 /* ---------- lists ---------- */
 const appName = a => (APPS[a] && APPS[a].name) || a;
@@ -273,7 +357,7 @@ async function loadRecent() {
     const rows = (j.licenses || []).filter(l => !APPS[TAB].apps || l.bundle);
     box.innerHTML = rows.length ? rows.map(l => '<div class="item"><div class="grow"><b>' + esc(l.buyer || "—") + "</b> " + (l.status !== "active" ? '<span class="tag bad">موقوف</span>' : "") +
       '<br><span class="mono">' + esc(l.code) + "</span>" + (APPS[TAB].apps ? " · " + esc(appName(l.app)) : "") +
-      '<br><span class="muted"><bdi>' + esc(day(l.created)) + '</bdi>' + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? ' · <bdi class="mono">' + esc(money(l)) + "</bdi> · " + esc(l.method || "") : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
+      '<br><span class="muted"><bdi>' + esc(day(l.created)) + '</bdi>' + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? ' · <bdi class="mono">' + esc(money(l)) + "</bdi> · " + esc(l.method || "") : "") + (l.ref ? ' · كود <span class="mono">' + esc(l.ref) + "</span>" : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
       : '<span class="muted">لسه مفيش مبيعات هنا.</span>';
   } catch (e) { if (e.forbidden) return showLock(); box.innerHTML = '<span class="err">مقدرتش أجيب القايمة: ' + esc(e.message) + "</span>"; }
 }

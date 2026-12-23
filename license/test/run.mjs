@@ -305,6 +305,47 @@ r = await hook({ type: 'benefit_grant.revoked', data: { id: 'bg_1', properties: 
 r = await call('/api/check', { body: { token: t3 } });
 ok(r.status === 403 && r.body.error === 'revoked', 'benefit_grant.revoked stops that key at once');
 
+console.log('Discount codes and marketers');
+r = await adm('partner-save', { code: 'ahmed20', name: 'Ahmed', phone: '+20 100 000 0000', discount_pct: 20, commission_pct: 20 });
+ok(r.status === 200 && r.body.code === 'AHMED20' && /^[0-9a-f]{16}$/.test(r.body.fingerprint), 'marketer saved, code upper-cased, fingerprint for the site');
+{ const { createHash } = await import('node:crypto'); ok(r.body.fingerprint === createHash('sha256').update('trigpoint-code|AHMED20').digest('hex').slice(0, 16), 'fingerprint matches the one shop.js computes'); }
+r = await adm('partner-save', { code: 'A-1', name: 'x' }); ok(r.status === 400, 'marketer code must be letters and digits (Polar rule)');
+r = await adm('partner-save', { code: 'SARA20', name: '' }); ok(r.status === 400, 'marketer needs a name');
+r = await adm('partner-save', { code: 'SARA20', name: 'Sara', polar_discount_id: 'disc_sara' });
+r = await adm('issue', { app: 'baseline-pmp', buyer: 'P1', amount: 1280, currency: 'EGP', method: 'InstaPay', ref: 'ahmed20' });
+ok(r.status === 200, 'sale issued with a marketer code');
+const refLic = r.body.lic;
+r = await adm('issue', { app: 'waypoint107', buyer: 'P2', amount: 28, currency: 'USD', method: 'Polar', ref: 'AHMED20' });
+r = await adm('issue', { apps: ['baseline-pmp', 'waypoint107', 'benchmarkgisp'], buyer: 'P3', amount: 3180, currency: 'EGP', method: 'InstaPay', ref: 'AHMED20' });
+r = await adm('issue', { app: 'benchmarkgisp', buyer: 'P4', amount: 1755, currency: 'EGP', method: 'InstaPay', ref: 'launch10' });
+r = await hook({ type: 'order.paid', data: { id: 'ord_ref1', created_at: new Date().toISOString(), customer: { email: 'x@example.com' }, product: { name: 'Benchmark GISP' }, total_amount: 3120, currency: 'usd', discount_id: 'disc_sara' } });
+r = await hook({ type: 'order.paid', data: { id: 'ord_ref2', created_at: new Date().toISOString(), total_amount: 2880, currency: 'usd', discount: { code: 'ahmed20' } } });
+r = await adm('partners');
+{
+  const P = Object.fromEntries(r.body.partners.map(p => [p.code, p]));
+  ok(P.AHMED20.sales === 4, 'AHMED20: 4 sales (2 manual apps, 1 bundle counted once, 1 Polar order)', JSON.stringify(P.AHMED20));
+  ok(P.AHMED20.paid.EGP === 4460 && P.AHMED20.paid.USD === 56.8, 'paid per currency (bundle amount once)', JSON.stringify(P.AHMED20.paid));
+  ok(P.AHMED20.commission.EGP === 892 && P.AHMED20.commission.USD === 11.36, '20% commission on what was paid', JSON.stringify(P.AHMED20.commission));
+  ok(P.SARA20.sales === 1 && P.SARA20.commission.USD === 6.24, 'Polar order matched to the marketer by its Polar discount id', JSON.stringify(P.SARA20));
+  ok(r.body.other.length === 1 && r.body.other[0].code === 'LAUNCH10' && r.body.other[0].sales === 1, 'site launch code listed apart, no commission');
+}
+await adm('revoke', { lic: refLic, reason: 'refund' });
+r = await adm('partners');
+ok(r.body.partners.find(p => p.code === 'AHMED20').paid.EGP === 3180, 'a revoked (refunded) sale stops counting for commission');
+r = await adm('find?q=AHMED20'); ok(r.body.licenses.length >= 3, 'search finds sales by discount code');
+r = await call('/admin/api/export', { method: 'GET', auth: env.ADMIN_TOKEN });
+ok(Buffer.from(r.body).toString().split('\r\n')[0].includes(',ref,'), 'export has the discount code column');
+{ /* a database made before the ref column existed gets it on first use */
+  const { DatabaseSync } = await import('node:sqlite');
+  const old = d1(); old._db.exec("CREATE TABLE licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT, phone TEXT, amount REAL, currency TEXT, method TEXT, bundle TEXT); CREATE TABLE orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, product TEXT, amount INTEGER, currency TEXT, status TEXT NOT NULL DEFAULT 'paid', raw TEXT)");
+  const { resetSchemaForTests } = await import('../src/index.js');
+  resetSchemaForTests();
+  const env2 = { ...env, DB: old };
+  const rr = await worker.fetch(new Request('https://license.test/admin/api/issue', { method: 'POST', headers: { Authorization: 'Bearer ' + env.ADMIN_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'baseline-pmp', buyer: 'Old', ref: 'AHMED20' }) }), env2);
+  ok(rr.status === 200 && old._db.prepare('SELECT ref FROM licenses').get().ref === 'AHMED20', 'old database gets the ref column and keeps working');
+  resetSchemaForTests();
+}
+
 console.log('Abuse limit');
 let last;
 for (let i = 0; i < 22; i++) last = await call('/api/activate', { body: { code: 'GUESS-' + i, device: 'X', app: 'baseline-pmp' }, ip: '203.0.113.9' });

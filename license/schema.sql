@@ -20,7 +20,8 @@ CREATE TABLE IF NOT EXISTS licenses (
   amount       REAL,                      -- manual sales: amount paid (first code of a bundle carries it)
   currency     TEXT,                      -- EGP | USD | SAR ...
   method       TEXT,                      -- InstaPay, Vodafone Cash, ...
-  bundle       TEXT                       -- same id on the codes of one bundle sale
+  bundle       TEXT,                      -- same id on the codes of one bundle sale
+  ref          TEXT                       -- discount code the buyer used (LAUNCH10, a marketer's code, ...)
 );
 CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email);
 CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id);
@@ -48,7 +49,21 @@ CREATE TABLE IF NOT EXISTS orders (
   amount    INTEGER,                      -- smallest currency unit, as Polar sends it
   currency  TEXT,
   status    TEXT NOT NULL DEFAULT 'paid', -- paid | refunded
-  raw       TEXT
+  raw       TEXT,
+  ref       TEXT                          -- discount code used at Polar's checkout
+);
+
+-- Marketers: each has a discount code for buyers and earns a commission on what the buyer actually paid.
+CREATE TABLE IF NOT EXISTS partners (
+  code              TEXT PRIMARY KEY,      -- letters and digits only (Polar's rule), upper case
+  name              TEXT NOT NULL,
+  phone             TEXT,
+  discount_pct      REAL NOT NULL DEFAULT 20,
+  commission_pct    REAL NOT NULL DEFAULT 20,
+  polar_discount_id TEXT,                  -- the same code made as a Polar discount
+  active            INTEGER NOT NULL DEFAULT 1,
+  note              TEXT,
+  created           TEXT NOT NULL
 );
 
 -- Webhook log and a small per-IP limit for /api/activate.

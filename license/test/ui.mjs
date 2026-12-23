@@ -69,6 +69,26 @@ type(w, 'buyer', 'Sara'); type(w, 'phone', '966500000001'); $(w, 'issue').click(
 ok(await until(() => ($(w, 'codes').textContent.match(/TS-/g) || []).length === 3), 'bundle gives 3 codes at once');
 ok(['Baseline PMP', 'Waypoint 107', 'Benchmark GISP'].every(n => $(w, 'msg').value.includes(n)), 'bundle message names each app above its code');
 
+console.log('Marketers and discount codes');
+w.document.querySelector('nav button[data-tab="partners"]').click();
+ok(!$(w, 'partnersCard').hidden && $(w, 'issueCard').hidden, 'marketers tab opens its own card');
+type(w, 'pCode', 'omar20'); type(w, 'pName', 'Omar'); $(w, 'pSave').click();
+ok(await until(() => /[0-9a-f]{16}/.test($(w, 'pMsg').textContent) && $(w, 'partners').textContent.includes('OMAR20')), 'save a marketer; the site line (fingerprint) is shown');
+type(w, 'pCode', 'LAUNCH10'); type(w, 'pName', 'x'); $(w, 'pSave').click();
+ok(/كود الموقع/.test($(w, 'pMsg').textContent), 'the public launch code cannot be given to a marketer');
+w.document.querySelector('nav button[data-tab="baseline-pmp"]').click();
+type(w, 'ref', 'omar20');
+ok($(w, 'amount').value === '1280' && /Omar/.test($(w, 'refMsg').textContent), 'marketer code on PMP: 1600 -20% = 1280 EGP');
+type(w, 'ref', 'LAUNCH10');
+ok($(w, 'amount').value === '1440', 'launch code on PMP: 1440 EGP');
+w.document.querySelector('nav button[data-tab="bundle"]').click(); type(w, 'ref', 'OMAR20');
+ok($(w, 'amount').value === '3180', 'codes do not change the bundle price');
+w.document.querySelector('nav button[data-tab="baseline-pmp"]').click(); type(w, 'ref', 'OMAR20');
+type(w, 'buyer', 'Mona'); $(w, 'issue').click(); await yes(w);
+ok(await until(() => !$(w, 'resultCard').hidden), 'sale with a marketer code issued');
+w.document.querySelector('nav button[data-tab="partners"]').click();
+ok(await until(() => /256 EGP/.test($(w, 'partners').textContent)), 'commission shows 20% of 1280 = 256 EGP');
+
 console.log('Search, free a slot, revoke');
 const act = await fetch(BASE + '/api/activate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (Linux; Android 14; wv)' }, body: JSON.stringify({ code: code1, device: 'WP-TEST-0001-AAAA', app: 'waypoint107', ver: '1.0.0', plat: 'android' }) });
 ok(act.status === 200, 'buyer activates the code on Android (server side)');
