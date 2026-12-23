@@ -11,13 +11,13 @@ const PRICE={'waypoint107':35,'benchmark-gisp':39,'baseline-pmp':32};
 const BUNDLE_PCT=(typeof BUNDLE!=='undefined'?BUNDLE:{2:30,3:40});
 /* Egypt wallet details are never in the page: the worker sends them when an Egyptian visitor asks (POST /pay/eg). */
 const PAY_API='https://count.trigpointstudio.com/pay/eg';
-const EGU={ar:{show:'🇪🇬 أنا من مصر، اعرض وسائل الدفع',vf:'فودافون كاش',ip:'إنستاباي',got:'وسائل الدفع من مصر:',after:'حوّل المبلغ بالجنيه، وابعت صورة الإيصال مع رقم جهازك على واتساب، ونفعّل لك التطبيق.',fail:'مقدرتش أجيب وسائل الدفع دلوقتي. ابعتلنا على واتساب ونرد عليك بيها على طول.',wa:'اطلب وسائل الدفع على واتساب'},
- en:{show:'🇪🇬 I\'m in Egypt, show the payment details',vf:'Vodafone Cash',ip:'InstaPay',got:'Payment options from Egypt:',after:'Send the amount in pounds, then send the receipt with your device ID on WhatsApp and we activate your app.',fail:'I couldn\'t load the payment details right now. Message us on WhatsApp and we\'ll send them straight away.',wa:'Ask on WhatsApp'}};
+const EGU={ar:{show:'🇪🇬 أنا من مصر، اعرض وسائل الدفع',vf:'فودافون كاش',ip:'إنستاباي',got:'وسائل الدفع من مصر:',after:'بعد ما تحوّل، ابعت صورة الإيصال ورقم جهازك من صفحة التفعيل في التطبيق على واتساب، ونبعتلك التفعيل في نفس المحادثة. ولو التطبيق ما اشتغلش على جهازك ومقدرناش نصلحه، بترجعلك فلوسك كاملة خلال 7 أيام.',prices:'الأسعار بالجنيه:',all3:'التلاتة مع بعض',cur:'جنيه',receipt:'حوّلت، هبعت الإيصال',receiptMsg:'السلام عليكم، أنا من مصر وحوّلت المبلغ، وده الإيصال ورقم جهازي:',fail:'مقدرتش أجيب وسائل الدفع دلوقتي. ابعتلنا على واتساب ونرد عليك بيها على طول.',wa:'اطلب وسائل الدفع على واتساب'},
+ en:{show:'🇪🇬 I\'m in Egypt, show the payment details',vf:'Vodafone Cash',ip:'InstaPay',got:'Payment options from Egypt:',after:'After you send it, send the receipt and your device ID from the app\'s activation page on WhatsApp, and we send your activation in the same chat. If the app doesn\'t work on your device and we can\'t fix it, you get a full refund within 7 days.',prices:'Prices in pounds:',all3:'All 3 apps',cur:'EGP',receipt:'I\'ve paid, send the receipt',receiptMsg:'Hello, I\'m in Egypt and have sent the amount. Here is the receipt and my device ID:',fail:'I couldn\'t load the payment details right now. Message us on WhatsApp and we\'ll send them straight away.',wa:'Ask on WhatsApp'}};
 const EGT=(k,l)=>((EGU[l]||EGU[l==='ur'?'ar':'en'])[k]);
 function egPay(l){fetch(PAY_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country:'eg'})}).then(r=>r.json()).then(j=>{
-  if(!j||!j.ok)throw 0;const lines=[EGT('got',l)];if(j.vodafone)lines.push(`• ${EGT('vf',l)}: ${j.vodafone}`);if(j.instapay)lines.push(`• ${EGT('ip',l)}: ${j.instapay}`);lines.push('',EGT('after',l));
+  if(!j||!j.ok)throw 0;const lines=[EGT('got',l)];if(j.vodafone)lines.push(`• ${EGT('vf',l)}: ${j.vodafone}`);if(j.instapay)lines.push(`• ${EGT('ip',l)}: ${j.instapay}`);const rate=(typeof EGP!=='undefined'&&EGP.rate)||50,eg=v=>Math.round(v*rate).toLocaleString('en');lines.push('',EGT('prices',l),...APP_IDS.map(a=>`• ${APP_NAME[a]}: ${eg(PRICE[a])} ${EGT('cur',l)}`),`• ${EGT('all3',l)}: ${eg(totals(APP_IDS).total)} ${EGT('cur',l)}`,'',EGT('after',l));
   /* shown once, not kept in this browser's saved chat */
-  const m={r:'b',t:lines.join('\n'),o:{chips:[{t:T('start',l),act:'order'}]},ts:Date.now()};render(m,true)
+  const m={r:'b',t:lines.join('\n'),o:{chips:[{t:EGT('receipt',l),act:'egReceipt'},{t:T('start',l),act:'order'}]},ts:Date.now()};render(m,true)
  }).catch(()=>bot(EGT('fail',l),{chips:[{t:EGT('wa',l),act:'handoff'}]}))}
 
 /* ---------- UI text (7 languages) ---------- */
@@ -250,6 +250,7 @@ function onClick(e){const b=e.target.closest('button,[data-act]');if(!b||!root.c
  case'sendMail':return sendTo('mail',FLOW);
  case'handoff':return sendTo('wa',null);
  case'egPay':{user(b.textContent);return egPay(l)}
+ case'egReceipt':return window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(EGT('receiptMsg',l))}`,'_blank','noopener');
  }}
 
 /* ---------- browse all questions ---------- */

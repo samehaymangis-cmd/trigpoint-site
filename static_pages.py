@@ -87,6 +87,10 @@ CSS = """
 .eg-table td:last-child{text-align:end}.eg-table small{display:block;color:var(--muted);font-size:12.5px;font-weight:400}
 .eg-table .button{padding:9px 12px;font-size:14px}
 .eg-pay .steps{margin-top:10px}.eg-warn{font-size:13.5px;color:#69532d;margin:10px 0 0}
+.eg-trust{list-style:none;padding:0;margin:4px 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.eg-trust li{padding-inline-start:22px;position:relative;font-size:14.5px}.eg-trust li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--green2);font-weight:800}
+.eg-pay h3{margin:22px 0 8px;font-size:18px}.eg-steps{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.eg-steps{grid-template-columns:1fr}}@media(max-width:560px){.eg-trust{grid-template-columns:1fr}}
 .cf-hero{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:18px 0 0}
 .cf-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 22px;padding:0;list-style:none}
 .cf-list li{padding-inline-start:22px;position:relative}.cf-list li:before{content:"✓";position:absolute;inset-inline-start:0;color:var(--green2);font-weight:800}
@@ -349,10 +353,16 @@ def eg_section(l, t, pr):
         usd = round(sum(apps.values()) * (1 - off3 / 100), 2)
         rows.append(row(t['bundle3'], esc(t['off']).replace('{n}', f'{off3:g}'), egp_amount(usd, rate), t['bundle3']))
     steps = ''.join(f'<li><b>{esc(a)}</b>{esc(b)}</li>' for a, b in eg['how'])
+    trust = ''.join(f'<li>{esc(x)}</li>' for x in eg.get('trust', []))
+    faq = ''.join(f'<details><summary>{esc(a)}</summary><p>{esc(b)}</p></details>' for a, b in eg.get('faq', []))
+    p = P(l)
     return (f'<section class="eg-pay" id="egypt"><h2>{esc(eg["h"])}</h2><p class="lead">{esc(eg["lead"])}</p>'
+            f'<ul class="eg-trust">{trust}</ul>'
             f'<table class="eg-table"><tbody>{"".join(rows)}</tbody></table>'
-            f'<p class="cur-note">{esc(eg["discNote"])}</p>'
-            f'<ol class="steps">{steps}</ol><p class="eg-warn">{esc(eg["warn"])}</p></section>')
+            f'<p class="cur-note">{esc(eg["discNote"])} <a class="text-link" href="{p}index.html#apps">{esc(eg["tryLink"])}</a></p>'
+            f'<h3>{esc(eg["howH"])}</h3><ol class="steps eg-steps">{steps}</ol>'
+            f'<h3>{esc(eg["faqH"])}</h3><div class="faq">{faq}</div>'
+            f'<p class="eg-warn">{esc(eg["warn"])}</p></section>')
 
 
 def contribute_page(l):

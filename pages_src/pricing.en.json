@@ -136,8 +136,8 @@
 "eg": {
 "jump": "🇪🇬 In Egypt? See prices in Egyptian pounds and pay via WhatsApp",
 "cardLine": "From Egypt: EGP {egp}",
-"h": "🇪🇬 Paying from Egypt in Egyptian pounds",
-"lead": "Fixed prices in pounds. Order on WhatsApp and we send you the payment options available in Egypt (Vodafone Cash or InstaPay); then send the receipt and we activate your app.",
+"h": "🇪🇬 Buying from Egypt in Egyptian pounds",
+"lead": "A fixed price in pounds, paid by Vodafone Cash or InstaPay, all done directly with us on WhatsApp.",
 "cur": "EGP",
 "order": "Order on WhatsApp",
 "launch": "With the launch code: EGP {egp} until {d}",
@@ -145,22 +145,49 @@
 "how": [
 [
 "Order on WhatsApp",
-"Tap “Order on WhatsApp” next to the app; the message is written for you with the app and the price."
+"Tap “Order on WhatsApp” next to the app; the message is written for you, and we reply with the Vodafone Cash number or InstaPay address. You can also ask the site's smart assistant."
 ],
 [
-"Get the payment details",
-"We reply in the same chat with the Vodafone Cash number or InstaPay address, or ask the site’s smart assistant."
+"Send the amount",
+"Send the amount shown in pounds from your wallet or banking app."
 ],
 [
-"Send the receipt",
-"Send the exact amount, then a screenshot of the receipt with your device ID from the app’s activation page."
-],
-[
-"We activate",
-"As soon as the amount arrives, we send your activation in the same chat."
+"Send the receipt, get activated",
+"Send a screenshot of the receipt and your device ID from the app's activation page, and we send your activation in the same chat."
 ]
 ],
 "warn": "Payment details only come from the Trigpoint Studio WhatsApp chat or the smart assistant on this site. We will never ask for your card details or a password.",
-"waMsg": "Hello, I'm in Egypt and would like to buy the full version of {app} for EGP {egp}. Please send me the payment details."
+"waMsg": "Hello, I'm in Egypt and would like to buy the full version of {app} for EGP {egp}. I'll pay by Vodafone Cash or InstaPay; please send me the payment details.",
+"trust": [
+"Try the free version before you pay",
+"One payment, no subscription",
+"One Android phone + one Windows PC",
+"Full refund within 7 days if the app doesn't work on your device and we can't fix it"
+],
+"tryLink": "Download the free version and try it first",
+"howH": "Buy in 3 steps",
+"faqH": "Before you buy",
+"faq": [
+[
+"Is paying safe?",
+"Try the free version first to make sure the app suits you and runs on your device. Payment details only come from us, in the WhatsApp chat or from the site's smart assistant. If the app doesn't work on your device and we can't fix it, you get a full refund if you ask within 7 days of purchase."
+],
+[
+"When does the activation arrive?",
+"Once the amount arrives, we send your activation in the same WhatsApp chat. Support is available daily, 10:00–22:00 Makkah time."
+],
+[
+"What if the activation doesn't work?",
+"Message us in the same chat and we sort it out with you. If we can't get the app working on your device, you get a full refund within 7 days."
+],
+[
+"What if I change my phone or PC?",
+"You move the license to the new device for free, up to twice a year. One purchase covers one Android phone and one Windows PC."
+],
+[
+"Do I need internet?",
+"No. After activation the app works offline."
+]
+]
 }
 }
