@@ -171,7 +171,7 @@ Object.keys(SHOP_UI2).forEach(l=>{if(UI[l])Object.assign(UI[l],SHOP_UI2[l])});
 
 const GALLERY={
  'waypoint107':l=>[1,2,3,4,5,6].map(n=>`assets/drone/img/${l==='en'?'en':'ar'}-${n}.jpg`),
- 'benchmark-gisp':l=>['home','path','lesson','visual','practice','check','train','tool','blueprint','desk-home','desk-lesson'].map(n=>`assets/gisp/${l==='ar'||l==='ur'?'ar':'en'}-${n}.webp`),
+ 'benchmark-gisp':l=>['home','path','lesson','visual','practice','check','train','tool','exam-2027','desk-home','desk-lesson'].map(n=>`assets/gisp/${l==='ar'||l==='ur'?'ar':'en'}-${n}.webp`),
  'baseline-pmp':l=>['home','project','exam','analysis'].map(n=>`assets/pmp/img/${n}-${l==='ar'||l==='ur'?'ar':'en'}.jpg`)};
 const VIDEO_LABEL={ar:'العربية',en:'English',ur:'اردو'};function vidLangName(l){try{const n=new Intl.DisplayNames([currentLang],{type:'language'}).of(l);if(n&&n!==l)return n.charAt(0).toLocaleUpperCase(currentLang)+n.slice(1)}catch(e){}return VIDEO_LABEL[l]||l};
 (function(){const g=APPS.find(a=>a.id==='benchmark-gisp'),co=CODE_OFFERS['benchmark-gisp'];if(g&&(!co||Date.now()>new Date(co.until+'T23:59:59+03:00').getTime()))g.videos={ar:'assets/gisp/BenchmarkGISP-promo-ar-v1.mp4',en:'assets/gisp/BenchmarkGISP-promo-en-v1.mp4'}})();
