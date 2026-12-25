@@ -7,6 +7,7 @@
 "lead":"Jede App ist kostenlos zum Herunterladen und Testen. Wenn Sie bereit sind, ist die Vollversion eine einmalige Zahlung in US-Dollar, ohne Abo.",
 "curLabel":"Ungefähren Betrag anzeigen in",
 "curNote":"Beträge in anderen Währungen sind ungefähr, umgerechnet aus US-Dollar zum Tageskurs. Den genauen Betrag bestätigen wir Ihnen vor der Zahlung.",
+"termsNote":"Für einen Kauf gelten die zum Kaufzeitpunkt angezeigten Preise und Bedingungen; sie können sich später ändern.",
 "rateSrc":"Kurse aktualisiert am",
 "rateFail":"Die Wechselkurse konnten gerade nicht geladen werden, daher werden die Preise nur in US-Dollar angezeigt.",
 "oneTime":"einmalige Zahlung",

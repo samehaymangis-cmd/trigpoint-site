@@ -7,6 +7,7 @@
 "lead":"Her uygulama ücretsiz indirilir ve denenir. Hazır olduğunuzda tam sürüm, abonelik olmadan ABD doları cinsinden tek seferlik bir ödemedir.",
 "curLabel":"Yaklaşık tutarı göster:",
 "curNote":"Diğer para birimlerindeki tutarlar yaklaşıktır; günün kuruyla ABD dolarından çevrilir. Ödemeden önce kesin tutarı size bildiririz.",
+"termsNote":"Bir satın alıma, satın alma anında gösterilen fiyatlar ve koşullar uygulanır; bunlar daha sonra değişebilir.",
 "rateSrc":"Kurların güncellenme tarihi",
 "rateFail":"Döviz kurları şu anda yüklenemedi, bu yüzden fiyatlar yalnızca ABD doları olarak gösteriliyor.",
 "oneTime":"tek seferlik ödeme",

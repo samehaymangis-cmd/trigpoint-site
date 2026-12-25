@@ -6,6 +6,7 @@
 "lead": "Every app is free to download and try. When you are ready, the full version is a one-time payment in US dollars, with no subscription.",
 "curLabel": "Show approximate amount in",
 "curNote": "Amounts in other currencies are approximate, converted from US dollars with the day's exchange rate. We confirm the exact amount before you pay.",
+"termsNote": "The prices and terms shown at the time of purchase are the ones that apply to that purchase, and they may change later.",
 "rateSrc": "Rates updated",
 "rateFail": "Exchange rates could not be loaded right now, so prices are shown in US dollars only.",
 "oneTime": "one-time payment",

@@ -299,6 +299,7 @@ def pricing_page(l, pr):
 <p class="cur-note" id="cur-note">{esc(t['curNote'])}</p>
 {egjump}
 <div class="price-grid">{''.join(cards)}</div>
+{('<p class="cur-note price-terms">' + esc(t['termsNote']) + '</p>') if t.get('termsNote') else ''}
 {egsec}
 <h2>{esc(t['bundleH'])}</h2>
 <div class="bundle-grid">{''.join(bx)}</div>

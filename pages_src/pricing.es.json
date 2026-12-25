@@ -22,6 +22,7 @@
 "lead": "Cada app se descarga y se prueba gratis. Después, la versión completa es un pago único en dólares estadounidenses, sin suscripción.",
 "curLabel": "Mostrar el importe aproximado en",
 "curNote": "Los importes en otras monedas son aproximados, convertidos desde el dólar al tipo de cambio del día. Te confirmamos el importe exacto antes de pagar.",
+"termsNote": "A cada compra se le aplican los precios y las condiciones mostrados en el momento de la compra, que pueden cambiar más adelante.",
 "rateSrc": "Tipos actualizados el",
 "rateFail": "Ahora mismo no se pudieron cargar los tipos de cambio, así que los precios se muestran solo en dólares.",
 "oneTime": "pago único",
