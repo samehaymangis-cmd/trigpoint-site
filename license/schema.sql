@@ -17,11 +17,12 @@ CREATE TABLE IF NOT EXISTS licenses (
   created      TEXT NOT NULL,
   polar_checked TEXT,                     -- last time Polar confirmed the key (UTC ISO)
   phone        TEXT,                      -- manual sales: buyer's WhatsApp number
-  amount       REAL,                      -- manual sales: amount paid (first code of a bundle carries it)
+  amount       REAL,                      -- manual sales: amount paid (a bundle's price is shared over its codes)
   currency     TEXT,                      -- EGP | USD | SAR ...
   method       TEXT,                      -- InstaPay, Vodafone Cash, ...
   bundle       TEXT,                      -- same id on the codes of one bundle sale
-  ref          TEXT                       -- discount code the buyer used (LAUNCH10, a marketer's code, ...)
+  ref          TEXT,                      -- discount code the buyer used (LAUNCH10, a marketer's code, ...)
+  commission_pct REAL                     -- the marketer's rate when the sale was made
 );
 CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email);
 CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id);
@@ -50,7 +51,8 @@ CREATE TABLE IF NOT EXISTS orders (
   currency  TEXT,
   status    TEXT NOT NULL DEFAULT 'paid', -- paid | refunded
   raw       TEXT,
-  ref       TEXT                          -- discount code used at Polar's checkout
+  ref       TEXT,                         -- discount code used at Polar's checkout
+  commission_pct REAL                     -- the marketer's rate when the sale was made
 );
 
 -- Marketers: each has a discount code for buyers and earns a commission on what the buyer actually paid.

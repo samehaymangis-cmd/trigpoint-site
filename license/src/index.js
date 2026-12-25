@@ -17,12 +17,12 @@ import { validateKey, verifyWebhook } from './polar.js';
 import { adminAsset } from './admin.js';
 
 const SCHEMA = [
-  "CREATE TABLE IF NOT EXISTS licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT, phone TEXT, amount REAL, currency TEXT, method TEXT, bundle TEXT, ref TEXT)",
+  "CREATE TABLE IF NOT EXISTS licenses (lic TEXT PRIMARY KEY, code TEXT NOT NULL UNIQUE, app TEXT NOT NULL, source TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', polar_key_id TEXT, customer_id TEXT, buyer TEXT, email TEXT, note TEXT, created TEXT NOT NULL, polar_checked TEXT, phone TEXT, amount REAL, currency TEXT, method TEXT, bundle TEXT, ref TEXT, commission_pct REAL)",
   "CREATE INDEX IF NOT EXISTS licenses_email ON licenses (email)",
   "CREATE INDEX IF NOT EXISTS licenses_polar ON licenses (polar_key_id)",
   "CREATE TABLE IF NOT EXISTS devices (id INTEGER PRIMARY KEY AUTOINCREMENT, lic TEXT NOT NULL, device TEXT NOT NULL, plat TEXT NOT NULL, ver TEXT, activated TEXT NOT NULL, last_seen TEXT, removed TEXT, removed_by TEXT)",
   "CREATE INDEX IF NOT EXISTS devices_lic ON devices (lic, removed)",
-  "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, product TEXT, amount INTEGER, currency TEXT, status TEXT NOT NULL DEFAULT 'paid', raw TEXT, ref TEXT)",
+  "CREATE TABLE IF NOT EXISTS orders (id TEXT PRIMARY KEY, created TEXT NOT NULL, email TEXT, product TEXT, amount INTEGER, currency TEXT, status TEXT NOT NULL DEFAULT 'paid', raw TEXT, ref TEXT, commission_pct REAL)",
   "CREATE TABLE IF NOT EXISTS partners (code TEXT PRIMARY KEY, name TEXT NOT NULL, phone TEXT, discount_pct REAL NOT NULL DEFAULT 20, commission_pct REAL NOT NULL DEFAULT 20, polar_discount_id TEXT, active INTEGER NOT NULL DEFAULT 1, note TEXT, created TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS events (id TEXT PRIMARY KEY, type TEXT, received TEXT NOT NULL)",
   "CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)"
@@ -33,9 +33,9 @@ async function ensureSchema(env) {
   if (schemaReady) return;
   await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
   /* columns added after the first release: a database made before them gets them here once */
-  for (const [t, c] of [['licenses', 'ref'], ['orders', 'ref']]) {
+  for (const [t, c, type] of [['licenses', 'ref', 'TEXT'], ['orders', 'ref', 'TEXT'], ['licenses', 'commission_pct', 'REAL'], ['orders', 'commission_pct', 'REAL']]) {
     const cols = (await env.DB.prepare(`PRAGMA table_info(${t})`).all()).results || [];
-    if (!cols.some(x => x.name === c)) { try { await env.DB.prepare(`ALTER TABLE ${t} ADD COLUMN ${c} TEXT`).run(); } catch (e) { /* added by a parallel request */ } }
+    if (!cols.some(x => x.name === c)) { try { await env.DB.prepare(`ALTER TABLE ${t} ADD COLUMN ${c} ${type}`).run(); } catch (e) { /* added by a parallel request */ } }
   }
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS licenses_ref ON licenses (ref)').run();
   schemaReady = true;
@@ -61,6 +61,18 @@ function platformOf(req, body) {
 }
 /* discount code typed by the buyer (site launch code, a marketer's code, ...): letters, digits and dashes, upper case */
 const normRef = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 40) || null;
+/* codes that belong to the site itself, so a marketer can never be given one */
+const RESERVED_CODES = ['LAUNCH10'];
+const isGift = method => /^هدية/.test(String(method || '').trim());
+const r2 = n => Math.round(n * 100) / 100;
+/* A bundle's price shared over its apps by their list prices, so stopping one app takes off that app's part only.
+   The last app takes the rounding difference: the parts always add up to the total. */
+const LIST_PRICE = { 'baseline-pmp': 32, waypoint107: 35, benchmarkgisp: 39 };
+export function splitAmount(total, list) {
+  const all = list.reduce((t, a) => t + (LIST_PRICE[a] || 35), 0);
+  let left = total;
+  return list.map((a, i) => { const part = i === list.length - 1 ? r2(left) : r2(total * (LIST_PRICE[a] || 35) / all); left -= part; return part; });
+}
 async function readJson(req) { try { return await req.json(); } catch { return {}; } }
 
 async function tooMany(env, req, bucket, limit) {
@@ -186,29 +198,36 @@ async function deactivate(req, env) {
   return json({ ok: true });
 }
 
+/* the marketer's commission rate right now; kept with each sale, so a later change does not touch old sales */
+async function partnerPct(env, ref) {
+  return ref ? (await env.DB.prepare('SELECT commission_pct FROM partners WHERE code = ?1').bind(ref).first())?.commission_pct ?? null : null;
+}
+
 /* ---- Polar webhooks: purchase record + refunds ---- */
 async function webhook(req, env) {
   const raw = await req.text();
   if (!(await verifyWebhook(env, req, raw))) return new Response('bad signature', { status: 403 });
   let ev; try { ev = JSON.parse(raw); } catch { return new Response('bad json', { status: 400 }); }
   const id = req.headers.get('webhook-id');
-  const seen = await env.DB.prepare('INSERT OR IGNORE INTO events (id, type, received) VALUES (?1, ?2, ?3) RETURNING id').bind(id, ev.type || '', now()).first();
-  if (!seen) return new Response('duplicate', { status: 202 });
+  /* the event is marked as handled only after it was saved: if the database fails, Polar's retry is processed */
+  if (await env.DB.prepare('SELECT id FROM events WHERE id = ?1').bind(id).first()) return new Response('duplicate', { status: 202 });
   const d = ev.data || {};
-  if (ev.type === 'order.paid' || (ev.type === 'order.updated' && d.status === 'paid')) {
+  const refund = ev.type === 'order.refunded';
+  if (refund || ev.type === 'order.paid' || (ev.type === 'order.updated' && d.status === 'paid')) {
     const email = d.customer?.email || d.customer_email || null;
     const product = d.product?.name || (d.items || []).map(i => i.label).join(' + ') || null;
     /* the discount code used at Polar's checkout, so the sale counts for that code's marketer */
     let ref = normRef(d.discount?.code);
     if (!ref && d.discount_id) ref = (await env.DB.prepare('SELECT code FROM partners WHERE polar_discount_id = ?1').bind(String(d.discount_id)).first())?.code || null;
-    await env.DB.prepare('INSERT OR IGNORE INTO orders (id, created, email, product, amount, currency, status, raw, ref) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
-      .bind(d.id, d.created_at || now(), email, product, d.total_amount ?? d.amount ?? null, d.currency || null, 'paid', raw.slice(0, 20000), ref).run();
-  } else if (ev.type === 'order.refunded') {
-    await env.DB.prepare('UPDATE orders SET status = ?2 WHERE id = ?1').bind(d.id, d.status || 'refunded').run();
+    /* a refund can arrive before its "paid" event: it is saved as a refunded order, and the late "paid" does not undo it */
+    await env.DB.prepare(`INSERT INTO orders (id, created, email, product, amount, currency, status, raw, ref, commission_pct) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+      ON CONFLICT(id) DO ${refund ? 'UPDATE SET status = ?7' : 'NOTHING'}`)
+      .bind(d.id, d.created_at || now(), email, product, d.total_amount ?? d.amount ?? null, d.currency || null, refund ? (d.status && d.status !== 'paid' ? d.status : 'refunded') : 'paid', raw.slice(0, 20000), ref, await partnerPct(env, ref)).run();
   } else if (ev.type === 'benefit_grant.revoked') {
     const keyId = d.properties?.license_key_id;
-    if (keyId) await env.DB.prepare("UPDATE licenses SET status = 'revoked', note = trim(coalesce(note,'') || ' grant revoked ' || ?2) WHERE polar_key_id = ?1").bind(keyId, now()).run();
+    if (keyId) await env.DB.prepare("UPDATE licenses SET status = 'revoked', note = trim(coalesce(note,'') || ' grant revoked ' || ?2) WHERE polar_key_id = ?1 AND status <> 'revoked'").bind(keyId, now()).run();
   }
+  await env.DB.prepare('INSERT OR IGNORE INTO events (id, type, received) VALUES (?1, ?2, ?3)').bind(id, ev.type || '', now()).run();
   return new Response('ok', { status: 202 });
 }
 
@@ -238,7 +257,7 @@ async function admin(req, env, url) {
     const q = String(url.searchParams.get('q') || '').trim();
     if (q.length < 3) return json({ licenses: [] });
     const like = '%' + q + '%';
-    const lics = (await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1 OR lic = ?3 OR bundle = ?3 OR ref = ?1 OR email LIKE ?2 OR buyer LIKE ?2 OR note LIKE ?2 OR phone LIKE ?4 ORDER BY created DESC LIMIT 50').bind(q.toUpperCase(), like, q, q.replace(/\D/g, '').length >= 6 ? '%' + q.replace(/\D/g, '').slice(-9) + '%' : '-').all()).results || [];
+    const lics = (await env.DB.prepare('SELECT *, (SELECT sum(b.amount) FROM licenses b WHERE b.bundle = licenses.bundle) AS bundle_total FROM licenses WHERE code = ?1 OR lic = ?3 OR bundle = ?3 OR ref = ?1 OR email LIKE ?2 OR buyer LIKE ?2 OR note LIKE ?2 OR phone LIKE ?4 ORDER BY created DESC LIMIT 50').bind(q.toUpperCase(), like, q, q.replace(/\D/g, '').length >= 6 ? '%' + q.replace(/\D/g, '').slice(-9) + '%' : '-').all()).results || [];
     for (const l of lics) l.devices = (await env.DB.prepare('SELECT * FROM devices WHERE lic = ?1 ORDER BY id').bind(l.lic).all()).results || [];
     const orders = (await env.DB.prepare('SELECT id, created, email, product, amount, currency, status FROM orders WHERE email LIKE ?1 OR id = ?2 ORDER BY created DESC LIMIT 20').bind(like, q).all()).results || [];
     return json({ licenses: lics, orders });
@@ -248,22 +267,28 @@ async function admin(req, env, url) {
     const list = Array.isArray(body.apps) ? [...new Set(body.apps.map(String))] : [String(body.app || '')];
     if (!list.length || list.length > 3 || list.some(a => !apps(env)[a])) return json({ error: 'unknown app' }, 400);
     const bundle = list.length > 1 ? 'B' + randomId(7) : null;
-    const amt = body.amount === '' || body.amount == null || !isFinite(+body.amount) ? null : Math.round(+body.amount * 100) / 100;
+    const gift = isGift(body.method), empty = body.amount === '' || body.amount == null;
+    if (!gift && !empty && !(isFinite(+body.amount) && +body.amount >= 0)) return json({ error: 'المبلغ لازم يكون رقم، ومن غير سالب' }, 400);
+    const amt = gift ? 0 : empty ? null : r2(+body.amount);
+    const parts = amt == null ? list.map(() => null) : splitAmount(amt, list);
+    const ref = normRef(body.ref), pct = await partnerPct(env, ref);
     const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-    const codes = [];
+    const codes = [], rows = [];
     for (const app of list) {
       const code = manualCode(), lic = 'L' + randomId(9);
-      await env.DB.prepare("INSERT INTO licenses (lic, code, app, source, status, buyer, email, note, created, phone, amount, currency, method, bundle, ref) VALUES (?1, ?2, ?3, 'manual', 'active', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)")
+      rows.push(env.DB.prepare("INSERT INTO licenses (lic, code, app, source, status, buyer, email, note, created, phone, amount, currency, method, bundle, ref, commission_pct) VALUES (?1, ?2, ?3, 'manual', 'active', ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)")
         .bind(lic, code, app, cut(body.buyer, 120), cut(body.email, 200) || null, cut(body.note, 500), now(), cut(body.phone, 30).replace(/[^\d+]/g, '') || null,
-          codes.length ? null : amt, cut(body.currency, 3).toUpperCase() || null, cut(body.method, 40) || null, bundle, normRef(body.ref)).run();
+          parts[codes.length], cut(body.currency, 3).toUpperCase() || null, cut(body.method, 40) || null, bundle, ref, pct));
       codes.push({ code, lic, app });
     }
+    await env.DB.batch(rows);   // all the codes of a bundle, or none
     return json(bundle ? { bundle, codes } : codes[0]);
   }
   if (route === 'recent') {
-    const app = String(url.searchParams.get('app') || '');
-    const rows = (await env.DB.prepare("SELECT l.lic, l.code, l.app, l.source, l.status, l.buyer, l.phone, l.email, l.amount, l.currency, l.method, l.bundle, l.ref, l.note, l.created, (SELECT count(*) FROM devices d WHERE d.lic = l.lic AND d.removed IS NULL) AS active FROM licenses l WHERE (?1 = '' OR l.app = ?1) ORDER BY l.created DESC LIMIT 30").bind(app).all()).results || [];
-    return json({ licenses: rows });
+    const app = String(url.searchParams.get('app') || ''), onlyBundles = url.searchParams.get('bundle') === '1' ? 1 : 0;
+    const skip = Math.max(0, Math.floor(+url.searchParams.get('skip')) || 0), size = 30;
+    const rows = (await env.DB.prepare("SELECT l.lic, l.code, l.app, l.source, l.status, l.buyer, l.phone, l.email, l.amount, l.currency, l.method, l.bundle, l.ref, l.note, l.created, (SELECT sum(b.amount) FROM licenses b WHERE b.bundle = l.bundle) AS bundle_total, (SELECT count(*) FROM devices d WHERE d.lic = l.lic AND d.removed IS NULL) AS active FROM licenses l WHERE (?1 = '' OR l.app = ?1) AND (?2 = 0 OR l.bundle IS NOT NULL) ORDER BY l.created DESC, l.rowid DESC LIMIT ?3 OFFSET ?4").bind(app, onlyBundles, size + 1, skip).all()).results || [];
+    return json({ licenses: rows.slice(0, size), more: rows.length > size });
   }
   if (route === 'export') {
     const rows = (await env.DB.prepare("SELECT l.created, l.app, l.code, l.lic, l.source, l.status, l.buyer, l.phone, l.email, l.amount, l.currency, l.method, l.bundle, l.ref, l.note, (SELECT group_concat(d.plat || ':' || d.device || ':' || d.activated || CASE WHEN d.removed IS NULL THEN '' ELSE ':removed ' || d.removed END, ' | ') FROM devices d WHERE d.lic = l.lic) AS devices FROM licenses l ORDER BY l.created").all()).results || [];
@@ -285,11 +310,15 @@ async function admin(req, env, url) {
     /* add or edit a marketer: their discount code, the buyer's discount and their commission (on what the buyer paid) */
     const code = normRef(body.code);
     if (!code || !/^[A-Z0-9]{3,40}$/.test(code)) return json({ error: 'الكود حروف إنجليزي وأرقام بس، من 3 حروف أو أكتر' }, 400);
+    if (RESERVED_CODES.includes(code)) return json({ error: 'ده كود الموقع العام، اختار كود تاني للمسوّق' }, 400);
     const pct = (v, d) => { const n = v === '' || v == null ? d : +v; return isFinite(n) && n >= 0 && n <= 100 ? Math.round(n * 100) / 100 : null; };
     const disc = pct(body.discount_pct, 20), comm = pct(body.commission_pct, 20);
     if (disc == null || comm == null) return json({ error: 'النسبة لازم تكون بين 0 و 100' }, 400);
     const name = String(body.name || '').trim().slice(0, 120);
     if (!name) return json({ error: 'اكتب اسم المسوّق' }, 400);
+    /* new rate = new sales only: older sales saved without a rate keep the one that applied until now */
+    const was = await partnerPct(env, code);
+    if (was != null && was !== comm) await env.DB.batch(['licenses', 'orders'].map(t => env.DB.prepare(`UPDATE ${t} SET commission_pct = ?2 WHERE ref = ?1 AND commission_pct IS NULL`).bind(code, was)));
     await env.DB.prepare(`INSERT INTO partners (code, name, phone, discount_pct, commission_pct, polar_discount_id, active, note, created) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
       ON CONFLICT(code) DO UPDATE SET name = ?2, phone = ?3, discount_pct = ?4, commission_pct = ?5, polar_discount_id = ?6, active = ?7, note = ?8`)
       .bind(code, name, String(body.phone || '').replace(/[^\d+]/g, '').slice(0, 30) || null, disc, comm, String(body.polar_discount_id || '').trim().slice(0, 64) || null,
@@ -298,24 +327,34 @@ async function admin(req, env, url) {
   }
   if (route === 'partners') {
     /* sales per discount code, with each marketer's commission on the amounts actually paid.
-       Counts active manual sales (one row per sale: a bundle's amount sits on its first code) and paid Polar orders. */
+       Counts active manual sales (gifts are not sales) and paid Polar orders. In a bundle, only the apps still active count. */
     const partners = (await env.DB.prepare('SELECT * FROM partners ORDER BY created').all()).results || [];
-    const man = (await env.DB.prepare(`SELECT ref, currency, count(DISTINCT coalesce(bundle, lic)) AS sales, sum(coalesce(amount, 0)) AS paid
-      FROM licenses WHERE ref IS NOT NULL AND source = 'manual' AND status = 'active' GROUP BY ref, currency`).all()).results || [];
-    const pol = (await env.DB.prepare(`SELECT ref, upper(currency) AS currency, count(*) AS sales, sum(coalesce(amount, 0)) / 100.0 AS paid
-      FROM orders WHERE ref IS NOT NULL AND status = 'paid' GROUP BY ref, upper(currency)`).all()).results || [];
-    const byRef = {};
-    for (const r of [...man, ...pol]) {
-      const k = r.ref, cur = r.currency || '?';
-      byRef[k] = byRef[k] || { code: k, sales: 0, paid: {} };
-      byRef[k].sales += r.sales;
-      byRef[k].paid[cur] = Math.round(((byRef[k].paid[cur] || 0) + (+r.paid || 0)) * 100) / 100;
+    const man = (await env.DB.prepare("SELECT lic, app, bundle, ref, currency, amount, status, method, commission_pct FROM licenses WHERE ref IS NOT NULL AND source = 'manual' ORDER BY rowid").all()).results || [];
+    const pol = (await env.DB.prepare("SELECT ref, upper(currency) AS currency, coalesce(amount, 0) / 100.0 AS amount, commission_pct FROM orders WHERE ref IS NOT NULL AND status = 'paid'").all()).results || [];
+    const groups = {};
+    for (const l of man) (groups[l.bundle || l.lic] = groups[l.bundle || l.lic] || []).push(l);
+    /* bundles sold before the price was shared carry it all on the first code */
+    for (const g of Object.values(groups)) if (g.length > 1 && g.some(l => l.amount == null) && g.some(l => l.amount != null)) {
+      const parts = splitAmount(g.reduce((t, l) => t + (l.amount || 0), 0), g.map(l => l.app)); g.forEach((l, i) => { l.amount = parts[i]; });
     }
+    const rate = Object.fromEntries(partners.map(p => [p.code, p.commission_pct])), byRef = {};
+    const add = (list) => {
+      const k = list[0].ref, e = byRef[k] = byRef[k] || { code: k, sales: 0, paid: {}, commission: {} };
+      e.sales++;
+      for (const l of list) {
+        const cur = l.currency || '?', v = +l.amount || 0;
+        e.paid[cur] = (e.paid[cur] || 0) + v;
+        e.commission[cur] = (e.commission[cur] || 0) + v * (l.commission_pct ?? rate[k] ?? 0) / 100;
+      }
+    };
+    for (const g of Object.values(groups)) { const live = g.filter(l => l.status === 'active' && !isGift(l.method)); if (live.length) add(live); }
+    for (const o of pol) add([o]);
+    for (const e of Object.values(byRef)) for (const m of [e.paid, e.commission]) for (const c of Object.keys(m)) m[c] = r2(m[c]);
     const rows = partners.map(p => {
-      const r = byRef[p.code] || { sales: 0, paid: {} }; delete byRef[p.code];
-      const commission = {}; for (const [c, v] of Object.entries(r.paid)) commission[c] = Math.round(v * p.commission_pct) / 100;
-      return { ...p, sales: r.sales, paid: r.paid, commission };
+      const { sales, paid, commission } = byRef[p.code] || { sales: 0, paid: {}, commission: {} }; delete byRef[p.code];
+      return { ...p, sales, paid, commission };
     });
+    for (const e of Object.values(byRef)) delete e.commission;
     return json({ partners: rows, other: Object.values(byRef) });
   }
   if (route === 'stats') {

@@ -236,7 +236,7 @@ r = await adm('issue', { apps: ['baseline-pmp', 'waypoint107', 'benchmarkgisp'],
 ok(r.status === 200 && r.body.bundle && r.body.codes.length === 3 && new Set(r.body.codes.map(c => c.app)).size === 3, 'bundle sale issues 3 codes, one per app', JSON.stringify(r.body));
 const bundle = r.body;
 r = await adm('find?q=' + bundle.bundle);
-ok(r.body.licenses.length === 3 && r.body.licenses.filter(l => l.amount === 63.6).length === 1, 'bundle codes share one bundle id; the amount is counted once');
+ok(r.body.licenses.length === 3 && Math.round(r.body.licenses.reduce((t, l) => t + l.amount, 0) * 100) / 100 === 63.6 && r.body.licenses.every(l => l.amount > 0 && Math.abs(l.bundle_total - 63.6) < 1e-9), 'bundle codes share one bundle id; their parts add up to the price paid');
 r = await activate(bundle.codes.find(c => c.app === 'waypoint107').code, 'W9', 'waypoint107', UA.win);
 ok(r.status === 200, 'bundle code activates its own app');
 r = await activate(bundle.codes.find(c => c.app === 'waypoint107').code, 'W9b', 'baseline-pmp', UA.android);
@@ -342,8 +342,56 @@ ok(Buffer.from(r.body).toString().split('\r\n')[0].includes(',ref,'), 'export ha
   resetSchemaForTests();
   const env2 = { ...env, DB: old };
   const rr = await worker.fetch(new Request('https://license.test/admin/api/issue', { method: 'POST', headers: { Authorization: 'Bearer ' + env.ADMIN_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ app: 'baseline-pmp', buyer: 'Old', ref: 'AHMED20' }) }), env2);
-  ok(rr.status === 200 && old._db.prepare('SELECT ref FROM licenses').get().ref === 'AHMED20', 'old database gets the ref column and keeps working');
+  ok(rr.status === 200 && old._db.prepare('SELECT ref, commission_pct FROM licenses').get().ref === 'AHMED20', 'old database gets the ref column and keeps working');
   resetSchemaForTests();
+}
+
+console.log('Fixes of 25 Dec 2026');
+{
+  const who = async c => (await adm('partners')).body.partners.find(p => p.code === c);
+  await adm('partner-save', { code: 'NOUR20', name: 'Nour', commission_pct: 20 });
+  r = await adm('issue', { apps: ['baseline-pmp', 'waypoint107', 'benchmarkgisp'], buyer: 'B', amount: 3180, currency: 'EGP', method: 'InstaPay', ref: 'NOUR20' });
+  const c = Object.fromEntries(r.body.codes.map(x => [x.app, x.lic]));
+  await adm('revoke', { lic: c['baseline-pmp'] });
+  let p = await who('NOUR20');
+  ok(p.sales === 1 && p.paid.EGP === 2220 && p.commission.EGP === 444, 'stopping the first app of a bundle takes off only its part (960)', JSON.stringify(p));
+  await adm('restore', { lic: c['baseline-pmp'] }); await adm('revoke', { lic: c.waypoint107 }); p = await who('NOUR20');
+  ok(p.paid.EGP === 2130 && p.commission.EGP === 426, 'stopping the second app takes off its part (1050)', JSON.stringify(p));
+  await adm('revoke', { lic: c['baseline-pmp'] }); await adm('revoke', { lic: c.benchmarkgisp }); p = await who('NOUR20');
+  ok(p.sales === 0 && !p.commission.EGP, 'a fully stopped bundle is no sale at all');
+  for (const x of Object.values(c)) await adm('restore', { lic: x });
+  env.DB._db.prepare('UPDATE licenses SET amount = CASE WHEN lic = ? THEN 3180 ELSE NULL END, commission_pct = NULL WHERE bundle = (SELECT bundle FROM licenses WHERE lic = ?)').run(c['baseline-pmp'], c['baseline-pmp']);
+  await adm('revoke', { lic: c['baseline-pmp'] }); p = await who('NOUR20');
+  ok(p.paid.EGP === 2220, 'a bundle sold before this fix is shared the same way', JSON.stringify(p));
+  await adm('restore', { lic: c['baseline-pmp'] });
+  await adm('partner-save', { code: 'NOUR20', name: 'Nour', commission_pct: 10 }); p = await who('NOUR20');
+  ok(p.commission_pct === 10 && p.commission.EGP === 636, 'a new commission rate leaves old sales alone (also those saved without a rate)', JSON.stringify(p));
+  await adm('issue', { app: 'baseline-pmp', buyer: 'N', amount: 1280, currency: 'EGP', ref: 'NOUR20' }); p = await who('NOUR20');
+  ok(p.commission.EGP === 764, 'and applies to new sales (636 + 128)', JSON.stringify(p));
+  r = await adm('issue', { app: 'waypoint107', buyer: 'Gift', amount: 1750, currency: 'EGP', method: 'هدية / تجربة', ref: 'NOUR20' });
+  const g = (await adm('find?q=' + r.body.code)).body.licenses[0]; p = await who('NOUR20');
+  ok(g.amount === 0 && p.sales === 2 && p.commission.EGP === 764, 'a gift is saved as 0 and is not a sale', JSON.stringify([g.amount, p]));
+  for (const bad of [-500, 'abc']) { r = await adm('issue', { app: 'waypoint107', buyer: 'x', amount: bad }); ok(r.status === 400, 'amount refused: ' + bad); }
+  r = await adm('partner-save', { code: 'LAUNCH10', name: 'x' }); ok(r.status === 400, 'the site launch code cannot become a marketer code');
+  r = await adm('issue', { apps: ['waypoint107', 'benchmarkgisp'], buyer: 'Two', amount: 51.8, currency: 'USD' });
+  const two = (await adm('find?q=' + r.body.bundle)).body.licenses;
+  ok(two.length === 2 && Math.round(two.reduce((t, l) => t + l.amount, 0) * 100) === 5180, 'a bundle of two apps');
+  for (let i = 0; i < 34; i++) await adm('issue', { app: 'waypoint107', buyer: 'M' + i, amount: 1750, currency: 'EGP' });
+  r = await adm('recent?bundle=1'); ok(r.body.licenses.length >= 5 && r.body.licenses.every(l => l.bundle), 'bundles stay listed after 34 newer sales');
+  const p1 = (await adm('recent?app=waypoint107')).body, p2 = (await adm('recent?app=waypoint107&skip=30')).body;
+  ok(p1.licenses.length === 30 && p1.more && p2.licenses.length >= 6 && !p2.licenses.some(l => p1.licenses.some(x => x.lic === l.lic)), 'older sales on the next page, none twice');
+  /* the database fails once while a paid order is saved, then Polar retries the same event */
+  const real = env.DB; let broken = true;
+  const wrap = (q, st) => ({ bind: (...x) => wrap(q, st.bind(...x)), first: () => st.first(), all: () => st.all(), run: async () => { if (broken && /INTO orders/.test(q)) { broken = false; throw new Error('D1 temporary'); } return st.run(); }, _exec: () => st._exec() });
+  env.DB = { ...real, prepare: q => wrap(q, real.prepare(q)) };
+  const paid = id => ({ type: 'order.paid', data: { id, status: 'paid', customer: { email: id + '@example.com' }, total_amount: 3200, currency: 'usd', discount: { code: 'NOUR20' } } });
+  const a1 = await hook(paid('retry1'), { id: 'm-retry' }), a2 = await hook(paid('retry1'), { id: 'm-retry' }), a3 = await hook(paid('retry1'), { id: 'm-retry' });
+  env.DB = real;
+  const count = id => real._db.prepare('SELECT count(*) AS n FROM orders WHERE id = ?').get(id).n;
+  ok(a1.status === 500 && a2.status === 202 && a3.status === 202 && count('retry1') === 1, 'an order survives a database failure: saved on the retry, once');
+  await hook({ type: 'order.refunded', data: { ...paid('early').data, status: 'refunded' } }); await hook(paid('early'));
+  const o = (await adm('find?q=early@example.com')).body.orders; p = await who('NOUR20');
+  ok(o.length === 1 && o[0].status === 'refunded' && p.paid.USD === 32, 'a refund that arrives before the payment stays a refund', JSON.stringify([o, p.paid]));
 }
 
 console.log('Abuse limit');

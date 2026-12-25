@@ -37,6 +37,7 @@ button:disabled{opacity:.5}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px 9px;font-size:13px;line-height:1.25}
 nav button b{display:block;font-size:15px}nav button.on{color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+.pick{display:flex;align-items:center;gap:10px;margin:0;padding:8px 0;color:var(--ink);font-size:16px}.pick input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--brand)}
 .pin{font:700 26px/1 ui-monospace,monospace;letter-spacing:10px;text-align:center;direction:ltr}
 .lock{max-width:420px;margin:8vh auto 0}
 details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
@@ -70,12 +71,16 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
 <main id="appView" hidden>
   <section class="card" id="issueCard">
     <h2 id="issueTitle"></h2>
+    <div id="bundlePick" hidden><p class="muted" style="margin:0 0 6px">اختار تطبيقين (خصم 30%) أو التلاتة (خصم 40%):</p>
+      <label class="pick"><input type="checkbox" value="baseline-pmp" checked> Baseline PMP</label>
+      <label class="pick"><input type="checkbox" value="waypoint107" checked> Waypoint 107</label>
+      <label class="pick"><input type="checkbox" value="benchmarkgisp" checked> Benchmark GISP</label></div>
     <div id="priceChips" class="chips"></div>
     <label for="buyer">اسم المشتري (بيظهر جوه التطبيق)</label><input id="buyer" autocomplete="off">
     <label for="phone">رقم واتساب بكود الدولة</label><input id="phone" type="tel" class="ltr" placeholder="2010xxxxxxxx" autocomplete="off">
     <div class="row"><div><label for="amount">المبلغ المدفوع</label><input id="amount" type="number" inputmode="decimal" step="0.01" min="0" class="ltr"></div>
       <div><label for="currency">العملة</label><select id="currency"><option>EGP</option><option>USD</option><option>SAR</option><option>AED</option><option>KWD</option><option>QAR</option></select></div></div>
-    <label for="ref">كود الخصم اللي استخدمه المشتري (لو فيه)</label><input id="ref" class="ltr mono" list="refList" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LAUNCH10 أو كود مسوّق"><datalist id="refList"></datalist><p id="refMsg" class="muted" style="margin:4px 0 0"></p>
+    <label for="ref">كود الخصم اللي استخدمه المشتري (لو فيه)</label><input id="ref" class="ltr mono" list="refList" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="LAUNCH10 أو كود مسوّق"><datalist id="refList"></datalist><p id="refMsg" class="muted" style="margin:4px 0 0;white-space:pre-line"></p>
     <label for="method">طريقة الدفع</label><select id="method"><option>InstaPay</option><option>فودافون كاش</option><option>تحويل بنكي</option><option>بطاقة / Polar</option><option>كاش</option><option>هدية / تجربة</option><option>أخرى</option></select>
     <details><summary>إيميل وملاحظة (اختياري)</summary>
       <label for="email">إيميل المشتري</label><input id="email" type="email" class="ltr" autocomplete="off">
@@ -96,6 +101,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
   <section class="card" id="recentCard">
     <div class="row" style="align-items:center"><h2 style="margin:0">آخر المبيعات</h2><button class="alt sm" id="reload" style="flex:0 0 auto">تحديث</button></div>
     <div id="recent" class="muted" style="margin-top:8px"></div>
+    <button class="alt sm" id="older" hidden style="margin-top:8px">اعرض الأقدم</button>
   </section>
 
   <section class="card" id="partnersCard" hidden>
@@ -139,7 +145,7 @@ dialog{border:0;border-radius:14px;padding:18px;max-width:420px;width:calc(100% 
   <button data-tab="baseline-pmp"><b>PMP</b>Baseline</button>
   <button data-tab="waypoint107"><b>Waypoint</b>107</button>
   <button data-tab="benchmarkgisp"><b>GISP</b>Benchmark</button>
-  <button data-tab="bundle"><b>الباقة</b>التلاتة</button>
+  <button data-tab="bundle"><b>الباقة</b>2 أو 3</button>
   <button data-tab="partners"><b>مسوّقين</b>وعمولة</button>
   <button data-tab="search"><b>بحث</b>وإدارة</button>
 </nav>
@@ -153,8 +159,15 @@ const APPS = {
   "baseline-pmp": { name: "Baseline PMP", usd: 32, egp: 1600 },
   "waypoint107": { name: "Waypoint 107", usd: 35, egp: 1750 },
   "benchmarkgisp": { name: "Benchmark GISP", usd: 39, egp: 1950 },
-  "bundle": { name: "باقة التطبيقات التلاتة", usd: 63.6, egp: 3180, apps: ["baseline-pmp", "waypoint107", "benchmarkgisp"] }
+  "bundle": {}
 };
+/* the bundle being sold: same rules as the site's cart (2 apps -30%, 3 apps -40%) */
+const BUNDLE_PCT = { 2: 30, 3: 40 };
+function setBundle() {
+  const apps = [...document.querySelectorAll("#bundlePick input:checked")].map(i => i.value), pct = BUNDLE_PCT[apps.length] || 0;
+  const sum = k => Math.round(apps.reduce((t, a) => t + APPS[a][k], 0) * (100 - pct)) / 100;
+  APPS.bundle = { apps, usd: sum("usd"), egp: Math.round(sum("egp")), name: apps.length === 3 ? "باقة التطبيقات التلاتة" : apps.length === 2 ? "باقة التطبيقين (" + apps.map(a => APPS[a].name).join(" + ") + ")" : "الباقة" };
+}
 /* discount codes: the site's public launch code and the marketers' codes (loaded from the server). Codes are for one app only:
    bundles are already at their lowest price. Only the largest discount applies. */
 const SITE_CODES = { LAUNCH10: { pct: 10, until: "2027-02-28", label: "كود الإطلاق" } };
@@ -166,7 +179,8 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 const b64 = u => btoa(String.fromCharCode.apply(null, new Uint8Array(u)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const VAULT = "tp-admin-vault", TPLK = "tp-admin-tpl", FAILK = "tp-admin-fails";
-let TOKEN = "", TAB = "baseline-pmp", LAST = null, amountTouched = false;
+let TOKEN = "", TAB = "baseline-pmp", LAST = null, amountTouched = false, RECENT = [];
+const isGift = () => /^هدية/.test($("method").value);
 
 /* ---------- PIN vault: the admin token is kept only encrypted (PBKDF2-SHA256 600k + AES-GCM) ---------- */
 async function pinKey(pin, salt) {
@@ -184,6 +198,9 @@ async function unseal(pin) {
   return td.decode(pt);
 }
 function showLock() {
+  if ($("confirmDlg").open) $("confirmNo").click();
+  /* customers' details do not stay in the page behind the lock */
+  ["recent", "found", "partners", "st", "codes", "refList"].forEach(id => $(id).textContent = ""); $("msg").value = $("q").value = ""; LAST = null; PARTNERS = []; RECENT = [];
   TOKEN = ""; $("appView").hidden = true; $("nav").hidden = true; $("lockBtn").hidden = true; $("lockView").hidden = false;
   const has = !!localStorage.getItem(VAULT);
   $("setup").hidden = has; $("unlock").hidden = !has; $("pin").value = ""; $("unlockMsg").textContent = "";
@@ -234,17 +251,22 @@ function setTab(t) {
   $("resultCard").hidden = true;
   if (isP) { loadPartners(); return; }
   if (isSearch) { $("tpl").value = tpl(); return; }
+  if (t === "bundle") { document.querySelectorAll("#bundlePick input").forEach(i => i.checked = true); setBundle(); }
   const A = APPS[t];
-  $("issueTitle").textContent = t === "bundle" ? "بيع الباقة: 3 أكواد مرة واحدة" : "بيع " + A.name;
-  const chips = [["السعر بالجنيه", A.egp, "EGP"], ["السعر بالدولار", A.usd, "USD"]];
-  if (A.promo && new Date() <= new Date(A.promo.until + "T23:59:59")) chips.push([A.promo.label + " بالجنيه", A.promo.egp, "EGP"], [A.promo.label + " بالدولار", A.promo.usd, "USD"]);
-  $("priceChips").innerHTML = chips.map(c => '<button class="chip" data-a="' + c[1] + '" data-c="' + c[2] + '">' + esc(c[0]) + ": " + c[1] + "</button>").join("");
-  amountTouched = false; $("currency").value = "EGP"; $("ref").value = ""; $("refMsg").textContent = ""; $("amount").value = A.egp;
+  $("issueTitle").textContent = t === "bundle" ? "بيع الباقة: كود لكل تطبيق" : "بيع " + A.name;
+  $("bundlePick").hidden = t !== "bundle";
+  drawChips();
+  $("currency").value = "EGP"; $("ref").value = ""; $("method").selectedIndex = 0; resetPrice();
   loadRecent(); if (!PARTNERS.length) loadPartners(true);
 }
+function drawChips() {
+  const A = APPS[TAB], chips = [["السعر بالجنيه", A.egp, "EGP"], ["السعر بالدولار", A.usd, "USD"]];
+  if (A.promo && new Date() <= new Date(A.promo.until + "T23:59:59")) chips.push([A.promo.label + " بالجنيه", A.promo.egp, "EGP"], [A.promo.label + " بالدولار", A.promo.usd, "USD"]);
+  $("priceChips").innerHTML = chips.map(c => '<button class="chip" data-a="' + c[1] + '" data-c="' + c[2] + '">' + esc(c[0]) + ": " + c[1] + "</button>").join("");
+}
+$("bundlePick").onchange = () => { setBundle(); drawChips(); resetPrice(); };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
-$("priceChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; $("amount").value = b.dataset.a; $("currency").value = b.dataset.c; amountTouched = true; };
-$("amount").oninput = () => amountTouched = true;
+$("priceChips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; if (isGift()) $("method").selectedIndex = 0; $("currency").value = b.dataset.c; resetPrice(); };
 function codeInfo(code) {
   const c = String(code || "").toUpperCase().replace(/[^A-Z0-9-]/g, "");
   if (!c) return null;
@@ -264,19 +286,29 @@ function bestPrice(cur) {
   if (ci && ci.pct) { const v = cur === "USD" ? Math.round(base * (100 - ci.pct)) / 100 : Math.round(base * (100 - ci.pct) / 100); if (v < best.price) best = { price: v, why: ci.label + " −" + ci.pct + "%" }; }
   return best;
 }
+/* fills the amount in, unless the seller typed one; then says so when it differs from the worked-out price */
 function priceFromCode() {
+  const gift = isGift(), m = $("refMsg"); $("amount").disabled = gift; m.className = "muted";
+  if (gift) { $("amount").value = 0; m.textContent = "هدية: بتتسجل بمبلغ 0 ومش بتتحسب بيعة."; return; }
   const ci = codeInfo($("ref").value), cur = $("currency").value;
-  if (cur !== "USD" && cur !== "EGP") { $("refMsg").textContent = ci ? ci.label : ""; return; }
+  if (cur !== "USD" && cur !== "EGP") { if (!amountTouched) $("amount").value = ""; m.textContent = ci ? ci.label : ""; return; }
   const b = bestPrice(cur);
-  $("refMsg").textContent = ci ? ci.label + " · المبلغ: " + b.price + " " + cur + " (" + b.why + ")" : "";
   if (!amountTouched) $("amount").value = b.price;
+  const typed = amountTouched && +$("amount").value !== b.price;
+  m.textContent = (ci ? ci.label + " · " : "") + (ci || typed ? "السعر المحسوب: " + b.price + " " + cur + " (" + b.why + ")" : "") + (typed ? "\nانت كاتب مبلغ مختلف: " + ($("amount").value || "فاضي") + " " + cur : "");
+  if (typed) m.className = "err";
 }
+function resetPrice() { amountTouched = false; priceFromCode(); }
+$("amount").oninput = () => { amountTouched = true; priceFromCode(); };
 $("ref").oninput = priceFromCode;
-$("currency").onchange = () => { if (amountTouched) return; const A = APPS[TAB]; if ($("currency").value === "USD" || $("currency").value === "EGP") { $("amount").value = bestPrice($("currency").value).price; } else $("amount").value = ""; };
+$("currency").onchange = resetPrice;
+$("method").onchange = () => { if ($("amount").disabled !== isGift()) resetPrice(); };
 
 /* ---------- issue ---------- */
+/* Esc or the phone's Back button means "no" */
+$("confirmDlg").oncancel = e => { e.preventDefault(); $("confirmNo").click(); };
 function askText(text) { return new Promise(ok => { $("confirmText").textContent = text; $("confirmInput").hidden = false; $("confirmInput").value = ""; const d = $("confirmDlg"); const end = v => { d.close(); $("confirmInput").hidden = true; ok(v); }; $("confirmYes").onclick = () => end($("confirmInput").value.trim()); $("confirmNo").onclick = () => end(null); d.showModal(); }); }
-function ask(text) { return new Promise(ok => { $("confirmText").textContent = text; const d = $("confirmDlg"); $("confirmYes").onclick = () => { d.close(); ok(true); }; $("confirmNo").onclick = () => { d.close(); ok(false); }; d.showModal(); }); }
+function ask(text) { return new Promise(ok => { $("confirmText").textContent = text; $("confirmInput").hidden = true; const d = $("confirmDlg"); $("confirmYes").onclick = () => { d.close(); ok(true); }; $("confirmNo").onclick = () => { d.close(); ok(false); }; d.showModal(); }); }
 const tpl = () => localStorage.getItem(TPLK) || DEFAULT_TPL;
 function message(name, appName, codes) {
   const lines = codes.map(c => (codes.length > 1 ? APPS[c.app].name + ":\n" : "كود التفعيل:\n") + c.code).join("\n\n");
@@ -285,12 +317,14 @@ function message(name, appName, codes) {
 $("issue").onclick = async () => {
   const m = $("issueMsg"); m.textContent = "";
   const A = APPS[TAB], buyer = $("buyer").value.trim(), phone = $("phone").value.replace(/[^\d]/g, "");
+  if (A.apps && A.apps.length < 2) { m.textContent = "الباقة تطبيقين على الأقل. للتطبيق الواحد استخدم التاب بتاعه."; return; }
+  if (!isGift() && ($("amount").validity.badInput || +$("amount").value < 0)) { m.textContent = "المبلغ لازم يكون رقم، ومن غير سالب."; $("amount").focus(); return; }
   if (!buyer) { m.textContent = "اكتب اسم المشتري."; $("buyer").focus(); return; }
   if (phone && phone.length < 9) { m.textContent = "رقم الواتساب ناقص. اكتبه بكود الدولة، مثلاً 2010..."; return; }
   const ref = $("ref").value.toUpperCase().replace(/[^A-Z0-9-]/g, "");
   const body = { buyer, phone, amount: $("amount").value, currency: $("currency").value, method: $("method").value, email: $("email").value.trim(), note: $("note").value.trim(), ref };
   if (A.apps) body.apps = A.apps; else body.app = TAB;
-  if (!(await ask("هطلّع " + (A.apps ? "3 أكواد (" + A.name + ")" : "كود " + A.name) + "\nللمشتري: " + buyer + "\nالمبلغ: " + (body.amount || "—") + " " + body.currency + " · " + body.method + (ref ? "\nكود الخصم: " + ref : "")))) return;
+  if (!(await ask("هطلّع " + (A.apps ? (A.apps.length === 2 ? "كودين" : "3 أكواد") + ": " + A.name : "كود " + A.name) + "\nللمشتري: " + buyer + "\nالمبلغ: " + (body.amount || "—") + " " + body.currency + " · " + body.method + (ref ? "\nكود الخصم: " + ref : "")))) return;
   $("issue").disabled = true;
   try {
     const j = await call("issue", body);
@@ -348,20 +382,25 @@ $("pSave").onclick = async () => {
 /* ---------- lists ---------- */
 const appName = a => (APPS[a] && APPS[a].name) || a;
 const day = s => (s || "").slice(0, 10);
-function money(l) { return l.amount == null ? "" : (+l.amount).toLocaleString("en-US") + " " + (l.currency || ""); }
-async function loadRecent() {
+function money(l) {
+  if (l.bundle && l.bundle_total != null) return (+l.bundle_total).toLocaleString("en-US") + " " + (l.currency || "") + " للباقة";
+  return l.amount == null ? "" : (+l.amount).toLocaleString("en-US") + " " + (l.currency || ""); }
+async function loadRecent(older) {
   if (TAB === "search") return;
-  const box = $("recent"); box.textContent = "…";
+  const box = $("recent"), tab = TAB, skip = older === true ? RECENT.length : 0; if (!skip) box.textContent = "…";
   try {
-    const j = await call("recent?app=" + (APPS[TAB].apps ? "" : TAB));
-    const rows = (j.licenses || []).filter(l => !APPS[TAB].apps || l.bundle);
+    const j = await call("recent?" + (tab === "bundle" ? "bundle=1" : "app=" + tab) + "&skip=" + skip);
+    if (tab !== TAB) return;
+    const rows = RECENT = (skip ? RECENT : []).concat((j.licenses || []).filter(l => !skip || !RECENT.some(x => x.lic === l.lic)));
+    $("older").hidden = !j.more;
     box.innerHTML = rows.length ? rows.map(l => '<div class="item"><div class="grow"><b>' + esc(l.buyer || "—") + "</b> " + (l.status !== "active" ? '<span class="tag bad">موقوف</span>' : "") +
       '<br><span class="mono">' + esc(l.code) + "</span>" + (APPS[TAB].apps ? " · " + esc(appName(l.app)) : "") +
       '<br><span class="muted"><bdi>' + esc(day(l.created)) + '</bdi>' + (l.phone ? ' · <span class="mono">' + esc(l.phone) + "</span>" : "") + (money(l) ? ' · <bdi class="mono">' + esc(money(l)) + "</bdi> · " + esc(l.method || "") : "") + (l.ref ? ' · كود <span class="mono">' + esc(l.ref) + "</span>" : "") + " · أجهزة مفعّلة: " + l.active + '</span></div><button class="alt sm" data-open="' + esc(l.code) + '">إدارة</button></div>').join("")
       : '<span class="muted">لسه مفيش مبيعات هنا.</span>';
   } catch (e) { if (e.forbidden) return showLock(); box.innerHTML = '<span class="err">مقدرتش أجيب القايمة: ' + esc(e.message) + "</span>"; }
 }
-$("reload").onclick = loadRecent;
+$("reload").onclick = () => loadRecent();
+$("older").onclick = () => loadRecent(true);
 $("recent").onclick = e => { const b = e.target.closest("[data-open]"); if (!b) return; setTab("search"); $("q").value = b.dataset.open; find(); };
 
 async function find() {
@@ -387,7 +426,7 @@ $("found").onclick = async e => {
   try {
     if (b.dataset.free) { if (!(await ask("تفضّي خانة " + (b.dataset.plat === "win" ? "الويندوز" : "الأندرويد") + " للكود ده؟\nالعميل يقدر يفعّل على جهاز جديد، ومش بتتحسب عليه نقلة."))) return; const j = await call("free", { lic: b.dataset.free, plat: b.dataset.plat }); alert(j.freed ? "اتفضّت." : "الخانة كانت فاضية أصلاً."); find(); }
     if (b.dataset.rev) { const reason = await askText("توقف الكود ده؟ التطبيق بيقفل النسخة الكاملة أول ما يلاقي نت.\nاكتب السبب (استرجاع فلوس مثلاً):"); if (reason === null) return; await call("revoke", { lic: b.dataset.rev, reason }); find(); }
-    if (b.dataset.res) { await call("restore", { lic: b.dataset.res }); find(); }
+    if (b.dataset.res) { if (!(await ask("ترجّع الكود ده يشتغل تاني؟"))) return; await call("restore", { lic: b.dataset.res }); find(); }
   } catch (err) { if (err.forbidden) return showLock(); alert(err.message); }
 };
 $("export").onclick = async () => {
