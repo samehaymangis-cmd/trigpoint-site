@@ -5,10 +5,13 @@ Writes app-help/dist/<app>/tp-help-data.js plus copies of tp-help.js and minisea
 
 What changes from the site:
 - Only this app's topics + the general ones.
-- No prices, bundles, discount codes, offers or wallet numbers (owner's rule, 23 Dec 2026: the app shows only the
-  original price on its own purchase page). Every buying question gets one answer that points to that page.
+- No bundles, discount codes, offers or wallet numbers (owner's rule, 23 Dec 2026: the app shows only the original price;
+  the price in pounds is allowed). Every buying question gets one answer that points to the purchase page.
+- Answers that differ in the app's own version 1.0.0 come from app_facts.py; only the app's interface languages are kept.
 - Guide steps keep their text; their site images are left out."""
 import json, os, shutil, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import app_facts
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HERE = os.path.join(ROOT, 'app-help')
@@ -19,10 +22,10 @@ DROP_CATS = {'buy'}
 KEEP = {'trial'}
 
 BUY = {
- 'ar': ['إزاي أشتري النسخة الكاملة؟',
-        'شراء سعر بكام كام تكلفة دفع ادفع فلوس كود خصم عرض باقة فودافون كاش انستاباي فيزا جنيه ريال دولار اشتري النسخه الكامله',
-        'افتح صفحة «الشراء والتفعيل» في التطبيق. فيها السعر وطريقة الدفع والتفعيل. ولو عندك سؤال عن الدفع كلّمنا على واتساب.',
-        'كل خطوات الشراء موجودة في صفحة «الشراء والتفعيل» داخل التطبيق: السعر، وطرق الدفع المتاحة لبلدك، ورقم جهازك اللي بيتبعت مع الطلب، وطريقة التفعيل بعد الدفع. ولو عندك أي سؤال عن الدفع أو عايز تدفع بعملة بلدك، ابعتلنا على واتساب ونرد عليك.'],
+ 'ar': ['كيف أشتري النسخة الكاملة؟',
+        'شراء سعر بكام كام تكلفة دفع ادفع فلوس كود خصم عرض باقة فودافون كاش انستاباي فيزا جنيه ريال دولار اشتري النسخه الكامله ازاي اشتري',
+        'افتح صفحة «الشراء والتفعيل» في التطبيق. فيها السعر وطريقة الدفع والتفعيل. ولأي سؤال عن الدفع راسلنا على واتساب.',
+        'كل خطوات الشراء في صفحة «الشراء والتفعيل» داخل التطبيق: السعر، وطرق الدفع، ورقم جهازك الذي يُرسل مع الطلب، وطريقة التفعيل بعد الدفع. ولأي سؤال عن الدفع، أو إذا أردت الدفع بعملة بلدك، راسلنا على واتساب.'],
  'en': ['How do I buy the full version?',
         'buy price cost how much pay payment discount code offer bundle card wallet currency dollars purchase full version',
         'Open «Purchase & activation» in the app. It shows the price, how to pay and how to activate. For any payment question, message us on WhatsApp.',
@@ -51,7 +54,7 @@ BUY = {
 
 # paying from Egypt, inside the app: no amounts (the purchase page shows the price in pounds) and no wallet numbers
 PAY_EG = {
- 'ar': ['أقدر أدفع بالجنيه المصري؟', 'جنيه بالجنيه مصر مصري من مصر فودافون كاش انستاباي محفظه تحويل',
+ 'ar': ['هل يمكنني الدفع بالجنيه المصري؟', 'جنيه بالجنيه مصر مصري من مصر فودافون كاش انستاباي محفظه تحويل',
         'أيوه 🇪🇬 لو إنت في مصر تقدر تدفع بالجنيه المصري بسهولة من فودافون كاش أو إنستاباي. السعر بالجنيه مكتوب في صفحة «الشراء والتفعيل»، وابعتلنا على واتساب ونبعتلك طريقة الدفع.',
         'أيوه 🇪🇬 لو إنت في مصر تقدر تدفع بالجنيه المصري بسهولة من فودافون كاش أو إنستاباي.\n1. السعر بالجنيه مكتوب في صفحة «الشراء والتفعيل» في التطبيق.\n2. ابعتلنا على واتساب ونبعتلك طريقة الدفع.\n3. بعد ما تحوّل، ابعت صورة الإيصال ورقم جهازك في نفس المحادثة، ونبعتلك التفعيل.\nولو التطبيق ما اشتغلش على جهازك ومقدرناش نصلحه، فلوسك بترجعلك كاملة خلال 7 أيام.'],
  'en': ['Can I pay in Egyptian pounds?', 'egyptian pound pounds egp egypt vodafone cash instapay wallet transfer',
@@ -106,21 +109,23 @@ def build():
             data['rel'][k] = [r for r in rel if r in meta]
         data['cats']['buy'] = 'buy'; data['rel']['buy'] = ['pay_eg', 'activate', 'refund']
         data['cats']['pay_eg'] = 'buy'; data['rel']['pay_eg'] = ['buy', 'activate', 'howlong']
-        for l in LANGS:
+        app_langs = [l for l in LANGS if l in (guides.get(app) or {})] or LANGS
+        for l in app_langs:
             items = {k: list(kb['t'][l][k]) for k in meta if k in kb['t'].get(l, {})}
             for k, extra in EXTRA_KW.get(l, {}).items():
                 if k in items: items[k][1] += ' ' + extra
             items['buy'] = BUY[l]
-            items['pay_eg'] = PAY_EG[l]
+            items['pay_eg'] = [PAY_EG[l][0], PAY_EG[l][1], '', '']
             for i, st in enumerate((guides.get(app) or {}).get(l) or []):
                 body = ' '.join([x for x in [st.get('d')] + (st.get('pts') or []) if x])
                 gid = 'g%d' % i
                 items[gid] = [st['t'], name, body + (' — ' + st['tip'] if st.get('tip') else ''),
                               body + ('\n• ' + st['tip'] if st.get('tip') else '')]
                 data['cats'][gid] = 'guide'; data['rel'].setdefault(gid, [])
+            app_facts.apply(app, name, items, l)
             data['t'][l] = items
         # the "which app" topic and anything still naming a discount must not slip through
-        shown = {l: {k: [v[0], v[2], v[3]] for k, v in data['t'][l].items()} for l in data['t']}   # keywords (v[1]) are search-only
+        shown = {l: {k: [v[0], v[2], v[3]] for k, v in data['t'][l].items() if k != 'pay_eg'} for l in data['t']}   # pay_eg names the wallets on purpose   # keywords (v[1]) are search-only
         txt = json.dumps(shown, ensure_ascii=False)
         for bad in ['خصم', 'discount', 'Vodafone', 'فودافون', 'InstaPay', 'إنستاباي', 'trigpointstudio.com/pricing', 'باقة', 'bundle ']:
             if bad in txt:

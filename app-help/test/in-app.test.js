@@ -32,6 +32,11 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;const ok=(c,m)=>{if(
  ok(posts.length===1&&posts[0].b.stars===5,'rating posted: '+JSON.stringify(posts[0]&&posts[0].b).slice(0,120));
  ok(!JSON.stringify(posts).includes(dev),'device ID not in the rating');
  if(d.querySelector('a[href="#buy"]')){w.TPHelp.close();w.location.hash='#buy';await wait(1200);ok(!!d.querySelector('main .tph-entry'),'entry box on the purchase page too')}
+ const cfg=w.APP_CONFIG||w.W107_CONFIG;cfg.channel='play';w.TPHelp.close();w.location.hash='#support';await wait(800);
+ d.querySelector('main .tph-entry [data-tph=ask]').click();await wait(300);w.TPHelp.ask('ينفع ادفع بالجنيه المصري');await wait(100);
+ ok(!/فودافون/.test([...d.querySelectorAll('.tph-b')].pop().textContent),'Play build (config channel "play"): no Egypt payment answer');
+ w.TPHelp.ask('ازاي اشتري النسخة الكاملة');await wait(100);ok(!d.querySelector('.tph [data-a="buy"]:not([hidden])')||![...d.querySelectorAll('.tph-b')].pop().querySelector('[data-a="buy"]'),'Play build: no purchase-page button');
+ delete cfg.channel;w.TPHelp.close();
  w.location.hash='#home';await wait(800);ok(!d.querySelector('main .tph-entry'),'no box on other pages');
  const bad=errs.filter(e=>!/scrollTo|Not implemented/.test(e));ok(!bad.length,'no script errors '+bad.join(';').slice(0,200));
  console.log(fails?fails+' FAILED':'ALL PASSED');process.exit(fails?1:0)})();

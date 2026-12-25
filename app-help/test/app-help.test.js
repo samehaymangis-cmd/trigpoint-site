@@ -27,7 +27,10 @@ async function run(app, cases) {
   // no prices or offers anywhere in what users can read
   const shown = JSON.stringify(Object.values(w.TPHELP_DATA.t).map(o => Object.entries(o).filter(([k]) => k !== 'pay_eg').map(([, v]) => [v[0], v[2], v[3]])));
   const eg = JSON.stringify(Object.values(w.TPHELP_DATA.t).map(o => o.pay_eg));
-  ok(!/\d{8,}|01[0125]\d|\d+\s?(جنيه|EGP)|خصم|LAUNCH10|discount/i.test(eg), app + ': Egypt answer has no wallet numbers, amounts or offers');
+  ok(!/\d{8,}|01[0125]\d{7}|خصم|LAUNCH10|discount/i.test(eg), app + ': Egypt answer has no wallet numbers or offers');
+  const own = { 'baseline-pmp': '1,600', 'waypoint107': '1,750', 'benchmark-gisp': '1,950' }[app];
+  ok(eg.includes(own) && ['1,600', '1,750', '1,950'].filter(x => x !== own).every(x => !eg.includes(x)), app + ': Egypt answer gives this app\'s own price in pounds (' + own + ')');
+  ok(!/عايز|إزاي|بيرد|أيوه|لو إنت/.test(JSON.stringify(w.TPHELP_DATA.t.ar)), app + ': Arabic answers in simple Fusha');
   ok(!/\$\s?3[259]|35 دولار|32 دولار|39 دولار|خصم|فودافون|InstaPay|Vodafone|LAUNCH10/.test(shown), app + ': no prices, discounts or wallets in shown text');
   // buy button
   w.TPHelp.ask('بكام التطبيق');

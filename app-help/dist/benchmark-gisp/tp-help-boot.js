@@ -4,12 +4,12 @@
    It adds a small box to the support page (and the purchase page where the app has one) with two buttons:
    «Ask the assistant» and «Rate the app». The assistant's files (search library, answers, panel) load only when tapped.
    Version and device ID are read from the support page's own WhatsApp message, the contact numbers from the app's config.
-   Store build that may not point to outside payment (Google Play): set window.TPHELP_PLAY = true before this file. */
+   Google Play build: found from APP_CONFIG.channel (or W107_CONFIG.channel) === "play", or set window.TPHELP_PLAY = true before this file. */
 (function () {
 'use strict';
 const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
 const T = {
-  ar: { h: 'عندك سؤال؟', p: 'المساعد بيرد فورًا على أسئلة التفعيل والشراء ونقل الترخيص واستخدام التطبيق، حتى من غير نت.', ask: '💬 اسأل المساعد', rate: '⭐ قيّم التطبيق' },
+  ar: { h: 'لديك سؤال؟', p: 'يجيب المساعد فوراً عن أسئلة التفعيل والشراء ونقل الترخيص واستخدام التطبيق، حتى دون إنترنت.', ask: '💬 اسأل المساعد', rate: '⭐ قيّم التطبيق' },
   en: { h: 'Got a question?', p: 'The assistant answers questions about activation, buying, moving your license and using the app instantly, even offline.', ask: '💬 Ask the assistant', rate: '⭐ Rate the app' },
   ur: { h: 'کوئی سوال ہے؟', p: 'اسسٹنٹ ایکٹیویشن، خریداری، لائسنس منتقلی اور ایپ کے استعمال کے سوالوں کا فوری جواب دیتا ہے، انٹرنیٹ کے بغیر بھی۔', ask: '💬 اسسٹنٹ سے پوچھیں', rate: '⭐ ایپ کو ریٹ کریں' },
   tr: { h: 'Bir sorunuz mu var?', p: 'Asistan etkinleştirme, satın alma, lisans taşıma ve uygulama kullanımı sorularını anında yanıtlar, internetsiz bile.', ask: '💬 Asistana sor', rate: '⭐ Uygulamayı değerlendir' },
@@ -21,7 +21,8 @@ const lang = () => String(document.documentElement.lang || 'en').slice(0, 2).toL
 const tx = (k) => (T[lang()] || T.en)[k];
 const cfg = () => { const c = window.APP_CONFIG || window.W107_CONFIG || {}; return c.support || {}; };
 const route = () => (location.hash || '#').slice(1).split(/[/?]/)[0];
-const play = () => window.TPHELP_PLAY === true || (typeof PLAY !== 'undefined' && PLAY === true); // eslint-disable-line no-undef
+/* Google Play build: the buying and Egypt-payment answers are left out. Baseline 1.0.0 keeps PLAY private, so read the config. */
+const play = () => window.TPHELP_PLAY === true || ['APP_CONFIG', 'W107_CONFIG'].some(k => window[k] && String(window[k].channel || '').toLowerCase() === 'play');
 /* version, device ID: the support page's own WhatsApp message already carries them */
 function facts() {
   const a = document.querySelector('a[href^="https://wa.me/"]'), out = { version: '', deviceId: '' };
