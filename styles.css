@@ -292,6 +292,7 @@ h2.section-kicker{margin:0;display:block}
 
 .reviews .review-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.review{margin:0;padding:18px;border:1px solid #d3dbd2;border-radius:14px;background:#fff}.review blockquote{margin:0 0 10px}.review figcaption{color:#616c67;font-size:14px}
 
+.fv-eg{margin:8px 0 0;font-size:13.5px;line-height:1.6;border:1px solid #cfe3d6;background:#f1f8f3;border-radius:10px;padding:7px 11px;color:#24533a}.fv-eg a{font-weight:700;color:var(--green);white-space:nowrap}
 .fv-price{margin:14px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:14px}.fv-price b{font:800 26px Manrope,sans-serif;color:var(--green)}.fv-price small{color:var(--muted)}.fv-price a{font-weight:700;color:var(--green)}.fv-launch{flex-basis:100%;font-size:12.5px;border:1px dashed #c9a55a;background:#fbf6e9;border-radius:10px;padding:6px 10px;color:#69532d}.fv-launch code{font-size:11.5px}
 /* Mobile: one floating bar at a time at the bottom. The language suggestion comes first; while it shows,
    the app bar waits, the assistant bubble sits just above the suggestion, and the page keeps room so the footer is never covered. */
