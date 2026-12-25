@@ -3,6 +3,9 @@
    Memory: this visitor's browser only (localStorage), until they choose to send it. */
 (function(){
 'use strict';
+/* screen-reader labels come from urllang.js (tpL); pages without it (about, pricing, legal, guides) use these */
+const CLOSE={ar:'إغلاق',en:'Close',ur:'بند کریں',tr:'Kapat',fr:'Fermer',de:'Schließen',es:'Cerrar'};
+const tpL=(k,v)=>typeof window.tpL==='function'?window.tpL(k,v):k==='send'?T('send'):k==='close'?(CLOSE[uiLang()]||CLOSE.en):k;
 const KEY='tp-assistant-v1', OWNER_WA=(typeof WHATSAPP!=='undefined'?WHATSAPP:'201119034758'), OWNER_MAIL=(typeof EMAIL!=='undefined'?EMAIL:'info@trigpointstudio.com');
 const LANGS7=['ar','en','ur','tr','fr','de','es'];
 const APP_IDS=['waypoint107','benchmark-gisp','baseline-pmp'];

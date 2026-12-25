@@ -125,6 +125,8 @@ function hint(){
   document.body.appendChild(h);place();tick=setInterval(place,400);setTimeout(end,10000);
  },2500);
 }
+/* the light bubble follows a language change made on the page (the real one does it in assistant.js) */
+new MutationObserver(()=>{const f=document.getElementById('tp-fab'),l=html.lang;if(f&&f.dataset.openAssistant&&FAB[l]){f.setAttribute('aria-label',FAB[l]);f.title=FAB[l]}}).observe(html,{attributes:true,attributeFilter:['lang']});
 const startFab=()=>{stubFab();hint()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startFab);else startFab();
 if(location.hash==='#assistant')loadLate(openAssistant(null));
