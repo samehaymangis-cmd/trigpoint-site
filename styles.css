@@ -297,3 +297,4 @@ h2.section-kicker{margin:0;display:block}
 /* Mobile: one floating bar at a time at the bottom. The language suggestion comes first; while it shows,
    the app bar and the assistant bubble wait, and the page keeps room so the footer is never covered. */
 @media(max-width:760px){body:has(.tp-langbar) #app-bar,body:has(.tp-langbar) .tp-fab{display:none}.tp-langbar{bottom:10px!important}body:has(.tp-fab){padding-bottom:84px}body:has(#app-bar){padding-bottom:84px}body:has(#app-bar):has(.tp-langbar),body:has(.tp-langbar){padding-bottom:130px}}
+.why-app .section-heading p{max-width:640px}.why-close{margin:18px 0 0;font-size:15px;font-weight:700;color:var(--green)}.why-note{margin:8px 0 0;font-size:11px;color:var(--muted)}
