@@ -7,45 +7,29 @@
 | الملف | وظيفته |
 | --- | --- |
 | `tp-help.js` | الواجهة والبحث والتقييم. ملف واحد، والتنسيق جواه. |
+| `tp-help-boot.js` | بيحط المربع في صفحة الدعم ويحمّل المساعد لما العميل يدوس. |
 | `minisearch.min.js` | مكتبة البحث (مفتوحة المصدر، رخصة MIT، ومعاها `minisearch-LICENSE.txt`). |
 | `dist/<app>/tp-help-data.js` | الأسئلة والإجابات بتاعة التطبيق ده، متولّدة من `kb.js` و`guides.js` بتوع الموقع. |
 | `build.py` | يعيد توليد `dist/` بعد أي تعديل في أسئلة الموقع: `python3 app-help/build.py` |
 | `demo.html` | تجربة على الكمبيوتر: `app-help/demo.html?app=waypoint107&lang=ar` |
 | `test/` | اختبارات المساعد (`node test/app-help.test.js`، محتاج `npm i jsdom`) وخادم التقييمات (`node test/feedback-worker.test.mjs`). |
 
-## التركيب في كل تطبيق (3 خطوات)
+## التركيب في كل تطبيق (خطوتين، من غير ما نلمس app.js)
 
-1. انسخ محتوى `dist/<app>/` (4 ملفات) جوه فولدر `www` بتاع التطبيق.
-2. في `index.html` ضيف قبل `app.js`:
+1. انسخ فولدر `dist/<app>/` كله جوه فولدر `www` بتاع التطبيق باسم `tp-help` (يبقى `www/tp-help/`).
+2. في `www/index.html` ضيف السطر ده قبل `</body>`:
 
    ```html
-   <script src="minisearch.min.js"></script>
-   <script src="tp-help-data.js"></script>
-   <script src="tp-help.js"></script>
+   <script src="tp-help/tp-help-boot.js" defer></script>
    ```
 
-3. في صفحة الدعم (في Baseline 2.7.4 اسمها `contactPanel()` في `app.js`) ضيف زرار:
+   أو شغّل: `python3 add-to-app.py <مسار فولدر www> <اسم التطبيق>` وهو يعمل الخطوتين.
 
-   ```js
-   `<button class="btn primary" data-act="tp-help">${t("ask_assistant")}</button>`
-   ```
-
-   وفي مكان التعامل مع الضغطات:
-
-   ```js
-   TPHelp.open({
-     lang: S.uiLang,                        // لغة الواجهة
-     version: REL.version,                  // 1.0.0
-     platform: window.NativeBridge ? NativeBridge.platform : "windows",
-     deviceId: DEVICE,                      // بيتحط في رسالة واتساب بس لو العميل سابها متعلّمة
-     whatsapp: C.support.whatsapp,
-     email: "info@trigpointstudio.com",
-     onBuy: () => { location.hash = "#support"; },   // صفحة الشراء والتفعيل
-     hideBuy: PLAY                          // نسخة Google Play: من غير إجابة الشراء
-   });
-   ```
-
-   الأسماء دي (`S.uiLang` و`REL` و`DEVICE` و`PLAY` و`contactPanel`) من كود Baseline 2.7.4. في نسخ 1.0.0 وفي Waypoint وGISP ممكن تختلف شوية، وهظبطها لما أشوف الكود.
+بعدها هيظهر مربع «عندك سؤال؟» تحت عنوان صفحة الدعم (وصفحة الشراء في Waypoint وGISP) فيه زرارين: «اسأل المساعد» و«قيّم التطبيق».
+- ملفات المساعد بتتحمّل بس لما العميل يدوس، فمش بتبطّأ فتح التطبيق.
+- رقم النسخة ورقم الجهاز بيتاخدوا من رسالة واتساب الجاهزة اللي في صفحة الدعم نفسها، ورقم واتساب والإيميل من `config.js`.
+- نسخة Google Play: ضيف قبل السطر `<script>window.TPHELP_PLAY=true</script>` عشان تتشال إجابات الشراء والدفع بالجنيه (Baseline بيقرأ `PLAY` لوحده).
+- اتجرّب على Baseline 2.7.4 وWaypoint 2.9.1 وBenchmark GISP 1.9.16 (نفس ملفات الـAPK المنشورة).
 
 ## التقييمات
 
