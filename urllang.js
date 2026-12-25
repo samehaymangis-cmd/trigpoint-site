@@ -69,6 +69,7 @@ function bar(){
  b.querySelector('a').addEventListener('click',e=>{e.preventDefault();set(KEY,want);go(want)});
  b.querySelector('button').addEventListener('click',()=>{set(BAR,'1');b.remove()});
  document.head.appendChild(st);document.body.prepend(b);
+ const lb=()=>{if(b.isConnected)html.style.setProperty('--tp-lb',b.offsetHeight+'px')};lb();addEventListener('resize',lb);
 }
 
 /* Pictures: give each app picture its width and height (sizes written here by stamp.py), so the
@@ -99,11 +100,33 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const FAB={ar:'افتح المساعد',en:'Open assistant',ur:'اسسٹنٹ کھولیں',tr:'Asistanı aç',fr:'Ouvrir l’assistant',de:'Assistent öffnen',es:'Abrir asistente'};
 function stubFab(){
  if(!document.querySelector('script[type="text/x-late"][data-src*="assistant.js"]')||document.getElementById('tp-fab'))return;
- const f=document.createElement('button');f.id='tp-fab';f.type='button';f.className='tp-fab';f.dataset.openAssistant='1';f.setAttribute('aria-label',FAB[urlLang]||FAB.en);
+ const f=document.createElement('button');f.id='tp-fab';f.type='button';f.className='tp-fab';f.dataset.openAssistant='1';f.setAttribute('aria-label',FAB[urlLang]||FAB.en);f.title=FAB[urlLang]||FAB.en;
  f.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 12.9 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.3" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="12" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="15.7" cy="10.7" r="1.3" fill="#d7f16f"/></svg><span class="tp-fab-dot"></span>';
  document.body.appendChild(f);
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',stubFab);else stubFab();
+/* hint: once per visit, gone for good after the visitor opens the assistant or closes the hint */
+const HINT={ar:['عندك سؤال؟ اسألني هنا 👋','إغلاق'],en:['Got a question? Ask me here 👋','Close'],ur:['کوئی سوال ہے؟ یہاں پوچھیں 👋','بند کریں'],tr:['Sorunuz mu var? Buradan sorun 👋','Kapat'],fr:['Une question ? Posez-la ici 👋','Fermer'],de:['Eine Frage? Fragen Sie hier 👋','Schließen'],es:['¿Tienes una pregunta? Pregúntame aquí 👋','Cerrar']};
+function hint(){
+ try{if(localStorage.getItem('tp-hint-off')||sessionStorage.getItem('tp-hint'))return}catch{return}
+ setTimeout(()=>{
+  const fab=document.getElementById('tp-fab');if(!fab||document.querySelector('.tp-hint')||!fab.getBoundingClientRect().width)return;
+  try{sessionStorage.setItem('tp-hint','1')}catch{}
+  const lang=(typeof currentLang!=='undefined'&&HINT[currentLang])?currentLang:(HINT[urlLang]?urlLang:'en');const t=HINT[lang];const h=document.createElement('div');h.className='tp-hint';h.lang=lang;h.dir=lang==='ar'||lang==='ur'?'rtl':'ltr';h.setAttribute('role','status');
+  h.innerHTML=`<span>${t[0]}</span><button type="button" class="tp-hint-x" aria-label="${t[1]}">×</button>`;
+  const off=()=>{try{localStorage.setItem('tp-hint-off','1')}catch{}};
+  let tick=0;const end=()=>{clearInterval(tick);h.remove()};
+  const place=()=>{const f=document.getElementById('tp-fab'),r=f&&f.getBoundingClientRect();
+   if(!r||!r.width||f.classList.contains('hide')){end();return}
+   const left=r.left+r.width/2<innerWidth/2;h.classList.toggle('tp-hl',left);h.classList.toggle('tp-hr',!left);
+   h.style.bottom=(innerHeight-r.top+12)+'px';h.style.left=left?r.left+'px':'auto';h.style.right=left?'auto':(innerWidth-r.right)+'px'};
+  h.querySelector('button').addEventListener('click',e=>{e.stopPropagation();off();end()});
+  h.addEventListener('click',()=>{off();end();const f=document.getElementById('tp-fab');if(f)f.click()});
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#tp-fab,[data-open-assistant]')){off();end()}},true);
+  document.body.appendChild(h);place();tick=setInterval(place,400);setTimeout(end,10000);
+ },2500);
+}
+const startFab=()=>{stubFab();hint()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startFab);else startFab();
 if(location.hash==='#assistant')loadLate(openAssistant(null));
 
 /* Runs before site.js's own start-up (this listener is added first), so the page starts

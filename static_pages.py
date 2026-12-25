@@ -203,6 +203,10 @@ def header(l, page):
             f'<div class="shell sp-langs" aria-label="Language">{lang_links}</div>\n')
 
 
+# the site assistant: a light bubble now, the assistant itself loads when it is tapped (see asst.js)
+ASSISTANT = '<script defer src="asst.js"></script><script type="text/x-late" data-src="minisearch.min.js"></script><script type="text/x-late" data-src="kb.js"></script><script type="text/x-late" data-src="guides.js"></script><script type="text/x-late" data-src="assistant.js"></script>\n'
+
+
 def footer(l):
     c = chrome(l)
     p = P(l)
@@ -211,7 +215,7 @@ def footer(l):
             f'<nav><a href="{p}pricing.html">{esc(c["pricing"])}</a><a href="{p}tools.html">{esc(c["tools"])}</a><a href="{p}contribute.html">{esc(c.get("contribute", ""))}</a>'
             f'<a href="learn/{l}/">{esc(c["learn"])}</a><a href="{p}about.html">{esc(c["about"])}</a><a href="{p}legal.html">{esc(c["legal"])}</a>'
             f'<a href="mailto:{EMAIL}">{EMAIL}</a><a href="https://wa.me/{WA}" rel="noopener" target="_blank">{esc(c["wa"])}</a></nav>'
-            f'<div class="soc">{soc}</div></div></footer>\n')
+            f'<div class="soc">{soc}</div></div></footer>\n' + ASSISTANT)
 
 
 def fill_links(frag, l, page=''):
