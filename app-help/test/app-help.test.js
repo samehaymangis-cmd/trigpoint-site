@@ -25,7 +25,9 @@ async function run(app, cases) {
     ok(want === '*' ? got !== 'notSure?' : got === want || (want === 'notSure' && got === 'notSure?'), `${app} [${lang}] "${q}" -> ${got} (want ${want})`);
   }
   // no prices or offers anywhere in what users can read
-  const shown = JSON.stringify(Object.values(w.TPHELP_DATA.t).map(o => Object.values(o).map(v => [v[0], v[2], v[3]])));
+  const shown = JSON.stringify(Object.values(w.TPHELP_DATA.t).map(o => Object.entries(o).filter(([k]) => k !== 'pay_eg').map(([, v]) => [v[0], v[2], v[3]])));
+  const eg = JSON.stringify(Object.values(w.TPHELP_DATA.t).map(o => o.pay_eg));
+  ok(!/\d{8,}|01[0125]\d|\d+\s?(جنيه|EGP)|خصم|LAUNCH10|discount/i.test(eg), app + ': Egypt answer has no wallet numbers, amounts or offers');
   ok(!/\$\s?3[259]|35 دولار|32 دولار|39 دولار|خصم|فودافون|InstaPay|Vodafone|LAUNCH10/.test(shown), app + ': no prices, discounts or wallets in shown text');
   // buy button
   w.TPHelp.ask('بكام التطبيق');
@@ -51,16 +53,22 @@ async function run(app, cases) {
   ok(posts.length === 1 && posts[0].b.stars === 4 && posts[0].b.app === app && Array.isArray(posts[0].b.unanswered), app + ': feedback posted ' + JSON.stringify(posts[0] && posts[0].b).slice(0, 160));
   ok(posts.length && posts[0].u === 'https://count.trigpointstudio.com/feedback', app + ': goes to the feedback endpoint');
   ok(!JSON.stringify(posts).includes('AB12-CD34'), app + ': device ID is not in the feedback');
+  // Play build: buying and Egypt payment answers are left out
+  w.TPHelp.open({ lang: 'ar', hideBuy: true });
+  w.TPHelp.ask('ينفع ادفع بالجنيه المصري');
+  const lastP = [...w.document.querySelectorAll('.tph-b')].pop().textContent;
+  ok(!/فودافون|إنستاباي/.test(lastP), app + ': hideBuy hides the Egypt payment answer');
   w.close();
 }
 (async () => {
   await run('baseline-pmp', [
     ['ar', 'ازاي افعل النسخة الكاملة', 'activate'], ['ar', 'غيرت موبايلي هنقل الترخيص ازاي', 'transfer'], ['ar', 'التطبيق بيشتغل من غير نت؟', 'offline'],
     ['ar', 'ايه هو مؤشر CPI', 'pmp_cpi'], ['en', 'what is the critical path', 'pmp_critical'], ['en', 'do you have a discount code', 'buy'],
-    ['fr', 'comment activer la version complète', 'activate'], ['ar', 'فين أحسن مطعم في القاهرة', 'notSure']]);
+    ['fr', 'comment activer la version complète', 'activate'], ['ar', 'فين أحسن مطعم في القاهرة', 'notSure'],
+    ['ar', 'ينفع ادفع بالجنيه المصري', 'pay_eg'], ['ar', 'انا من مصر ادفع ازاي فودافون كاش', 'pay_eg'], ['en', 'can I pay in egyptian pounds', 'pay_eg']]);
   await run('waypoint107', [
     ['ar', 'ايه الفرق بين AGL و MSL', 'wp_agl'], ['ar', 'ازاي اطلع رخصة درون في السعودية', 'sa_license'], ['ur', 'ایکٹیویشن کیسے کریں', 'activate'],
-    ['en', 'how do I read a METAR', 'wp_metar'], ['ar', 'عايز كود خصم', 'buy']]);
+    ['en', 'how do I read a METAR', 'wp_metar'], ['ar', 'عايز كود خصم', 'buy'], ['ar', 'ادفع بانستاباي ازاي', 'pay_eg']]);
   await run('benchmark-gisp', [
     ['ar', 'الفرق بين الداتم والإسقاط', 'gisp_datum'], ['en', 'raster vs vector', 'gisp_raster'], ['ar', 'كام جهاز اقدر استخدم عليه', 'devices']]);
   console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);

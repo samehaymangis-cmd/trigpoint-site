@@ -49,6 +49,31 @@ BUY = {
         'Todo sobre la compra está en la página «Compra y activación» de la app: el precio, las formas de pago para tu país, el ID del dispositivo que va con el pedido y la activación después de pagar. Si tienes dudas sobre el pago o quieres pagar en tu moneda, escríbenos por WhatsApp.'],
 }
 
+# paying from Egypt, inside the app: no amounts (the purchase page shows the price in pounds) and no wallet numbers
+PAY_EG = {
+ 'ar': ['أقدر أدفع بالجنيه المصري؟', 'جنيه بالجنيه مصر مصري من مصر فودافون كاش انستاباي محفظه تحويل',
+        'أيوه 🇪🇬 لو إنت في مصر تقدر تدفع بالجنيه المصري بسهولة من فودافون كاش أو إنستاباي. السعر بالجنيه مكتوب في صفحة «الشراء والتفعيل»، وابعتلنا على واتساب ونبعتلك طريقة الدفع.',
+        'أيوه 🇪🇬 لو إنت في مصر تقدر تدفع بالجنيه المصري بسهولة من فودافون كاش أو إنستاباي.\n1. السعر بالجنيه مكتوب في صفحة «الشراء والتفعيل» في التطبيق.\n2. ابعتلنا على واتساب ونبعتلك طريقة الدفع.\n3. بعد ما تحوّل، ابعت صورة الإيصال ورقم جهازك في نفس المحادثة، ونبعتلك التفعيل.\nولو التطبيق ما اشتغلش على جهازك ومقدرناش نصلحه، فلوسك بترجعلك كاملة خلال 7 أيام.'],
+ 'en': ['Can I pay in Egyptian pounds?', 'egyptian pound pounds egp egypt vodafone cash instapay wallet transfer',
+        'Yes 🇪🇬 If you’re in Egypt you can pay in Egyptian pounds the easy way, by Vodafone Cash or InstaPay. The price in pounds is on the «Purchase & activation» page; message us on WhatsApp and we send you the payment details.',
+        'Yes 🇪🇬 If you’re in Egypt you can pay in Egyptian pounds the easy way, by Vodafone Cash or InstaPay.\n1. The price in pounds is on the app’s «Purchase & activation» page.\n2. Message us on WhatsApp and we send you the payment details.\n3. After paying, send the receipt and your device ID in the same chat and we send your activation.\nIf the app doesn’t work on your device and we can’t fix it, you get a full refund within 7 days.'],
+ 'ur': ['کیا میں مصری پاؤنڈ میں ادائیگی کر سکتا ہوں؟', 'مصری پاؤنڈ مصر ووڈافون کیش انسٹاپے والیٹ',
+        'جی ہاں 🇪🇬 اگر آپ مصر میں ہیں تو Vodafone Cash یا InstaPay سے مصری پاؤنڈ میں آسانی سے ادائیگی کر سکتے ہیں۔ پاؤنڈ میں قیمت «خریداری اور ایکٹیویشن» صفحے پر ہے؛ WhatsApp پر لکھیں، ہم ادائیگی کی تفصیل بھیج دیں گے۔',
+        'جی ہاں 🇪🇬 اگر آپ مصر میں ہیں تو Vodafone Cash یا InstaPay سے مصری پاؤنڈ میں آسانی سے ادائیگی کر سکتے ہیں۔ پاؤنڈ میں قیمت ایپ کے «خریداری اور ایکٹیویشن» صفحے پر ہے۔ WhatsApp پر لکھیں، ہم ادائیگی کی تفصیل بھیجیں گے۔ ادائیگی کے بعد رسید اور ڈیوائس ID اسی چیٹ میں بھیجیں، ہم ایکٹیویشن بھیج دیں گے۔'],
+ 'tr': ['Mısır lirasıyla ödeyebilir miyim?', 'mısır lirası egp mısır vodafone cash instapay cüzdan',
+        'Evet 🇪🇬 Mısır’daysanız Vodafone Cash veya InstaPay ile Mısır lirasıyla kolayca ödeyebilirsiniz. Lira fiyatı «Satın alma ve etkinleştirme» sayfasında; WhatsApp’tan yazın, ödeme bilgilerini gönderelim.',
+        'Evet 🇪🇬 Mısır’daysanız Vodafone Cash veya InstaPay ile Mısır lirasıyla kolayca ödeyebilirsiniz. Lira fiyatı uygulamanın «Satın alma ve etkinleştirme» sayfasında. WhatsApp’tan yazın, ödeme bilgilerini gönderelim. Ödemeden sonra dekontu ve cihaz kimliğinizi aynı sohbette gönderin, etkinleştirmenizi gönderelim.'],
+ 'fr': ['Puis-je payer en livres égyptiennes ?', 'livre égyptienne egp égypte vodafone cash instapay portefeuille',
+        'Oui 🇪🇬 En Égypte, vous pouvez payer facilement en livres égyptiennes par Vodafone Cash ou InstaPay. Le prix en livres figure sur la page « Achat et activation » ; écrivez-nous sur WhatsApp et nous vous envoyons les moyens de paiement.',
+        'Oui 🇪🇬 En Égypte, vous pouvez payer facilement en livres égyptiennes par Vodafone Cash ou InstaPay. Le prix en livres figure sur la page « Achat et activation » de l’appli. Écrivez-nous sur WhatsApp et nous vous envoyons les moyens de paiement. Après le paiement, envoyez le reçu et l’identifiant de l’appareil dans la même conversation et nous vous envoyons l’activation.'],
+ 'de': ['Kann ich in ägyptischen Pfund bezahlen?', 'ägyptisches pfund egp ägypten vodafone cash instapay wallet',
+        'Ja 🇪🇬 In Ägypten können Sie bequem in ägyptischen Pfund per Vodafone Cash oder InstaPay zahlen. Den Preis in Pfund finden Sie auf der Seite „Kauf und Aktivierung“; schreiben Sie uns per WhatsApp und wir senden Ihnen die Zahlungsdaten.',
+        'Ja 🇪🇬 In Ägypten können Sie bequem in ägyptischen Pfund per Vodafone Cash oder InstaPay zahlen. Den Preis in Pfund finden Sie auf der Seite „Kauf und Aktivierung“ der App. Schreiben Sie uns per WhatsApp und wir senden Ihnen die Zahlungsdaten. Senden Sie nach der Zahlung Beleg und Geräte-ID im selben Chat, dann senden wir Ihre Aktivierung.'],
+ 'es': ['¿Puedo pagar en libras egipcias?', 'libra egipcia egp egipto vodafone cash instapay billetera',
+        'Sí 🇪🇬 Si estás en Egipto puedes pagar fácil en libras egipcias con Vodafone Cash o InstaPay. El precio en libras está en la página «Compra y activación»; escríbenos por WhatsApp y te enviamos los datos de pago.',
+        'Sí 🇪🇬 Si estás en Egipto puedes pagar fácil en libras egipcias con Vodafone Cash o InstaPay. El precio en libras está en la página «Compra y activación» de la app. Escríbenos por WhatsApp y te enviamos los datos de pago. Después de pagar, envía el comprobante y el ID del dispositivo en el mismo chat y te enviamos la activación.'],
+}
+
 # extra everyday words people type in the app (Egyptian and Gulf Arabic, plain English), added to the search keywords only
 EXTRA_KW = {
  'ar': {'guarantee': 'رسمي رسميين معتمد معتمدين مضمون ضمان هنجح انجح',
@@ -79,12 +104,14 @@ def build():
         for k, (a, cat, rel) in meta.items():
             data['cats'][k] = cat
             data['rel'][k] = [r for r in rel if r in meta]
-        data['cats']['buy'] = 'buy'; data['rel']['buy'] = ['activate', 'devices', 'refund']
+        data['cats']['buy'] = 'buy'; data['rel']['buy'] = ['pay_eg', 'activate', 'refund']
+        data['cats']['pay_eg'] = 'buy'; data['rel']['pay_eg'] = ['buy', 'activate', 'howlong']
         for l in LANGS:
             items = {k: list(kb['t'][l][k]) for k in meta if k in kb['t'].get(l, {})}
             for k, extra in EXTRA_KW.get(l, {}).items():
                 if k in items: items[k][1] += ' ' + extra
             items['buy'] = BUY[l]
+            items['pay_eg'] = PAY_EG[l]
             for i, st in enumerate((guides.get(app) or {}).get(l) or []):
                 body = ' '.join([x for x in [st.get('d')] + (st.get('pts') or []) if x])
                 gid = 'g%d' % i

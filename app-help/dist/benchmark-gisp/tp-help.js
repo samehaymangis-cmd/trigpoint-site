@@ -2,7 +2,7 @@
    Needs, loaded before it: minisearch.min.js (MIT, see minisearch-LICENSE.txt) and tp-help-data.js (built by app-help/build.py).
    Use:  TPHelp.open({ lang:'ar', version:'1.0.0', platform:'android', deviceId:'ABCD-1234', whatsapp:'+20 111 903 4758',
                        email:'info@trigpointstudio.com', onBuy: () => go('buy'), openUrl: url => ..., hideBuy: false })
-   hideBuy: true for a store build that may not point to outside payment (Google Play): the buying answer is left out.
+   hideBuy: true for a store build that may not point to outside payment (Google Play): the buying and Egypt-payment answers are left out.
    Every option is optional. Answers come only from the written questions and answers in tp-help-data.js: nothing is made up,
    and nothing leaves the device except what the user chooses to send (a WhatsApp/e-mail message, or the rating form). */
 (function () {
@@ -96,12 +96,12 @@ function processTerm(term) { const t = normAr(term.toLowerCase()); if (t.length 
 const langOf = (l) => (D.t[l] ? l : 'en');
 const IDX = {};
 function index(l) {
-  if (IDX[l]) return IDX[l];
+  const key = l + (O.hideBuy ? ':play' : ''); if (IDX[key]) return IDX[key];
   if (typeof MiniSearch === 'undefined') return null;
   const ms = new MiniSearch({ fields: ['q', 'k', 's'], storeFields: ['id'], processTerm,
     searchOptions: { boost: { q: 3, k: 2, s: .6 }, fuzzy: .2, prefix: true, combineWith: 'OR' } });
-  ms.addAll(Object.entries(D.t[l]).filter(([id]) => !(O.hideBuy && id === 'buy')).map(([id, v]) => ({ id, q: v[0], k: v[1], s: v[2] })));
-  return (IDX[l] = ms);
+  ms.addAll(Object.entries(D.t[l]).filter(([id]) => !(O.hideBuy && (id === 'buy' || id === 'pay_eg'))).map(([id, v]) => ({ id, q: v[0], k: v[1], s: v[2] })));
+  return (IDX[key] = ms);
 }
 function search(text, l) {
   const ms = index(l); if (!ms) return [];
@@ -183,7 +183,7 @@ function ask(text) {
 function answer(id) {
   const l = langOf(L), e = entry(id, l); if (!e) return;
   asked++;
-  const rel = (D.rel[id] || []).filter(r => D.t[l][r]).slice(0, 3).map(r => ({ a: 'q', v: r, t: entry(r, l).q }));
+  const rel = (D.rel[id] || []).filter(r => D.t[l][r] && !(O.hideBuy && (r === 'buy' || r === 'pay_eg'))).slice(0, 3).map(r => ({ a: 'q', v: r, t: entry(r, l).q }));
   const extra = [];
   if (id === 'buy' && typeof O.onBuy === 'function') extra.push({ a: 'buy', t: T('buyBtn'), go: 1 });
   if (asked === 3 && !S.rated) extra.push({ a: 'rate', t: '⭐ ' + T('askRate') });
