@@ -1,0 +1,17 @@
+# Trigpoint Studio WhatsApp bot (Cloudflare Workers, free plan). Not deployed yet.
+# Deploy:  cd whatsapp-bot && npx wrangler deploy
+# Then set the secrets once (each asks for the value):
+#   npx wrangler secret put WA_TOKEN         permanent access token of the Meta system user
+#   npx wrangler secret put WA_APP_SECRET    the Meta app's App Secret (checks that messages really come from Meta)
+#   npx wrangler secret put WA_VERIFY_TOKEN  any long random word you choose; the same word goes in Meta's webhook settings
+#   npx wrangler secret put WA_PHONE_ID      Phone number ID of the bot's number (from WhatsApp > API Setup)
+#   npx wrangler secret put EG_VODAFONE      the Vodafone Cash number, sent only to someone who taps «أنا من مصر»
+name = "trigpoint-whatsapp-bot"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+GRAPH_VERSION = "v25.0"
+# the support team's own WhatsApp number (people the bot hands over go here)
+HUMAN_WA = "+20 111 903 4758"
