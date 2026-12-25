@@ -143,9 +143,20 @@ def render(pages, slug, lang):
     <aside class="lp-side">{side}</aside></div>
   </main>
   <footer class="site-footer"><div class="shell footer-main"><a class="brand brand-footer" href="{home}"><span>Trigpoint Studio</span></a><div class="footer-nav"><a href="{hub}">{u['hub']}</a><a href="{tools}">{u['tools']}</a><a href="{home}#apps">{u['apps']}</a><a href="mailto:info@trigpointstudio.com">{u['support']}</a><a href="{home}about">{esc(nl['about'])}</a><a href="{'/pricing' if lang == 'ar' else f'/{lang}/pricing'}">{PRICING_LABEL.get(lang, 'Pricing')}</a><a href="{'/legal' if lang == 'ar' else f'/{lang}/legal'}">{LEGAL_LABEL.get(lang, 'Privacy · Terms · Refunds')}</a></div><div class="footer-social"><a href="https://www.youtube.com/@trigpointstudio" target="_blank" rel="noopener">YouTube ↗</a><a href="https://www.facebook.com/trigpointstudio" target="_blank" rel="noopener">Facebook ↗</a><a href="https://www.linkedin.com/company/trigpointstudio/" target="_blank" rel="noopener">LinkedIn ↗</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> Trigpoint Studio</span></div></footer>
+  {assistant_tags()}
 </body>
 </html>
 '''
+
+
+def _v(name):
+    return hashlib.sha1((ROOT / name).read_bytes()).hexdigest()[:8]
+
+
+def assistant_tags():
+    """The site assistant on every guide: a light chat bubble (asst.js); the assistant itself loads when tapped."""
+    late = ''.join(f'<script type="text/x-late" data-src="/{n}?v={_v(n)}"></script>' for n in ('minisearch.min.js', 'kb.js', 'guides.js', 'assistant.js'))
+    return f'<script defer src="/asst.js?v={_v("asst.js")}"></script>' + late
 
 TEAM = {'ar': 'كتابة ومراجعة فريق Trigpoint Studio', 'en': 'Written and reviewed by the Trigpoint Studio team', 'ur': 'تحریر و نظرِ ثانی: Trigpoint Studio ٹیم', 'tr': 'Hazırlayan ve kontrol eden: Trigpoint Studio ekibi', 'fr': 'Rédigé et vérifié par l’équipe Trigpoint Studio', 'de': 'Verfasst und geprüft vom Team von Trigpoint Studio', 'es': 'Redactado y revisado por el equipo de Trigpoint Studio'}
 

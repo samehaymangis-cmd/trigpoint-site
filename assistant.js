@@ -3,6 +3,9 @@
    Memory: this visitor's browser only (localStorage), until they choose to send it. */
 (function(){
 'use strict';
+/* screen-reader labels come from urllang.js (tpL); pages without it (about, pricing, legal, guides) use these */
+const CLOSE={ar:'إغلاق',en:'Close',ur:'بند کریں',tr:'Kapat',fr:'Fermer',de:'Schließen',es:'Cerrar'};
+const tpL=(k,v)=>typeof window.tpL==='function'?window.tpL(k,v):k==='send'?T('send'):k==='close'?(CLOSE[uiLang()]||CLOSE.en):k;
 const KEY='tp-assistant-v1', OWNER_WA=(typeof WHATSAPP!=='undefined'?WHATSAPP:'201119034758'), OWNER_MAIL=(typeof EMAIL!=='undefined'?EMAIL:'info@trigpointstudio.com');
 const LANGS7=['ar','en','ur','tr','fr','de','es'];
 const APP_IDS=['waypoint107','benchmark-gisp','baseline-pmp'];
@@ -53,7 +56,8 @@ function toneOf(t,l){const x=' '+t.toLowerCase()+' ';
 let S={hist:[],lvl:'auto',profile:{},asked:[],missed:[],interest:{},dialect:'',lang:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 function save(){try{S.hist=S.hist.slice(-80);localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
-const siteLang=()=>(typeof currentLang!=='undefined'&&LANGS7.includes(currentLang))?currentLang:'en';
+/* the site's chosen language (site.js); on pages without site.js (about, pricing, legal, guides) the page's own language */
+const siteLang=()=>{if(typeof currentLang!=='undefined'&&LANGS7.includes(currentLang))return currentLang;const h=document.documentElement,l=(h.getAttribute('data-url-lang')||h.lang||'').slice(0,2).toLowerCase();return LANGS7.includes(l)?l:'en'};
 const FLOW_AR={"eg": {"pickBody": "اختار التطبيقات اللي عايزها (اضغط على كل تطبيق)، وبعدين «تم»:", "dev": "هتستخدمه على أي جهاز؟", "note": "لو عندك ملاحظة اكتبها، أو اضغط «تخطي»:", "done": "✅ تمام، طلبك اتسجل ووصل لصاحب التطبيق، وهيكلمك هنا قريب بطرق الدفع. شكراً لثقتك 🌷", "humanOn": "تمام 🌷 صاحب التطبيق هيرد عليك هنا بنفسه في أقرب وقت.", "nameQ": "أسجل الطلب باسم «{n}»؟", "pick": "اختار التطبيقات اللي تهمك:"}, "sa": {"pickBody": "اختر التطبيقات اللي تبغاها (اضغط على كل تطبيق)، وبعدها «تم»:", "dev": "على أي جهاز بتستخدمه؟", "note": "إذا عندك ملاحظة اكتبها، أو اضغط «تخطي»:", "done": "✅ أبشر، تم تسجيل طلبك وتحويله لصاحب التطبيق، وبيتواصل معك هنا قريب بطرق الدفع. شاكرين ثقتك 🌟", "humanOn": "أبشر 🌟 صاحب التطبيق بيرد عليك هنا بنفسه بأقرب وقت.", "nameQ": "أسجل الطلب باسم «{n}»؟", "pick": "اختر التطبيقات اللي تبغاها:"}, "msa": {"pickBody": "اختر التطبيقات التي تريدها (اضغط على كل تطبيق)، ثم «تم»:", "dev": "على أي جهاز ستستخدمه؟", "note": "إن كانت لديك ملاحظة فاكتبها، أو اضغط «تخطي»:", "done": "✅ تم تسجيل طلبك وتحويله إلى صاحب التطبيق، وسيتواصل معك هنا قريباً بطرق الدفع المتاحة. شكراً لثقتك 🌷", "humanOn": "حسناً 🌷 سيرد عليك صاحب التطبيق هنا بنفسه في أقرب وقت.", "nameQ": "هل أسجل الطلب باسم «{n}»؟", "pick": "اختر التطبيقات التي تهمك:"}};
 const T=(k,l)=>{const L=l||uiLang();if(L==='ar'&&['pick','dev','note','done'].includes(k)){const v=FLOW_AR[S.dialect||'msa'];if(v&&v[k])return v[k]}const u=U[L]||U.en;return u[k]??U.en[k]??k};
 const uiLang=()=>S.lang||siteLang();
@@ -107,7 +111,7 @@ let root,log,input,browseEl;
 function build(){
  if(document.getElementById('tp-assist'))return;
  document.getElementById('tp-fab')?.remove();
- const fab=document.createElement('button');fab.id='tp-fab';fab.type='button';fab.className='tp-fab';fab.setAttribute('aria-label',T('open'));fab.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 12.9 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.3" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="12" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="15.7" cy="10.7" r="1.3" fill="#d7f16f"/></svg><span class="tp-fab-dot"></span>';
+ const fab=document.createElement('button');fab.id='tp-fab';fab.type='button';fab.className='tp-fab';fab.setAttribute('aria-label',T('open'));fab.title=T('open');fab.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 3c5 0 9 3.4 9 7.6 0 4.2-4 7.6-9 7.6-1 0-2-.1-2.9-.4L4.5 20l1.2-3.6C4 15 3 12.9 3 10.6 3 6.4 7 3 12 3z"/><circle cx="8.3" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="12" cy="10.7" r="1.3" fill="#d7f16f"/><circle cx="15.7" cy="10.7" r="1.3" fill="#d7f16f"/></svg><span class="tp-fab-dot"></span>';
  fab.addEventListener('click',()=>toggle(true));document.body.appendChild(fab);
  root=document.createElement('section');root.id='tp-assist';root.className='tp-assist';root.setAttribute('aria-hidden','true');
  root.innerHTML=`<header class="tp-head"><div class="tp-avatar"><svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4 28 26H4z" fill="none" stroke="#d7f16f" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="18" r="2.6" fill="#d7f16f"/></svg></div><div class="tp-ht"><b data-t="title"></b><small data-t="sub"></small></div><button type="button" class="tp-x" data-act="close" aria-label="${tpL('close')}">×</button></header>
@@ -122,7 +126,7 @@ function build(){
  refreshUI();
  if(S.hist.length)S.hist.forEach(m=>render(m,false));
 }
-function refreshUI(){if(!root)return;root.querySelectorAll('[data-t]').forEach(el=>el.textContent=T(el.dataset.t));root.querySelector('[data-t-title]').title=T('clear');input.placeholder=T('ph');const o=root.querySelectorAll('#tp-lvl option');o[0].textContent=T('auto');o[1].textContent=T('simple');o[2].textContent=T('pro');root.dir=['ar','ur'].includes(uiLang())?'rtl':'ltr';if(!browseEl.hidden)renderBrowse();document.getElementById('tp-fab')?.setAttribute('aria-label',T('open'))}
+function refreshUI(){if(!root)return;{const f=document.getElementById('tp-fab');if(f){f.setAttribute('aria-label',T('open'));f.title=T('open')}}root.querySelectorAll('[data-t]').forEach(el=>el.textContent=T(el.dataset.t));root.querySelector('[data-t-title]').title=T('clear');input.placeholder=T('ph');const o=root.querySelectorAll('#tp-lvl option');o[0].textContent=T('auto');o[1].textContent=T('simple');o[2].textContent=T('pro');root.dir=['ar','ur'].includes(uiLang())?'rtl':'ltr';if(!browseEl.hidden)renderBrowse();document.getElementById('tp-fab')?.setAttribute('aria-label',T('open'))}
 function toggle(open){root.classList.toggle('open',open);root.setAttribute('aria-hidden',String(!open));document.getElementById('tp-fab').classList.toggle('hide',open);if(open){if(!S.hist.length)greet();setTimeout(()=>input.focus(),60);log.scrollTop=log.scrollHeight}}
 function voice(){return S.dialect||'msa'}
 function greet(){const l=siteLang();let text;
@@ -135,7 +139,7 @@ function bot(text,o={}){const m={r:'b',t:text,o,ts:Date.now()};S.hist.push(m);sa
 function user(text){const m={r:'u',t:text,ts:Date.now()};S.hist.push(m);save();render(m,true)}
 function md(t){return esc(t).replace(/\n/g,'<br>').replace(/(https?:\/\/[^\s<]+|uas\.gaca\.gov\.sa)/g,u=>`<a href="${u.startsWith('http')?u:'https://'+u}" target="_blank" rel="noopener">${u}</a>`)}
 function render(m,anim){const d=document.createElement('div');d.className='tp-msg '+(m.r==='u'?'me':'bot')+(anim?' in':'');let h=`<div class="tp-bubble">${md(m.t)}</div>`;const o=m.o||{};
- if(o.img)h+=`<img class="tp-img" src="${(document.body.dataset.page==='product'?'../':'')+o.img}" alt="" loading="lazy">`;
+ if(o.img)h+=`<img class="tp-img" src="${(/^(https?:|\/)/.test(o.img)?'':'/')+o.img}" alt="" loading="lazy">`;
  if(o.html)h+=o.html;
  if(o.chips&&o.chips.length)h+=`<div class="tp-chips">${o.chips.map(c=>`<button type="button" class="tp-chip${c.act?' act':''}" ${c.q?`data-q="${esc(c.q)}"`:''} ${c.act?`data-act="${c.act}"`:''} ${c.v?`data-v="${esc(c.v)}"`:''}>${esc(c.t)}</button>`).join('')}</div>`;
  d.innerHTML=h;log.appendChild(d);log.scrollTop=log.scrollHeight}
