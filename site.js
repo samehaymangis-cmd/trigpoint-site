@@ -32,7 +32,7 @@ function bestPlatform(){const ua=navigator.userAgent||'';if(/Android/i.test(ua))
 function fileName(app,platform){const stems={'waypoint107':['Waypoint107-2.9.1.apk','Waypoint107-Setup-2.9.1.exe'],'benchmark-gisp':['BenchmarkGISP-1.9.16.apk','BenchmarkGISP-Setup-1.9.16.exe'],'baseline-pmp':['Baseline-PMP-2.7.4.apk','Baseline-PMP-Setup-2.7.4.exe']};return stems[app.id][platform==='android'?0:1]}
 /* App pictures are served as WebP (stamp.py makes a .webp next to every .jpg in these folders). */
 function assetUrl(path){if(/^assets\/(?:drone|gisp|pmp)\/[^?#]+\.jpe?g$/i.test(path))path=path.replace(/\.jpe?g$/i,'.webp');return document.body.dataset.page==='product'?'../'+path:path}
-function locImg(p,l){l=l||currentLang;return['ar','ur'].includes(l)?p:p.replace(/\/ar-(\d|home)/,'/en-$1').replace(/-ar\.(jpe?g|webp)$/,'-en.$1')}
+function locImg(p,l){l=l||currentLang;if(l==='ar')return p;if(l==='ur'&&p.startsWith('assets/drone/img/'))return p.replace(/\/ar-(\d)/,'/ur-$1');return p.replace(/\/ar-(\d|home)/,'/en-$1').replace(/-ar\.(jpe?g|webp)$/,'-en.$1')}
 function vidPoster(app,l){if(app.id==='waypoint107')return`assets/drone/vid/intro-${l}.jpg`;if(app.id==='baseline-pmp')return`assets/pmp/vid/tour-${l}.webp`;return locImg(app.image,l)}
 function vidLang(app){return app.videos[currentLang]?currentLang:(app.videos.en?'en':'ar')}
 function deviceMessage(){const platform=bestPlatform();return platform==='android'?text('deviceAndroid'):platform==='windows'?text('deviceWindows'):text('deviceOther')}

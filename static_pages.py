@@ -256,7 +256,7 @@ def pricing_page(l, pr):
                       esc(t['launch']).replace('{p}', ('%g' % code['price'])).replace('{d}', f'<span data-date="{d}">{d}</span>') +
                       f' <code>{esc(code["code"])}</code></div>')
         cards.append(
-            f'<article class="price-card" data-app="{aid}"><a class="price-shot" href="{p}products/{aid}.html" tabindex="-1" aria-hidden="true"><img src="assets/pricing/{aid}-{"ar" if l in ("ar", "ur") else "en"}.webp" width="640" height="320" alt="" loading="lazy" decoding="async"></a><h2>{esc(name)}</h2><p>{esc(blurb)}</p>'
+            f'<article class="price-card" data-app="{aid}"><a class="price-shot" href="{p}products/{aid}.html" tabindex="-1" aria-hidden="true"><img src="assets/pricing/{aid}-{l if l == "ar" or (l == "ur" and aid == "waypoint107") else "en"}.webp" width="640" height="320" alt="" loading="lazy" decoding="async"></a><h2>{esc(name)}</h2><p>{esc(blurb)}</p>'
             f'<div class="price-big"><span data-usd="{base:g}">{money(base)}</span><small>USD · {esc(t["oneTime"])}</small></div>'
             f'<div class="price-loc" data-loc="{base:g}"></div>{eg_line(aid, base)}<div class="price-lic">{esc(t["license"])}</div>{launch}'
             f'<div class="price-actions"><a class="button button-dark" href="https://wa.me/{WA}?text={H.escape(__import__("urllib.parse").parse.quote(msg))}" rel="noopener" target="_blank">{esc(t["order"])}</a>'
@@ -271,7 +271,7 @@ def pricing_page(l, pr):
         offtxt = esc(t['off']).replace('{n}', f'{off:g}')
         if n == 3:
             after = round(total * (1 - off / 100), 2)
-            bx.append(f'<div class="box box-shot"><img src="assets/hero/hero-{"ar" if l == "ar" else "en"}.webp" width="1100" height="840" alt="" loading="lazy" decoding="async"><b>{esc(t[key])}</b><div class="big"><del>{money(total)}</del>'
+            bx.append(f'<div class="box box-shot"><img src="assets/hero/hero-{l if l in ("ar", "ur") else "en"}.webp" width="1100" height="840" alt="" loading="lazy" decoding="async"><b>{esc(t[key])}</b><div class="big"><del>{money(total)}</del>'
                       f'<span data-usd="{after:g}">{money(after)}</span></div><div class="price-loc" data-loc="{after:g}"></div><p>{offtxt}</p></div>')
         else:
             bx.append(f'<div class="box"><b>{esc(t[key])}</b><div class="big">{offtxt}</div></div>')

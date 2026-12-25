@@ -49,7 +49,7 @@ FONT_PRE={'rtl':('ibm-plex-sans-arabic-arabic-400','ibm-plex-sans-arabic-arabic-
 # the first picture on each app page (the video poster), as shown by renderProduct in site.js
 def HERO_IMG(app,lg):
     if app=='waypoint107': return f"drone/vid/intro-{lg if lg in ('ar','en','ur') else 'en'}.webp"
-    if app=='benchmark-gisp': return f"gisp/{'ar' if lg in ('ar','ur') else 'en'}-home.webp"
+    if app=='benchmark-gisp': return f"gisp/{'ar' if lg=='ar' else 'en'}-home.webp"
     if app=='baseline-pmp': return f"pmp/vid/tour-{lg if lg in ('ar','en','es','fr','de','tr') else 'en'}.webp"
 HERO={'waypoint107','benchmark-gisp','baseline-pmp'}
 css_link=re.compile(r'(<link rel="stylesheet" href="[./]*styles\.css(?:\?v=[0-9a-f]+)?">)')
@@ -60,7 +60,7 @@ def preload(s):
     links=''.join(f'<link rel="preload" href="/assets/fonts/{x}.woff2" as="font" type="font/woff2" crossorigin>' for x in FONT_PRE['rtl' if lg in ('ar','ur') else 'ltr'])
     a=re.search(r'<body data-page="product" data-app="([a-z0-9-]+)"',s)
     if a and a.group(1) in HERO: links+=f'<link rel="preload" href="/assets/{HERO_IMG(a.group(1),lg)}" as="image" fetchpriority="high">'
-    elif re.search(r'<body data-page="home"',s): links+=f'<link rel="preload" href="/assets/hero/hero-{"ar" if lg=="ar" else "en"}.webp" as="image" fetchpriority="high">'
+    elif re.search(r'<body data-page="home"',s): links+=f'<link rel="preload" href="/assets/hero/hero-{lg if lg in ("ar","ur") else "en"}.webp" as="image" fetchpriority="high">'
     return css_link.sub(lambda m:links+m.group(1),s,count=1)
 import schema_ld
 # titles: drop the " | Trigpoint Studio" ending when the title is already long, so search results show the words that matter
