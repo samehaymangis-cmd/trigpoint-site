@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- Local try-out only (not linked from the site): open app-help/demo.html?app=baseline-pmp&lang=ar after running build.py -->
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trigpoint in-app help — demo</title>
+<style>body{font:16px system-ui,Tahoma,sans-serif;padding:24px}button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#0b6e7f;color:#fff}</style></head>
+<body><p>Demo of the in-app help assistant. <b id="which"></b></p><button id="go">اسأل المساعد</button>
+<script>
+const p = new URLSearchParams(location.search), app = p.get('app') || 'baseline-pmp', lang = p.get('lang') || 'ar';
+document.getElementById('which').textContent = app + ' / ' + lang;
+const load = (src) => new Promise(r => { const s = document.createElement('script'); s.src = src; s.onload = r; document.body.appendChild(s); });
+(async () => { for (const f of ['minisearch.min.js', 'tp-help-data.js', 'tp-help.js']) await load('dist/' + app + '/' + f);
+  document.getElementById('go').onclick = () => TPHelp.open({ lang, version: '1.0.0', platform: 'web', deviceId: 'DEMO-0000', whatsapp: '+20 111 903 4758',
+    email: 'info@trigpointstudio.com', endpoint: false, onBuy: () => alert('opens the purchase page') });
+})();
+</script></body></html>
