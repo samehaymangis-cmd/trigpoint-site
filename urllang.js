@@ -96,6 +96,7 @@ function loadLate(then){
 }
 const openAssistant=b=>()=>{if(window.TPAssistant)TPAssistant.open();else if(b&&b.isConnected)b.click()};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open-assistant]');
+ if(b)try{localStorage.setItem('tp-hint-off','1')}catch{}
  if(b&&!window.TPAssistant&&!(late&&late.done)){e.preventDefault();e.stopImmediatePropagation();b.setAttribute('aria-busy','true');loadLate(openAssistant(b))}},true);
 const FAB={ar:'افتح المساعد',en:'Open assistant',ur:'اسسٹنٹ کھولیں',tr:'Asistanı aç',fr:'Ouvrir l’assistant',de:'Assistent öffnen',es:'Abrir asistente'};
 function stubFab(){
