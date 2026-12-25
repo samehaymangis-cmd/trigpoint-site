@@ -156,6 +156,7 @@ def make_lang(src, rel, r, lang):
     s = re.sub(r'(<meta property="og:locale" content=")[^"]*(")', lambda m: m.group(1) + OG_LOCALE[lang] + m.group(2), s)
     s = en_links(s, rel, had_base, lang)
     s = s.replace('href="/learn/ar/', f'href="/learn/{lang}/')
+    s = s.replace('assets/hero/hero-ar.webp', 'assets/hero/hero-en.webp').replace('assets/og-home-ar.jpg', 'assets/og-home.jpg')  # Arabic-only pictures
     if lang in PACKS and (root / 'i18n' / f'{lang}.js').exists():
         s = add_pack(s, lang)
     note = '<!-- Made by stamp.py from the Arabic page; edit that page, not this one. -->\n'

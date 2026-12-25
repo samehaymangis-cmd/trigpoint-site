@@ -76,3 +76,4 @@
 [dir=rtl] .lc input,[dir=rtl] .lc textarea{text-align:left}
 [lang=ur] body,[lang=ur] .lp-body{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","IBM Plex Sans Arabic",Tahoma,sans-serif;line-height:2.1}
 @media(max-width:900px){.lp-wrap{grid-template-columns:1fr}.lp-side{position:static}.lp-top .main-nav{display:none}.lp-cta{grid-template-columns:1fr}}
+.lp-fig{margin:0 0 22px;max-width:360px;border-radius:16px;overflow:hidden;box-shadow:0 10px 28px #13302214}.lp-fig img{display:block;width:100%;height:auto}

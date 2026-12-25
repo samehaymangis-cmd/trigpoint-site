@@ -47,7 +47,11 @@ pat=re.compile(r'((?:src|href)=")((?:assets/vendor/|i18n/)?[\w.\-]+\.(?:js|css))
 # Preload the two font files each page needs first, so text does not jump when the fonts arrive.
 FONT_PRE={'rtl':('ibm-plex-sans-arabic-arabic-400','ibm-plex-sans-arabic-arabic-700'),'ltr':('dm-sans-latin','manrope-latin')}
 # the first picture on each app page (the video poster), as shown by renderProduct in site.js
-HERO={'waypoint107':'drone/vid/intro-ar.webp','benchmark-gisp':'gisp/ar-home.webp','baseline-pmp':'pmp/img/home-ar.webp'}
+def HERO_IMG(app,lg):
+    if app=='waypoint107': return f"drone/vid/intro-{lg if lg in ('ar','en','ur') else 'en'}.webp"
+    if app=='benchmark-gisp': return f"gisp/{'ar' if lg in ('ar','ur') else 'en'}-home.webp"
+    if app=='baseline-pmp': return f"pmp/vid/tour-{lg if lg in ('ar','en','es','fr','de','tr') else 'en'}.webp"
+HERO={'waypoint107','benchmark-gisp','baseline-pmp'}
 css_link=re.compile(r'(<link rel="stylesheet" href="[./]*styles\.css(?:\?v=[0-9a-f]+)?">)')
 def preload(s):
     s=re.sub(r'<link rel="preload" href="/assets/fonts/[\w.-]+" as="font" type="font/woff2" crossorigin>|<link rel="preload" href="/assets/[\w./-]+" as="image" fetchpriority="high">','',s)
@@ -55,7 +59,8 @@ def preload(s):
     m=re.search(r'<html lang="([a-z]+)"',s);lg=m.group(1) if m else 'ar'
     links=''.join(f'<link rel="preload" href="/assets/fonts/{x}.woff2" as="font" type="font/woff2" crossorigin>' for x in FONT_PRE['rtl' if lg in ('ar','ur') else 'ltr'])
     a=re.search(r'<body data-page="product" data-app="([a-z0-9-]+)"',s)
-    if a and a.group(1) in HERO: links+=f'<link rel="preload" href="/assets/{HERO[a.group(1)]}" as="image" fetchpriority="high">'
+    if a and a.group(1) in HERO: links+=f'<link rel="preload" href="/assets/{HERO_IMG(a.group(1),lg)}" as="image" fetchpriority="high">'
+    elif re.search(r'<body data-page="home"',s): links+=f'<link rel="preload" href="/assets/hero/hero-{"ar" if lg=="ar" else "en"}.webp" as="image" fetchpriority="high">'
     return css_link.sub(lambda m:links+m.group(1),s,count=1)
 import schema_ld
 # titles: drop the " | Trigpoint Studio" ending when the title is already long, so search results show the words that matter

@@ -62,6 +62,14 @@ def faq_html(faq, lang):
 def strip_tags(s):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
 
+FACTS_FIG = {('drone-rules-saudi-arabia', 'ar'): ('sa', 'رخصة الدرون في السعودية: الجهة واللائحة وعدد الأسئلة والوقت ونسبة النجاح'),
+             ('drone-rules-uae', 'ar'): ('ae', 'رخصة الدرون في الإمارات: الجهة ولغة الأسئلة'),
+             ('drone-rules-egypt', 'ar'): ('eg', 'خطوات تصريح الدرون في مصر'),
+             ('drone-rules-qatar', 'ar'): ('qa', 'رخصة الدرون في قطر: الجهة ولغة الأسئلة'),
+             ('drone-rules-kuwait', 'ar'): ('kw', 'قوانين الدرون في الكويت'),
+             ('drone-rules-bahrain', 'ar'): ('bh', 'قوانين الدرون في البحرين'),
+             ('drone-rules-usa', 'en'): ('us', 'FAA Part 107 knowledge test: authority, rule, questions, time and passing score')}
+
 def render(pages, slug, lang):
     p = pages[slug][lang]; u = UI[lang]
     langs = [l for l in LANG_NAMES if l in pages[slug]]
@@ -95,6 +103,9 @@ def render(pages, slug, lang):
         srcs = f'<section><h2>{u["sources"]}</h2><ol class="lp-src">' + ''.join(
             f'<li><a href="{h}" rel="noopener" target="_blank">{n}</a></li>' for n, h in p['sources']) + '</ol></section>'
     body = p['body']
+    fig = FACTS_FIG.get((slug, lang))
+    if fig:  # campaign picture of the country's exam facts, in the page's own language
+        body = f'<figure class="lp-fig"><img src="/assets/learn/drone-{fig[0]}-facts.webp" width="720" height="900" alt="{esc(fig[1])}" loading="lazy" decoding="async"></figure>' + body
     body = body.replace('{{CTA}}', cta(p['app'], lang) if p.get('app') else '')
     for k, v in p.get('quizzes', {}).items():
         body = body.replace('{{QUIZ:' + k + '}}', quiz(v, lang, p.get('pass', 0.7)))
