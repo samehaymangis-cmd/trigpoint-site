@@ -9,13 +9,13 @@
 'use strict';
 const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
 const T = {
-  ar: { h: 'لديك سؤال؟', p: 'يجيب المساعد فوراً عن أسئلة التفعيل والشراء ونقل الترخيص واستخدام التطبيق، حتى دون إنترنت.', ask: '💬 اسأل المساعد', rate: '⭐ قيّم التطبيق' },
-  en: { h: 'Got a question?', p: 'The assistant answers questions about activation, buying, moving your license and using the app instantly, even offline.', ask: '💬 Ask the assistant', rate: '⭐ Rate the app' },
-  ur: { h: 'کوئی سوال ہے؟', p: 'اسسٹنٹ ایکٹیویشن، خریداری، لائسنس منتقلی اور ایپ کے استعمال کے سوالوں کا فوری جواب دیتا ہے، انٹرنیٹ کے بغیر بھی۔', ask: '💬 اسسٹنٹ سے پوچھیں', rate: '⭐ ایپ کو ریٹ کریں' },
-  tr: { h: 'Bir sorunuz mu var?', p: 'Asistan etkinleştirme, satın alma, lisans taşıma ve uygulama kullanımı sorularını anında yanıtlar, internetsiz bile.', ask: '💬 Asistana sor', rate: '⭐ Uygulamayı değerlendir' },
-  fr: { h: 'Une question ?', p: 'L’assistant répond tout de suite sur l’activation, l’achat, le transfert de licence et l’utilisation de l’appli, même hors ligne.', ask: '💬 Demander à l’assistant', rate: '⭐ Noter l’appli' },
-  de: { h: 'Eine Frage?', p: 'Der Assistent beantwortet Fragen zu Aktivierung, Kauf, Lizenzumzug und Nutzung der App sofort, auch offline.', ask: '💬 Assistent fragen', rate: '⭐ App bewerten' },
-  es: { h: '¿Tienes una pregunta?', p: 'El asistente responde al instante sobre activación, compra, traslado de licencia y uso de la app, incluso sin internet.', ask: '💬 Preguntar al asistente', rate: '⭐ Valorar la app' }
+  ar: { h: 'لديك سؤال؟', p: 'يجيب المساعد فوراً عن أسئلة التفعيل والشراء ونقل الترخيص واستخدام التطبيق، حتى دون إنترنت.', pp: 'يجيب المساعد فوراً عن أسئلة التفعيل ونقل الترخيص واستخدام التطبيق، حتى دون إنترنت.', ask: '💬 اسأل المساعد', rate: '⭐ قيّم التطبيق' },
+  en: { h: 'Got a question?', p: 'The assistant answers questions about activation, buying, moving your license and using the app instantly, even offline.', pp: 'The assistant instantly answers questions about activation, moving your license and using the app, even offline.', ask: '💬 Ask the assistant', rate: '⭐ Rate the app' },
+  ur: { h: 'کوئی سوال ہے؟', p: 'اسسٹنٹ ایکٹیویشن، خریداری، لائسنس منتقلی اور ایپ کے استعمال کے سوالوں کا فوری جواب دیتا ہے، انٹرنیٹ کے بغیر بھی۔', pp: 'اسسٹنٹ ایکٹیویشن، لائسنس منتقلی اور ایپ کے استعمال کے سوالوں کا فوری جواب دیتا ہے، انٹرنیٹ کے بغیر بھی۔', ask: '💬 اسسٹنٹ سے پوچھیں', rate: '⭐ ایپ کو ریٹ کریں' },
+  tr: { h: 'Bir sorunuz mu var?', p: 'Asistan etkinleştirme, satın alma, lisans taşıma ve uygulama kullanımı sorularını anında yanıtlar, internetsiz bile.', pp: 'Asistan etkinleştirme, lisans taşıma ve uygulama kullanımıyla ilgili soruları çevrimdışı bile anında yanıtlar.', ask: '💬 Asistana sor', rate: '⭐ Uygulamayı değerlendir' },
+  fr: { h: 'Une question ?', p: 'L’assistant répond tout de suite sur l’activation, l’achat, le transfert de licence et l’utilisation de l’appli, même hors ligne.', pp: 'L’assistant répond tout de suite aux questions sur l’activation, le transfert de licence et l’utilisation de l’appli, même hors ligne.', ask: '💬 Demander à l’assistant', rate: '⭐ Noter l’appli' },
+  de: { h: 'Eine Frage?', p: 'Der Assistent beantwortet Fragen zu Aktivierung, Kauf, Lizenzumzug und Nutzung der App sofort, auch offline.', pp: 'Der Assistent beantwortet sofort Fragen zu Aktivierung, Lizenzumzug und Nutzung der App, auch offline.', ask: '💬 Assistent fragen', rate: '⭐ App bewerten' },
+  es: { h: '¿Tienes una pregunta?', p: 'El asistente responde al instante sobre activación, compra, traslado de licencia y uso de la app, incluso sin internet.', pp: 'El asistente responde al instante preguntas sobre la activación, el traslado de la licencia y el uso de la app, incluso sin conexión.', ask: '💬 Preguntar al asistente', rate: '⭐ Valorar la app' }
 };
 const lang = () => String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
 const tx = (k) => (T[lang()] || T.en)[k];
@@ -56,7 +56,7 @@ function place() {
   const head = main.querySelector('.page-head');
   const box = document.createElement('div');
   box.className = 'panel stack tph-entry';
-  box.innerHTML = `<h2 style="margin:0">${tx('h')}</h2><p class="small muted" style="margin:0">${tx('p')}</p>
+  box.innerHTML = `<h2 style="margin:0">${tx('h')}</h2><p class="small muted" style="margin:0">${tx(play() ? 'pp' : 'p')}</p>
     <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn primary" data-tph="ask">${tx('ask')}</button><button type="button" class="btn" data-tph="rate">${tx('rate')}</button></div>`;
   box.style.marginBottom = '14px';
   box.addEventListener('click', (e) => { const b = e.target.closest('[data-tph]'); if (b) go(b.dataset.tph); });

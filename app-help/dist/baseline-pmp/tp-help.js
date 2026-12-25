@@ -107,7 +107,10 @@ function search(text, l) {
   const ms = index(l); if (!ms) return [];
   return ms.search(text, { boostDocument: (id) => (D.cats[id] === 'guide' ? .85 : 1) });
 }
-const entry = (id, l) => { const v = (D.t[l] || {})[id] || D.t.en[id]; return v && { id, q: v[0], s: v[2], p: v[3] }; };
+/* in a Google Play build (hideBuy) some answers have a version with no word about paying or ordering */
+const entry = (id, l) => { const v = (D.t[l] || {})[id] || D.t.en[id]; if (!v) return v;
+  const pl = O.hideBuy && D.play && ((D.play[l] || {})[id] || (!D.t[l] && (D.play.en || {})[id]));
+  return { id, q: v[0], s: pl ? pl[0] : v[2], p: pl ? pl[1] : v[3] }; };
 
 /* ---------- styles (scoped, injected once) ---------- */
 const CSS = `.tph{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,30,.45);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}

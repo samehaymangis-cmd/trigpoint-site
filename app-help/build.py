@@ -103,7 +103,7 @@ def build():
     for app, name in APPS.items():
         meta = {k: v for k, v in kb['meta'].items()
                 if v[0] in ('all', app) and (v[1] not in DROP_CATS or k in KEEP)}
-        data = {'app': app, 'name': name, 'built': None, 'cats': {}, 't': {}, 'rel': {}}
+        data = {'app': app, 'name': name, 'built': None, 'cats': {}, 't': {}, 'rel': {}, 'play': {}}
         for k, (a, cat, rel) in meta.items():
             data['cats'][k] = cat
             data['rel'][k] = [r for r in rel if r in meta]
@@ -123,6 +123,8 @@ def build():
                               body + ('\n• ' + st['tip'] if st.get('tip') else '')]
                 data['cats'][gid] = 'guide'; data['rel'].setdefault(gid, [])
             app_facts.apply(app, name, items, l)
+            data['play'][l] = app_facts.apply13(app, name, items, l)   # Google Play build answers
+            app_facts.apply_live(app, name, items, l, data['play'][l])
             data['t'][l] = items
         # the "which app" topic and anything still naming a discount must not slip through
         shown = {l: {k: [v[0], v[2], v[3]] for k, v in data['t'][l].items() if k != 'pay_eg'} for l in data['t']}   # pay_eg names the wallets on purpose   # keywords (v[1]) are search-only

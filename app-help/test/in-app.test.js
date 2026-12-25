@@ -1,4 +1,3 @@
-/* Runs a real app build (its www folder, with tp-help added) and checks the support-page box:  node test/in-app.test.js <www folder> <name> */
 const { JSDOM, ResourceLoader } = require('jsdom'); const fs=require('fs'),path=require('path');
 const root=process.argv[2], app=process.argv[3];
 class L extends ResourceLoader{fetch(url){const u=new URL(url);if(u.hostname!=='localhost')return null;const f=path.join(root,decodeURIComponent(u.pathname));return Promise.resolve(fs.existsSync(f)&&fs.statSync(f).isFile()?fs.readFileSync(f):Buffer.from(''))}}

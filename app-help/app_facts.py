@@ -216,3 +216,253 @@ def apply(app, name, items, lang):
     for a, b in SITE_WORDS.get(lang, []):
         for v in items.values():
             v[2], v[3] = v[2].replace(a, b), v[3].replace(a, b)
+
+
+# ---------------------------------------------------------------------------------------------------
+# 1.3 (25 Dec 2026, evening): fixes sent from the Baseline PMP chat (Assistant-edits-for-Baseline_AR.txt)
+# and the Benchmark GISP chat (two exact button names). Owner's word in the GISP chat: keep the Egypt payment
+# and online activation answers as they are there.
+
+PMP_PAGE = {   # «الشراء والتفعيل» is not a page in Baseline 1.0.0: the menu calls it this
+ 'ar': ('«الشراء والتفعيل»', '«الدعم والشراء»'), 'en': ('«Purchase & activation»', '«Support & purchase»'),
+ 'fr': ('« Achat et activation »', '« Support et achat »'), 'es': ('«Compra y activación»', '«Soporte y compra»'),
+ 'tr': ('«Satın alma ve etkinleştirme»', '«Destek ve satın alma»'), 'de': ('«Kauf und Aktivierung»', '«Support & Kauf»')}
+PMP_PAGE_PLAY = {'ar': '«الدعم والتفعيل»', 'en': '«Support & activation»', 'fr': '« Assistance et activation »',
+                 'es': '«Soporte y activación»', 'tr': '«Destek ve etkinleştirme»', 'de': '«Support & Aktivierung»'}
+PMP_HELPDESK = {   # the support answer's button name -> the menu page in 1.0.0
+ 'ar': ('زر «بلاغ للدعم» داخل التطبيق يرفق', 'صفحة «الشكاوى والدعم الفني» داخل التطبيق ترفق'),
+ 'en': ('In-app "Report a problem" attaches', 'The in-app «Help desk» page attaches'),
+ 'fr': ('« Signaler un problème » dans l’appli joint', 'La page « Assistance et réclamations » de l’appli joint'),
+ 'es': ('«Informar un problema» en la app adjunta', 'La página «Soporte y reclamaciones» de la app adjunta'),
+ 'tr': ('Uygulamadaki "Sorun bildir" sürüm ve durumu otomatik ekler', 'Uygulamadaki «Destek ve şikâyetler» sayfası sürüm ve durumu otomatik ekler'),
+ 'de': ('„Problem melden“ in der App fügt', 'Die Seite «Hilfe und Beschwerden» in der App fügt')}
+PMP_LOCK = {   # study guide (g2): four free lessons are partly open now
+ 'ar': ('علامة القفل تعني أن الدرس متاح في النسخة الكاملة.', 'الدروس المقفلة تعرض معاينة: أول نقطة وعدد ما فيها. وفي النسخة المجانية أربعة دروس مفتوح منها جزء، وباقيها في النسخة الكاملة.'),
+ 'en': ('A lock means the lesson is in the full version.', 'Locked lessons show a preview: the first point and how much they contain. In the free version four lessons are partly open, and the rest is in the full version.'),
+ 'fr': ('Un cadenas signifie que la leçon fait partie de la version complète.', 'Les leçons verrouillées montrent un aperçu : le premier point et leur contenu. Dans la version gratuite, quatre leçons sont en partie ouvertes ; le reste est dans la version complète.'),
+ 'es': ('Un candado indica que la lección está en la versión completa.', 'Las lecciones bloqueadas muestran una vista previa: el primer punto y cuánto contienen. En la versión gratuita hay cuatro lecciones abiertas en parte; el resto está en la versión completa.'),
+ 'tr': ('Kilit, dersin tam sürümde olduğunu gösterir.', 'Kilitli dersler bir önizleme gösterir: ilk nokta ve içerdikleri. Ücretsiz sürümde dört dersin bir kısmı açıktır; gerisi tam sürümdedir.'),
+ 'de': ('Ein Schloss bedeutet, dass die Lektion zur Vollversion gehört.', 'Gesperrte Lektionen zeigen eine Vorschau: den ersten Punkt und ihren Umfang. In der Gratisversion sind vier Lektionen teilweise offen, der Rest ist in der Vollversion.')}
+
+PMP13 = {
+ 'trial': {
+  'ar': ['نعم، التطبيق مجاني للتحميل والتجربة. النسخة المجانية فيها أجزاء من 4 دروس من الأقسام الثلاثة، و82 سؤالاً، و20 بطاقة، وامتحان مصغّر من 30 سؤالاً، وأدوات المشاريع بحدود. ويبقى تقدمك كما هو عند الانتقال إلى النسخة الكاملة.',
+         'النسخة المجانية من Baseline PMP:\n• أجزاء من 4 دروس من الأقسام الثلاثة: إدارة النزاعات، والتسليم القائم على القيمة، وتخطيط الجدول الزمني، وتخطيط المخاطر. في كل درس نقطتان من 4 مع الملخص المرئي، و5 بطاقات، و12 سؤالاً.\n• الإجمالي 82 سؤالاً و20 بطاقة، ودراسة حالة كاملة، وامتحان مصغّر من 30 سؤالاً في 40 دقيقة.\n• أدوات المشاريع الأربع بحدود: WBS حتى 8 بنود، وGantt حتى 6 أنشطة، والسجل حتى 5 بنود. والطباعة وPDF وCSV في النسخة الكاملة.\n• 3 نماذج للتعبئة: الميثاق، وسجل المخاطر، والتقرير الأسبوعي.\n• مفتوح بالكامل: القاموس (254 مصطلحاً)، ومساعد الذكاء الاصطناعي، والمصادر، و«عن PMI».\nوعلى الرئيسية قائمة «جرّب التطبيق في 10 دقائق». ويبقى تقدمك كما هو عند الانتقال إلى النسخة الكاملة.'],
+  'en': ['Yes, the app is free to download and try. The free version has parts of 4 lessons across the three domains, 82 questions, 20 flashcards, a 30-question mini exam and the project tools with limits. Your progress stays when you upgrade to the full version.',
+         'The free version of Baseline PMP:\n• Parts of 4 lessons across the three domains: Conflict management, Value-based delivery, Schedule planning and Risk planning. Each has 2 of its 4 points with the visual summary, 5 flashcards and 12 questions.\n• In total 82 questions and 20 flashcards, a full case study and a 30-question mini exam in 40 minutes.\n• The four project tools with limits: WBS up to 8 items, Gantt up to 6 activities, the log up to 5 items. Printing, PDF and CSV are in the full version.\n• 3 templates to fill in: charter, risk register and weekly report.\n• Fully open: the glossary (254 terms), the AI assistant, resources and «About PMI».\nThe home page has a «Try the app in 10 minutes» list. Your progress stays when you upgrade to the full version.'],
+  'fr': ['Oui, l’appli est gratuite à télécharger et à essayer. La version gratuite contient une partie de 4 leçons des trois domaines, 82 questions, 20 fiches, un mini-examen de 30 questions et les outils de projet avec des limites. Votre progression est conservée lors du passage à la version complète.',
+         'La version gratuite de Baseline PMP :\n• Une partie de 4 leçons des trois domaines : gestion des conflits, livraison axée sur la valeur, planification de l’échéancier et planification des risques. Chacune offre 2 de ses 4 points avec le résumé visuel, 5 fiches et 12 questions.\n• Au total 82 questions et 20 fiches, une étude de cas complète et un mini-examen de 30 questions en 40 minutes.\n• Les quatre outils de projet avec limites : WBS jusqu’à 8 éléments, Gantt jusqu’à 6 activités, registre jusqu’à 5 éléments. Impression, PDF et CSV dans la version complète.\n• 3 modèles à remplir : charte, registre des risques et rapport hebdomadaire.\n• Entièrement ouverts : le glossaire (254 termes), l’assistant IA, les ressources et « À propos du PMI ».\nL’accueil propose une liste « Essayez l’appli en 10 minutes ». Votre progression est conservée lors du passage à la version complète.'],
+  'es': ['Sí, la app es gratis para descargar y probar. La versión gratuita incluye parte de 4 lecciones de los tres dominios, 82 preguntas, 20 tarjetas, un miniexamen de 30 preguntas y las herramientas de proyecto con límites. Tu progreso se mantiene al pasar a la versión completa.',
+         'La versión gratuita de Baseline PMP:\n• Parte de 4 lecciones de los tres dominios: gestión de conflictos, entrega basada en valor, planificación del cronograma y planificación de riesgos. Cada una trae 2 de sus 4 puntos con el resumen visual, 5 tarjetas y 12 preguntas.\n• En total 82 preguntas y 20 tarjetas, un caso de estudio completo y un miniexamen de 30 preguntas en 40 minutos.\n• Las cuatro herramientas de proyecto con límites: WBS hasta 8 elementos, Gantt hasta 6 actividades, registro hasta 5 elementos. Imprimir, PDF y CSV en la versión completa.\n• 3 plantillas para rellenar: acta, registro de riesgos e informe semanal.\n• Abiertos por completo: el glosario (254 términos), el asistente de IA, los recursos y «Sobre el PMI».\nLa pantalla de inicio tiene la lista «Prueba la app en 10 minutos». Tu progreso se mantiene al pasar a la versión completa.'],
+  'tr': ['Evet, uygulamayı ücretsiz indirip deneyebilirsiniz. Ücretsiz sürümde üç alandan 4 dersin bir bölümü, 82 soru, 20 kart, 30 soruluk bir mini sınav ve sınırlı proje araçları var. Tam sürüme geçtiğinizde ilerlemeniz korunur.',
+         'Baseline PMP ücretsiz sürümü:\n• Üç alandan 4 dersin bir bölümü: çatışma yönetimi, değer odaklı teslimat, takvim planlama ve risk planlama. Her birinde 4 noktadan 2’si görsel özetle, 5 kart ve 12 soru.\n• Toplam 82 soru ve 20 kart, tam bir vaka çalışması ve 40 dakikada 30 soruluk mini sınav.\n• Dört proje aracı sınırlı: WBS en fazla 8 öğe, Gantt en fazla 6 etkinlik, kayıt en fazla 5 öğe. Yazdırma, PDF ve CSV tam sürümde.\n• Doldurulacak 3 şablon: başlatma belgesi, risk kaydı ve haftalık rapor.\n• Tamamen açık: sözlük (254 terim), yapay zekâ asistanı, kaynaklar ve «PMI hakkında».\nAna sayfada «Uygulamayı 10 dakikada deneyin» listesi var. Tam sürüme geçtiğinizde ilerlemeniz korunur.'],
+  'de': ['Ja, die App ist kostenlos zum Herunterladen und Ausprobieren. Die Gratisversion enthält Teile von 4 Lektionen aus allen drei Bereichen, 82 Fragen, 20 Lernkarten, eine Mini-Prüfung mit 30 Fragen und die Projektwerkzeuge mit Grenzen. Ihr Fortschritt bleibt beim Wechsel zur Vollversion erhalten.',
+         'Die Gratisversion von Baseline PMP:\n• Teile von 4 Lektionen aus allen drei Bereichen: Konfliktmanagement, wertorientierte Lieferung, Terminplanung und Risikoplanung. Jede mit 2 ihrer 4 Punkte samt visueller Zusammenfassung, 5 Karten und 12 Fragen.\n• Insgesamt 82 Fragen und 20 Karten, eine vollständige Fallstudie und eine Mini-Prüfung mit 30 Fragen in 40 Minuten.\n• Die vier Projektwerkzeuge mit Grenzen: WBS bis 8 Einträge, Gantt bis 6 Aktivitäten, Register bis 5 Einträge. Drucken, PDF und CSV in der Vollversion.\n• 3 Vorlagen zum Ausfüllen: Projektauftrag, Risikoregister und Wochenbericht.\n• Ganz offen: das Glossar (254 Begriffe), der KI-Assistent, die Ressourcen und «Über PMI».\nAuf der Startseite steht die Liste «App in 10 Minuten testen». Ihr Fortschritt bleibt beim Wechsel zur Vollversion erhalten.'],
+ },
+ # online payment (Polar) shows in the app only once its link is set: for now WhatsApp or email, then a TS- code
+ 'activate': {
+  'ar': ['اطلب من صفحة «الدعم والشراء» عبر واتساب أو البريد، وبعد تأكيد الدفع نرسل لك كوداً يبدأ بـ TS-. اكتبه في الصفحة نفسها واضغط «تفعيل» (يحتاج إنترنت مرة واحدة).',
+         'التفعيل في Baseline PMP:\n1. من صفحة «الدعم والشراء» أرسل طلبك عبر واتساب أو البريد (يُضاف رقم جهازك للرسالة).\n2. بعد تأكيد الدفع نرسل لك كوداً يبدأ بـ TS-.\n3. اكتب الكود في الصفحة نفسها واضغط «تفعيل». يحتاج ذلك إنترنت مرة واحدة، ثم يعمل التطبيق دون إنترنت.\nويمكن أيضاً التفعيل بملف ترخيص ‎.baseline نرسله لك. الكود الواحد يفعّل هاتف Android واحداً وكمبيوتر Windows واحداً.'],
+  'en': ['Order from the «Support & purchase» page by WhatsApp or email; once payment is confirmed we send a code starting with TS-. Enter it on the same page and tap «Activate» (needs the internet once).',
+         'Activating Baseline PMP:\n1. On the «Support & purchase» page, send your order by WhatsApp or email (your device ID is added to the message).\n2. Once payment is confirmed we send a code starting with TS-.\n3. Enter the code on the same page and tap «Activate». This needs the internet once; after that the app works offline.\nYou can also activate with a .baseline license file we send you. One code activates one Android phone and one Windows computer.'],
+  'fr': ['Commandez depuis la page « Support et achat » par WhatsApp ou e-mail ; après confirmation du paiement nous envoyons un code commençant par TS-. Saisissez-le sur la même page et touchez « Activer » (Internet une fois).',
+         'Activer Baseline PMP :\n1. Sur la page « Support et achat », envoyez votre commande par WhatsApp ou e-mail (l’identifiant de l’appareil est ajouté).\n2. Après confirmation du paiement nous envoyons un code commençant par TS-.\n3. Saisissez le code sur la même page et touchez « Activer ». Internet est nécessaire une fois, puis l’appli fonctionne hors ligne.\nActivation possible aussi par un fichier de licence .baseline. Un code active un téléphone Android et un ordinateur Windows.'],
+  'es': ['Pide desde la página «Soporte y compra» por WhatsApp o correo; al confirmar el pago te enviamos un código que empieza por TS-. Escríbelo en la misma página y toca «Activar» (necesita internet una vez).',
+         'Activar Baseline PMP:\n1. En la página «Soporte y compra», envía tu pedido por WhatsApp o correo (se añade el ID del dispositivo).\n2. Al confirmar el pago te enviamos un código que empieza por TS-.\n3. Escribe el código en la misma página y toca «Activar». Necesita internet una vez; después la app funciona sin conexión.\nTambién puedes activar con un archivo de licencia .baseline que te enviamos. Un código activa un teléfono Android y un ordenador Windows.'],
+  'tr': ['«Destek ve satın alma» sayfasından WhatsApp veya e-postayla sipariş verin; ödeme onaylanınca TS- ile başlayan bir kod göndeririz. Kodu aynı sayfaya yazıp «Etkinleştir»e dokunun (bir kez internet gerekir).',
+         'Baseline PMP etkinleştirme:\n1. «Destek ve satın alma» sayfasından siparişinizi WhatsApp veya e-postayla gönderin (cihaz kimliği mesaja eklenir).\n2. Ödeme onaylanınca TS- ile başlayan bir kod göndeririz.\n3. Kodu aynı sayfaya yazıp «Etkinleştir»e dokunun. Bir kez internet gerekir, sonra uygulama çevrim dışı çalışır.\nGönderdiğimiz .baseline lisans dosyasıyla da etkinleştirebilirsiniz. Bir kod bir Android telefon ve bir Windows bilgisayarı etkinleştirir.'],
+  'de': ['Bestellen Sie auf der Seite «Support & Kauf» per WhatsApp oder E-Mail; nach Zahlungsbestätigung senden wir einen Code mit TS-. Geben Sie ihn auf derselben Seite ein und tippen Sie auf «Aktivieren» (einmal Internet nötig).',
+         'Baseline PMP aktivieren:\n1. Auf der Seite «Support & Kauf» die Bestellung per WhatsApp oder E-Mail senden (die Geräte-ID wird angefügt).\n2. Nach Zahlungsbestätigung senden wir einen Code mit TS-.\n3. Code auf derselben Seite eingeben und «Aktivieren» tippen. Einmal Internet nötig, danach läuft die App offline.\nAuch eine .baseline-Lizenzdatei von uns ist möglich. Ein Code aktiviert ein Android-Handy und einen Windows-Computer.'],
+ },
+ 'howlong': {
+  'ar': ['نرسل لك الكود في المحادثة نفسها بعد تأكيد الدفع. الدعم متاح يومياً من 10 صباحاً حتى 10 مساءً بتوقيت مكة، والرد عادة خلال 24 ساعة.',
+         'متى يصل كود التفعيل؟\nبعد أن ترسل طلبك عبر واتساب أو البريد ويتأكد الدفع، نرسل لك الكود في المحادثة نفسها. الدعم متاح يومياً من 10 صباحاً حتى 10 مساءً بتوقيت مكة، والرد عادة خلال 24 ساعة.\nإذا لم يعمل التفعيل فراسلنا في المحادثة نفسها، وإذا لم نستطع تشغيل التطبيق على جهازك تسترد المبلغ كاملاً خلال 7 أيام.'],
+  'en': ['We send the code in the same chat once payment is confirmed. Support is available daily, 10:00–22:00 Makkah time, usually replying within 24 hours.',
+         'When does the activation code arrive?\nAfter you send your order by WhatsApp or email and the payment is confirmed, we send the code in the same chat. Support is available daily, 10:00–22:00 Makkah time, usually replying within 24 hours.\nIf activation doesn’t work, message us in the same chat; if we can’t get the app working on your device, you get a full refund within 7 days.'],
+  'fr': ['Nous envoyons le code dans la même conversation après confirmation du paiement. Support tous les jours de 10 h à 22 h (heure de La Mecque), réponse généralement sous 24 h.',
+         'Quand arrive le code d’activation ?\nAprès l’envoi de votre commande par WhatsApp ou e-mail et la confirmation du paiement, nous envoyons le code dans la même conversation. Support tous les jours de 10 h à 22 h (heure de La Mecque), réponse généralement sous 24 h.\nSi l’activation échoue, écrivez-nous dans la même conversation ; si l’appli ne peut pas fonctionner sur votre appareil, vous êtes remboursé intégralement sous 7 jours.'],
+  'es': ['Te enviamos el código en el mismo chat al confirmar el pago. Soporte todos los días de 10:00 a 22:00 (hora de La Meca), normalmente en menos de 24 horas.',
+         '¿Cuándo llega el código de activación?\nTras enviar tu pedido por WhatsApp o correo y confirmarse el pago, te enviamos el código en el mismo chat. Soporte todos los días de 10:00 a 22:00 (hora de La Meca), normalmente en menos de 24 horas.\nSi la activación falla, escríbenos en el mismo chat; si no logramos que la app funcione en tu dispositivo, te devolvemos todo el importe en 7 días.'],
+  'tr': ['Ödeme onaylanınca kodu aynı sohbette göndeririz. Destek her gün 10:00–22:00 (Mekke saati), genellikle 24 saat içinde yanıt.',
+         'Etkinleştirme kodu ne zaman gelir?\nSiparişinizi WhatsApp veya e-postayla gönderip ödeme onaylanınca kodu aynı sohbette göndeririz. Destek her gün 10:00–22:00 (Mekke saati), genellikle 24 saat içinde yanıt.\nEtkinleştirme çalışmazsa aynı sohbetten yazın; uygulamayı cihazınızda çalıştıramazsak 7 gün içinde tam iade alırsınız.'],
+  'de': ['Wir senden den Code nach Zahlungsbestätigung im selben Chat. Support täglich 10–22 Uhr (Mekka-Zeit), meist Antwort innerhalb von 24 Stunden.',
+         'Wann kommt der Aktivierungscode?\nNachdem Sie per WhatsApp oder E-Mail bestellt haben und die Zahlung bestätigt ist, senden wir den Code im selben Chat. Support täglich 10–22 Uhr (Mekka-Zeit), meist Antwort innerhalb von 24 Stunden.\nKlappt die Aktivierung nicht, schreiben Sie im selben Chat; läuft die App auf Ihrem Gerät nicht, erhalten Sie innerhalb von 7 Tagen den vollen Betrag zurück.'],
+ },
+ 'transfer': {
+  'ar': ['يمكنك نقله بنفسك: في الجهاز القديم اضغط «إزالة من هذا الجهاز» ثم اضغط مرة ثانية للتأكيد، وبعدها فعّل على الجهاز الجديد بنفس الكود. النقل مجاني حتى مرتين في السنة.',
+         'نقل الترخيص إلى جهاز جديد:\n1. في الجهاز القديم اضغط «إزالة من هذا الجهاز»، ثم اضغط مرة ثانية للتأكيد (التطبيق يطلب ضغطتين حتى لا تتم الإزالة بالخطأ).\n2. على الجهاز الجديد فعّل بنفس الكود.\nالنقل مجاني حتى مرتين في السنة، ويستبدل جهازاً بجهاز من النوع نفسه، وليس نسخة إضافية. إذا ضاع الجهاز القديم أو تعطّل، راسلنا برقم الجهاز الجديد ونساعدك.'],
+  'en': ['You can move it yourself: on the old device tap «Remove from this device», then tap again to confirm, and activate the new device with the same code. Moving is free up to twice a year.',
+         'Moving your license to a new device:\n1. On the old device tap «Remove from this device», then tap again to confirm (the app asks twice so it isn’t removed by mistake).\n2. On the new device, activate with the same code.\nMoving is free up to twice a year. It replaces one device with another of the same type and is not an extra copy. If the old device is lost or broken, message us with the new device ID and we will help.'],
+  'fr': ['Vous pouvez la transférer vous-même : sur l’ancien appareil touchez « Retirer de cet appareil », puis touchez à nouveau pour confirmer, et activez le nouveau avec le même code. Gratuit jusqu’à deux fois par an.',
+         'Transférer la licence vers un nouvel appareil :\n1. Sur l’ancien appareil, touchez « Retirer de cet appareil », puis touchez à nouveau pour confirmer (l’appli demande deux fois pour éviter une erreur).\n2. Sur le nouvel appareil, activez avec le même code.\nLe transfert est gratuit jusqu’à deux fois par an. Il remplace un appareil par un autre du même type et n’est pas une copie de plus. Si l’ancien appareil est perdu ou en panne, écrivez-nous avec l’identifiant du nouvel appareil.'],
+  'es': ['Puedes trasladarla tú mismo: en el dispositivo antiguo toca «Quitar de este dispositivo» y vuelve a tocar para confirmar; después activa el nuevo con el mismo código. Es gratis hasta dos veces al año.',
+         'Trasladar la licencia a un dispositivo nuevo:\n1. En el dispositivo antiguo toca «Quitar de este dispositivo» y vuelve a tocar para confirmar (la app lo pide dos veces para evitar errores).\n2. En el nuevo, activa con el mismo código.\nEl traslado es gratis hasta dos veces al año. Sustituye un dispositivo por otro del mismo tipo y no es una copia adicional. Si perdiste el antiguo o se averió, escríbenos con el ID del nuevo dispositivo.'],
+  'tr': ['Kendiniz taşıyabilirsiniz: eski cihazda «Bu cihazdan kaldır»a dokunun, onaylamak için bir kez daha dokunun, sonra yeni cihazı aynı kodla etkinleştirin. Yılda iki kereye kadar ücretsizdir.',
+         'Lisansı yeni cihaza taşıma:\n1. Eski cihazda «Bu cihazdan kaldır»a dokunun, onaylamak için bir kez daha dokunun (uygulama yanlışlıkla kaldırılmasın diye iki kez sorar).\n2. Yeni cihazda aynı kodla etkinleştirin.\nTaşıma yılda iki kereye kadar ücretsizdir. Bir cihazın yerine aynı türden başka bir cihaz geçer, ek kopya değildir. Eski cihaz kaybolduysa veya bozulduysa yeni cihaz kimliğiyle bize yazın.'],
+  'de': ['Sie können sie selbst umziehen: auf dem alten Gerät «Von diesem Gerät entfernen» tippen, zur Bestätigung erneut tippen, dann das neue Gerät mit demselben Code aktivieren. Bis zu zweimal im Jahr kostenlos.',
+         'Lizenz auf ein neues Gerät umziehen:\n1. Auf dem alten Gerät «Von diesem Gerät entfernen» tippen, dann zur Bestätigung erneut tippen (die App fragt zweimal, damit nichts aus Versehen entfernt wird).\n2. Auf dem neuen Gerät mit demselben Code aktivieren.\nDer Umzug ist bis zu zweimal im Jahr kostenlos. Er ersetzt ein Gerät durch ein anderes desselben Typs und ist keine zusätzliche Kopie. Ist das alte Gerät verloren oder defekt, schreiben Sie uns mit der ID des neuen Geräts.'],
+ },
+}
+# Google Play build: activation without any word about paying, ordering or WhatsApp
+PMP_PLAY_ACTIVATE = {
+ 'ar': 'اكتب كود التفعيل في صفحة «الدعم والتفعيل» واضغط «تفعيل». يحتاج التفعيل إنترنت مرة واحدة، وبعده يعمل التطبيق دون إنترنت.',
+ 'en': 'Enter your activation code on the «Support & activation» page and tap «Activate». This needs the internet once; after that the app works offline.',
+ 'fr': 'Saisissez votre code d’activation sur la page « Assistance et activation » et touchez « Activer ». Internet est nécessaire une fois ; ensuite l’appli fonctionne hors ligne.',
+ 'es': 'Escribe tu código de activación en la página «Soporte y activación» y toca «Activar». Necesita internet una vez; después la app funciona sin conexión.',
+ 'tr': 'Etkinleştirme kodunuzu «Destek ve etkinleştirme» sayfasına yazıp «Etkinleştir»e dokunun. Bir kez internet gerekir; sonra uygulama çevrim dışı çalışır.',
+ 'de': 'Geben Sie Ihren Aktivierungscode auf der Seite «Support & Aktivierung» ein und tippen Sie auf «Aktivieren». Einmal Internet nötig, danach läuft die App offline.'}
+GENERAL_PLAY_ACTIVATE = {
+ 'ar': 'اكتب كود التفعيل في صفحة التفعيل داخل التطبيق واضغط «{btn}». يحتاج التفعيل إنترنت مرة واحدة، وبعده يعمل التطبيق دون إنترنت.',
+ 'en': 'Enter your activation code on the app’s activation page and tap «{btn}». This needs the internet once; after that the app works offline.',
+ 'ur': 'ایپ کے ایکٹیویشن صفحے پر کوڈ لکھ کر «{btn}» دبائیں۔ ایک بار انٹرنیٹ چاہیے، پھر ایپ آف لائن چلتی ہے۔'}
+GISP_BUTTONS = {   # Benchmark GISP 1.0.0 names, from its chat
+ 'ar': {'activate': ('«تفعيل»', '«فعّل بالكود»'),
+        'transfer': [('أزل الترخيص من الجهاز القديم، ثم', 'على الجهاز القديم اضغط «إلغاء التفعيل على هذا الجهاز» من داخل التطبيق، ثم'),
+                     ('اختر «إزالة من هذا الجهاز»', 'اضغط «إلغاء التفعيل على هذا الجهاز» من داخل التطبيق'),
+                     ('أزل الترخيص من داخل التطبيق', 'اضغط «إلغاء التفعيل على هذا الجهاز» من داخل التطبيق')]},
+ 'en': {'activate': ('«Activate»', '«Activate with code»'),
+        'transfer': [('remove the license from the old device, then', 'on the old device tap «Deactivate on this device» in the app, then'),
+                     ('1. On the old device, remove the license from this device.', '1. On the old device, tap «Deactivate on this device» in the app.')]}}
+
+
+def apply13(app, name, items, lang):
+    """1.3 fixes, laid over apply(). Returns this language's Google Play answers {id: [short, detailed]}."""
+    play = {}
+    if app == 'baseline-pmp':
+        for k in ('trial', 'activate', 'howlong', 'transfer'):
+            pair = PMP13[k].get(lang) or PMP13[k]['en']
+            if k in items:
+                items[k][2], items[k][3] = pair[0], pair[1]
+        if 'transfer' in items:
+            items['transfer'][3] += PMP['transfer_note'].get(lang, PMP['transfer_note']['en'])
+        old, new = PMP_PAGE.get(lang, PMP_PAGE['en'])
+        a, b = PMP_HELPDESK.get(lang, ('', ''))
+        lo, ln = PMP_LOCK.get(lang, ('', ''))
+        for v in items.values():
+            for i in (2, 3):
+                v[i] = v[i].replace(old, new)
+                if a: v[i] = v[i].replace(a, b)
+                if lo: v[i] = v[i].replace(lo, ln)
+        t = PMP_PLAY_ACTIVATE.get(lang, PMP_PLAY_ACTIVATE['en'])
+        play['activate'] = [t, t + '\n' + ('الكود الواحد يفعّل هاتف Android واحداً وكمبيوتر Windows واحداً.' if lang == 'ar' else 'One code activates one Android phone and one Windows computer.' if lang == 'en' else '')]
+        play['howlong'] = play['activate']
+    else:
+        btn = {'ar': 'تفعيل', 'en': 'Activate', 'ur': 'ایکٹیویٹ'}.get(lang, 'Activate')
+        if app == 'benchmark-gisp' and lang in GISP_BUTTONS:
+            fix = GISP_BUTTONS[lang]
+            for k in ('activate', 'howlong'):
+                if k in items:
+                    for i in (2, 3): items[k][i] = items[k][i].replace(*fix['activate'])
+            if 'transfer' in items:
+                for a, b in fix['transfer']:
+                    for i in (2, 3): items['transfer'][i] = items['transfer'][i].replace(a, b)
+            btn = fix['activate'][1].strip('«»')
+        t = GENERAL_PLAY_ACTIVATE.get(lang, GENERAL_PLAY_ACTIVATE['en']).replace('{btn}', btn)
+        play['activate'] = [t, t]
+        play['howlong'] = [t, t]
+    for k in play:
+        play[k][1] = play[k][1].strip()
+    return play
+
+
+# ---------------------------------------------------------------------------------------------------
+# Online payment (Polar): the in-app pay button shows only once its link (buyUrl) is set. One switch per app:
+# False = answers name only ordering by WhatsApp or email and a TS- code; True = they also name paying in the app
+# with the code by email. Benchmark GISP stays True: its owner said in the GISP chat (25 Dec) to leave that answer as it is.
+POLAR_LIVE = {'baseline-pmp': False, 'waypoint107': False, 'benchmark-gisp': True}
+
+PMP_POLAR_SENTENCE = {   # added to the activation answer once Polar is live in Baseline
+ 'ar': 'ويمكنك أيضاً الدفع أونلاين من الصفحة نفسها، فيصلك على بريدك تلقائياً كود يبدأ بـ PMP-.',
+ 'en': 'You can also pay online on the same page; a code starting with PMP- then reaches your email automatically.',
+ 'fr': 'Vous pouvez aussi payer en ligne sur la même page ; un code commençant par PMP- arrive alors automatiquement par e-mail.',
+ 'es': 'También puedes pagar en línea en la misma página; te llega al correo un código que empieza por PMP-.',
+ 'tr': 'Aynı sayfadan çevrim içi de ödeyebilirsiniz; PMP- ile başlayan kod e-postanıza otomatik gelir.',
+ 'de': 'Sie können auch auf derselben Seite online bezahlen; ein Code mit PMP- kommt dann automatisch per E-Mail.'}
+
+# Waypoint 107 1.0.0 (from its chat, 25 Dec): page and button names, TS- codes, offline «ملف التفعيل» (.w107lic)
+WP = {
+ 'activate': {
+  'ar': ['اطلب من صفحة «الشراء والتفعيل» عبر واتساب أو البريد، وبعد تأكيد الدفع نرسل لك كوداً يبدأ بـ TS-. اكتب الكود في خانة «كود التفعيل» واضغط «فعّل».',
+         'التفعيل في Waypoint 107:\n1. من صفحة «الشراء والتفعيل» أرسل طلب الشراء عبر واتساب أو البريد (يُضاف رقم جهازك للرسالة)، فنرسل لك وسائل الدفع المناسبة لبلدك.\n2. بعد تأكيد الدفع نرسل لك كوداً يبدأ بـ TS-.\n3. اكتب الكود في خانة «كود التفعيل» واضغط «فعّل». يحتاج التفعيل إنترنت مرة واحدة فقط، ثم يعمل التطبيق دون إنترنت.\nويمكن أيضاً التفعيل بـ«ملف التفعيل» دون إنترنت. الشراء الواحد يفعّل هاتف Android واحداً وكمبيوتر Windows واحداً.'],
+  'en': ['Order from the «Purchase & activation» page by WhatsApp or email; once payment is confirmed we send a code starting with TS-. Type it in the «Activation code» box and tap «Activate».',
+         'Activating Waypoint 107:\n1. On the «Purchase & activation» page, send your order by WhatsApp or email (your device ID is added) and we send the payment methods for your country.\n2. Once payment is confirmed we send a code starting with TS-.\n3. Type the code in the «Activation code» box and tap «Activate». Activation needs the internet once, then the app works offline.\nYou can also activate offline with an activation file. One purchase activates one Android phone and one Windows computer.'],
+  'ur': ['«خریداری اور ایکٹیویشن» صفحے سے WhatsApp یا ای میل پر آرڈر کریں؛ ادائیگی کی تصدیق کے بعد ہم TS- سے شروع ہونے والا کوڈ بھیجیں گے۔ کوڈ «ایکٹیویشن کوڈ» کے خانے میں لکھ کر «ایکٹیویٹ کریں» دبائیں۔',
+         'Waypoint 107 کو ایکٹیویٹ کرنا:\n1. «خریداری اور ایکٹیویشن» صفحے سے WhatsApp یا ای میل پر آرڈر بھیجیں (ڈیوائس ID شامل ہوتی ہے)، ہم آپ کے ملک کے ادائیگی کے طریقے بھیجیں گے۔\n2. ادائیگی کی تصدیق کے بعد ہم TS- سے شروع ہونے والا کوڈ بھیجیں گے۔\n3. کوڈ «ایکٹیویشن کوڈ» کے خانے میں لکھ کر «ایکٹیویٹ کریں» دبائیں۔ صرف ایک بار انٹرنیٹ چاہیے، پھر ایپ بغیر انٹرنیٹ چلتی ہے۔\nایکٹیویشن فائل سے بغیر انٹرنیٹ بھی ایکٹیویٹ کر سکتے ہیں۔ ایک خریداری ایک Android فون اور ایک Windows کمپیوٹر کے لیے ہے۔'],
+ },
+ 'polar': {
+  'ar': 'ويمكنك أيضاً الدفع من الصفحة نفسها، فيصلك كود التفعيل على بريدك.',
+  'en': 'You can also pay on the same page and your activation code arrives by email.',
+  'ur': 'اسی صفحے سے ادائیگی بھی کر سکتے ہیں، پھر ایکٹیویشن کوڈ ای میل پر آ جاتا ہے۔'},
+ 'howlong': {
+  'ar': ['نرسل لك الكود في المحادثة نفسها بعد تأكيد الدفع. الدعم متاح يومياً من 10 صباحاً حتى 10 مساءً بتوقيت مكة، والرد عادة خلال 24 ساعة.',
+         'متى يصل كود التفعيل؟\nبعد أن ترسل طلبك عبر واتساب أو البريد ويتأكد الدفع، نرسل لك الكود في المحادثة نفسها. الدعم متاح يومياً من 10 صباحاً حتى 10 مساءً بتوقيت مكة، والرد عادة خلال 24 ساعة.\nإذا لم يعمل التفعيل فراسلنا في المحادثة نفسها، وإذا لم نستطع تشغيل التطبيق على جهازك تسترد المبلغ كاملاً خلال 7 أيام.'],
+  'en': ['We send the code in the same chat once payment is confirmed. Support is available daily, 10:00–22:00 Makkah time, usually replying within 24 hours.',
+         'When does the activation code arrive?\nAfter you send your order by WhatsApp or email and the payment is confirmed, we send the code in the same chat. Support is available daily, 10:00–22:00 Makkah time, usually replying within 24 hours.\nIf activation doesn’t work, message us in the same chat; if we can’t get the app working on your device, you get a full refund within 7 days.'],
+  'ur': ['ادائیگی کی تصدیق کے بعد ہم اسی چیٹ میں کوڈ بھیجتے ہیں۔ سپورٹ روزانہ صبح 10 سے رات 10 بجے (مکہ وقت)، عموماً 24 گھنٹے میں جواب۔',
+         'ایکٹیویشن کوڈ کب آتا ہے؟\nWhatsApp یا ای میل پر آرڈر بھیجنے اور ادائیگی کی تصدیق کے بعد ہم اسی چیٹ میں کوڈ بھیجتے ہیں۔ سپورٹ روزانہ صبح 10 سے رات 10 بجے (مکہ وقت)، عموماً 24 گھنٹے میں جواب۔\nایکٹیویشن نہ چلے تو اسی چیٹ میں لکھیں؛ اگر ایپ آپ کے آلے پر نہ چل سکے تو 7 دن میں پوری رقم واپس۔'],
+ },
+ 'transfer': {
+  'ar': ['من الجهاز القديم افتح «الشراء والتفعيل» واضغط «نقل الترخيص لجهاز آخر» ثم «نعم، انقل الترخيص»، وبعدها فعّل الجهاز الجديد بالكود نفسه. النقل مجاني حتى مرتين في السنة.',
+         'من الجهاز القديم افتح «الشراء والتفعيل» واضغط «نقل الترخيص لجهاز آخر» ثم «نعم، انقل الترخيص»، وبعدها فعّل الجهاز الجديد بالكود نفسه. إذا ضاع الجهاز القديم أو تعطّل، راسلنا برقم ترخيصك ورقم الجهاز الجديد وننقله لك. النقل مجاني حتى مرتين في السنة. صدّر نسخة احتياطية من تقدمك قبل تغيير الجهاز.'],
+  'en': ['On the old device open «Purchase & activation», tap «Move the licence to another device», then «Yes, move the licence», and activate the new device with the same code. Moving is free up to twice a year.',
+         'On the old device open «Purchase & activation», tap «Move the licence to another device», then «Yes, move the licence», and activate the new device with the same code. If the old device is lost or broken, send us your licence number and the new device ID and we move it for you. Moving is free up to twice a year. Export a backup of your progress before you change devices.'],
+  'ur': ['پرانے آلے پر «خریداری اور ایکٹیویشن» کھولیں، «لائسنس دوسری ڈیوائس پر منتقل کریں» اور پھر «جی ہاں، لائسنس منتقل کریں» دبائیں، پھر نئے آلے کو اسی کوڈ سے ایکٹیویٹ کریں۔ سال میں دو بار تک منتقلی مفت ہے۔',
+         'پرانے آلے پر «خریداری اور ایکٹیویشن» کھولیں، «لائسنس دوسری ڈیوائس پر منتقل کریں» اور پھر «جی ہاں، لائسنس منتقل کریں» دبائیں، پھر نئے آلے کو اسی کوڈ سے ایکٹیویٹ کریں۔ اگر پرانا آلہ گم یا خراب ہو جائے تو اپنا لائسنس نمبر اور نئے آلے کا ID بھیجیں، ہم منتقل کر دیں گے۔ سال میں دو بار تک منتقلی مفت ہے۔ آلہ بدلنے سے پہلے اپنی پیش رفت کا بیک اپ لیں۔'],
+ },
+ 'trial': {
+  'ar': ['نعم، التطبيق مجاني للتحميل والتجربة. النسخة المجانية فيها موضوع كامل مفتوح («الطيران فوق الناس والمركبات المتحركة»)، وسؤال من كل موضوع آخر، وأسئلة من قوانين دولتك، واختبار قصير من 10 أسئلة، مع الشرح الكامل والصوت. وتفتح الباقي بالنسخة الكاملة.'] * 2,
+  'en': ['Yes, the app is free to download and try. The free version has one full topic open («Operations over people & moving vehicles»), a question from every other topic, questions on your country’s rules and a short 10-question test, with full explanations and audio. The full version opens the rest.'] * 2,
+  'ur': ['جی ہاں، ایپ مفت ڈاؤن لوڈ اور آزمائش کے لیے ہے۔ مفت ورژن میں ایک پورا موضوع کھلا ہے («لوگوں اور گاڑیوں کے اوپر پرواز»)، ہر دوسرے موضوع سے ایک سوال، آپ کے ملک کے قوانین پر سوالات، اور 10 سوالوں کا مختصر ٹیسٹ، مکمل وضاحت اور آواز کے ساتھ۔ مکمل ورژن باقی کھول دیتا ہے۔'] * 2,
+ },
+ 'g14': {
+  'ar': 'النسخة التجريبية عينة من كل قسم. من «الشراء والتفعيل» أرسل طلب الشراء على واتساب أو البريد بضغطة، فنرسل لك وسائل الدفع المناسبة لبلدك ثم كوداً يبدأ بـ TS-. اكتب الكود في خانة «كود التفعيل» واضغط «فعّل»، فيُفتح كل شيء ويعمل دون إنترنت. ولأي مشكلة أو شكوى استخدم «الدعم الفني والشكاوى».',
+  'en': 'The trial is a sample of every section. From «Purchase & activation» send the order on WhatsApp or by email in one tap and we send the payment methods for your country, then a code starting with TS-. Type the code in the «Activation code» box and tap «Activate»: everything opens and works offline. For any problem or complaint use «Support & complaints».',
+  'ur': 'آزمائشی ورژن ہر حصے کا نمونہ ہے۔ «خریداری اور ایکٹیویشن» سے WhatsApp یا ای میل پر ایک دباؤ میں آرڈر بھیجیں، ہم آپ کے ملک کے ادائیگی کے طریقے اور پھر TS- سے شروع ہونے والا کوڈ بھیجیں گے۔ کوڈ «ایکٹیویشن کوڈ» کے خانے میں لکھ کر «ایکٹیویٹ کریں» دبائیں، سب کچھ کھل جائے گا اور بغیر انٹرنیٹ چلے گا۔ کسی مسئلے یا شکایت کے لیے «تکنیکی مدد اور شکایات» استعمال کریں۔'},
+ # updates: kept in line with the site terms (new major versions may be priced separately)
+ 'updates_short': {
+  'ar': 'نعم، تحديثات الإصدار الذي اشتريته مجانية، ويبقى تقدمك وتفعيلك كما هو بعد التحديث.',
+  'en': 'Yes, updates to the version you bought are free, and your progress and activation stay after updating.',
+  'ur': 'جی ہاں، آپ کے خریدے ہوئے ورژن کی اپ ڈیٹس مفت ہیں، اور اپ ڈیٹ کے بعد پیش رفت اور ایکٹیویشن برقرار رہتی ہے۔'},
+ 'fusha': {   # simple Fusha for the Arabic short answers that were in Egyptian dialect
+  'wp_listen': 'يمكنك الاستماع إلى المصطلحات والأسئلة مثل قائمة صوتيات، حتى والشاشة مغلقة، وهو مناسب في السيارة أو أثناء المشي.',
+  'wp_pro': 'قسم إضافي بعد الرخصة: علم الفوتوجرامتري والعمل الميداني الحقيقي بالدرون، يساعدك على العمل في المساحة والخرائط.',
+  'eg_license': 'في مصر يلزم أولاً الحصول على موافقة وزارة الدفاع، ثم تصريح سلطة الطيران المدني. في Waypoint 107 صفحة لمصر فيها الخطوات والقوانين، ويمكنك مذاكرة الأساسيات الدولية التي تقوم عليها الاختبارات.',
+  'wp_agl': 'AGL هو ارتفاعك فوق الأرض التي تحتك، وMSL ارتفاعك فوق سطح البحر. حدود الدرون مثل 400 قدم تُقاس AGL.'},
+ 'helpdesk': {
+  'ar': ('زر «بلاغ للدعم» داخل التطبيق يرفق', 'صفحة «الدعم الفني والشكاوى» داخل التطبيق ترفق'),
+  'en': ('In-app "Report a problem" attaches', 'The in-app «Support & complaints» page attaches'),
+  'ur': ('ایپ کا "مسئلہ رپورٹ کریں" ورژن اور حالت خود منسلک کرتا ہے۔', 'ایپ کا «تکنیکی مدد اور شکایات» صفحہ ورژن اور حالت خود منسلک کرتا ہے۔')},
+ 'play': {
+  'ar': 'اكتب الكود في خانة «كود التفعيل» في صفحة «الشراء والتفعيل» واضغط «فعّل». يحتاج التفعيل إنترنت مرة واحدة فقط، ثم يعمل التطبيق دون إنترنت. ويمكن أيضاً التفعيل بـ«ملف التفعيل» دون إنترنت.',
+  'en': 'Type your code in the «Activation code» box on the «Purchase & activation» page and tap «Activate». Activation needs the internet once, then the app works offline. You can also activate offline with an activation file.',
+  'ur': '«خریداری اور ایکٹیویشن» صفحے پر «ایکٹیویشن کوڈ» کے خانے میں کوڈ لکھ کر «ایکٹیویٹ کریں» دبائیں۔ صرف ایک بار انٹرنیٹ چاہیے، پھر ایپ بغیر انٹرنیٹ چلتی ہے۔ ایکٹیویشن فائل سے بغیر انٹرنیٹ بھی ایکٹیویٹ کر سکتے ہیں۔'},
+}
+
+
+def apply_live(app, name, items, lang, play):
+    """Last layer: Polar switch, Waypoint 1.0.0 answers, German quotation marks in Baseline. Updates play in place."""
+    if app == 'baseline-pmp':
+        if POLAR_LIVE[app] and 'activate' in items:
+            items['activate'][3] += '\n' + PMP_POLAR_SENTENCE.get(lang, PMP_POLAR_SENTENCE['en'])
+        if lang == 'de':   # one style of quotation marks in German answers
+            import re
+            for v in items.values():
+                for i in (2, 3): v[i] = re.sub(r'„([^“]{1,60})“', r'«\1»', v[i])
+    if app == 'waypoint107':
+        for k in ('activate', 'howlong', 'transfer', 'trial'):
+            pair = WP[k].get(lang) or WP[k]['en']
+            if k in items: items[k][2], items[k][3] = pair[0], pair[1]
+        if POLAR_LIVE[app] and 'activate' in items:
+            items['activate'][3] += '\n' + WP['polar'].get(lang, WP['polar']['en'])
+        if 'g14' in items and lang in WP['g14']:
+            items['g14'][2] = items['g14'][3] = WP['g14'][lang]
+        if 'updates' in items and lang in WP['updates_short']:
+            items['updates'][2] = WP['updates_short'][lang]
+        if lang == 'ar':
+            for k, t in WP['fusha'].items():
+                if k in items: items[k][2] = t
+        a, b = WP['helpdesk'].get(lang, ('', ''))
+        if a and 'support' in items:
+            items['support'][3] = items['support'][3].replace(a, b)
+        t = WP['play'].get(lang, WP['play']['en'])
+        play['activate'] = [t, t]; play['howlong'] = [t, t]

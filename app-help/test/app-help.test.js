@@ -61,6 +61,16 @@ async function run(app, cases) {
   w.TPHelp.ask('ينفع ادفع بالجنيه المصري');
   const lastP = [...w.document.querySelectorAll('.tph-b')].pop().textContent;
   ok(!/فودافون|إنستاباي/.test(lastP), app + ': hideBuy hides the Egypt payment answer');
+  for (const l of Object.keys(w.TPHELP_DATA.t)) {
+    w.TPHelp.open({ lang: l, hideBuy: true });
+    for (const q of ['ينفع ادفع بالجنيه المصري', 'how do I activate', 'activation code', 'كود التفعيل']) {
+      w.TPHelp.ask(q);
+      const lb = [...w.document.querySelectorAll('.tph-b')].pop(), cl = lb.cloneNode(true); [...cl.querySelectorAll('.tph-chip')].filter(c => /💬|✉️/.test(c.textContent)).forEach(c => c.remove()); const t = cl.textContent;
+      if (/(دفع|ادفع|اطلب|واتساب|WhatsApp|\bpay|\border|Polar|payer|commande|pagar|pedido|ödeme|sipariş|zahlen|Bestell|ادائیگی|آرڈر)/i.test(t)) { ok(false, app + ' [' + l + '] Play answer mentions paying: ' + t.slice(0, 90)); }
+    }
+  }
+  ok(true, app + ': Play answers say nothing about paying, in every language');
+  w.TPHelp.open({ lang: 'ar', hideBuy: false });
   w.close();
 }
 (async () => {
