@@ -276,5 +276,5 @@ function open(opts) {
 function close() { if (root) root.hidden = true; if (typeof O.onClose === 'function') O.onClose(); }
 window.addEventListener('online', flush);
 setTimeout(flush, 4000);   // send anything saved earlier, a little after the app starts
-window.TPHelp = { open, close, flush, ask: (t) => { open(); ask(t); }, rate: (opts) => { open(opts); rateCard(); }, version: '1.1' };
+window.TPHelp = { open, close, flush, ask: (t) => { open(); ask(t); }, rate: (opts) => { open(opts); rateCard(); }, version: '1.4' };
 })();

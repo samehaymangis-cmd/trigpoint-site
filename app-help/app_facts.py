@@ -229,6 +229,16 @@ PMP_PAGE = {   # «الشراء والتفعيل» is not a page in Baseline 1.0
  'tr': ('«Satın alma ve etkinleştirme»', '«Destek ve satın alma»'), 'de': ('«Kauf und Aktivierung»', '«Support & Kauf»')}
 PMP_PAGE_PLAY = {'ar': '«الدعم والتفعيل»', 'en': '«Support & activation»', 'fr': '« Assistance et activation »',
                  'es': '«Soporte y activación»', 'tr': '«Destek ve etkinleştirme»', 'de': '«Support & Aktivierung»'}
+
+# The site's support answer now names the support page in general words (site 26 Dec 2026). Turn it back into the
+# old wording first, so each app's own page name below still replaces it.
+SITE_SUPPORT_NOW = {'ar': 'صفحة الدعم والشكاوى داخل كل تطبيق ترفق', 'en': 'The support page inside each app attaches',
+ 'ur': 'ہر ایپ کا سپورٹ صفحہ ورژن اور حالت خود منسلک کرتا ہے۔', 'tr': 'Her uygulamanın destek sayfası sürüm ve durumu otomatik ekler',
+ 'fr': 'La page d’assistance de chaque appli joint', 'de': 'Die Support-Seite jeder App fügt', 'es': 'La página de soporte de cada app adjunta'}
+def _support_back(text, lang, old):
+    now = SITE_SUPPORT_NOW.get(lang)
+    return text.replace(now, old) if now and old else text
+
 PMP_HELPDESK = {   # the support answer's button name -> the menu page in 1.0.0
  'ar': ('زر «بلاغ للدعم» داخل التطبيق يرفق', 'صفحة «الشكاوى والدعم الفني» داخل التطبيق ترفق'),
  'en': ('In-app "Report a problem" attaches', 'The in-app «Help desk» page attaches'),
@@ -251,13 +261,13 @@ PMP13 = {
   'en': ['Yes, the app is free to download and try. The free version has parts of 4 lessons across the three domains, 82 questions, 20 flashcards, a 30-question mini exam and the project tools with limits. Your progress stays when you upgrade to the full version.',
          'The free version of Baseline PMP:\n• Parts of 4 lessons across the three domains: Conflict management, Value-based delivery, Schedule planning and Risk planning. Each has 2 of its 4 points with the visual summary, 5 flashcards and 12 questions.\n• In total 82 questions and 20 flashcards, a full case study and a 30-question mini exam in 40 minutes.\n• The four project tools with limits: WBS up to 8 items, Gantt up to 6 activities, the log up to 5 items. Printing, PDF and CSV are in the full version.\n• 3 templates to fill in: charter, risk register and weekly report.\n• Fully open: the glossary (254 terms), the AI assistant, resources and «About PMI».\nThe home page has a «Try the app in 10 minutes» list. Your progress stays when you upgrade to the full version.'],
   'fr': ['Oui, l’appli est gratuite à télécharger et à essayer. La version gratuite contient une partie de 4 leçons des trois domaines, 82 questions, 20 fiches, un mini-examen de 30 questions et les outils de projet avec des limites. Votre progression est conservée lors du passage à la version complète.',
-         'La version gratuite de Baseline PMP :\n• Une partie de 4 leçons des trois domaines : gestion des conflits, livraison axée sur la valeur, planification de l’échéancier et planification des risques. Chacune offre 2 de ses 4 points avec le résumé visuel, 5 fiches et 12 questions.\n• Au total 82 questions et 20 fiches, une étude de cas complète et un mini-examen de 30 questions en 40 minutes.\n• Les quatre outils de projet avec limites : WBS jusqu’à 8 éléments, Gantt jusqu’à 6 activités, registre jusqu’à 5 éléments. Impression, PDF et CSV dans la version complète.\n• 3 modèles à remplir : charte, registre des risques et rapport hebdomadaire.\n• Entièrement ouverts : le glossaire (254 termes), l’assistant IA, les ressources et « À propos du PMI ».\nL’accueil propose une liste « Essayez l’appli en 10 minutes ». Votre progression est conservée lors du passage à la version complète.'],
+         'La version gratuite de Baseline PMP :\n• Une partie de 4 leçons des trois domaines : gestion des conflits, livraison axée sur la valeur, planification de l’échéancier et planification des risques. Chacune offre 2 de ses 4 points avec le résumé visuel, 5 fiches et 12 questions.\n• Au total 82 questions et 20 fiches, une étude de cas complète et un mini-examen de 30 questions en 40 minutes.\n• Les quatre outils de projet avec limites : WBS jusqu’à 8 éléments, Gantt jusqu’à 6 activités, registre jusqu’à 5 éléments. Impression, PDF et CSV dans la version complète.\n• 3 modèles à remplir : charte, registre des risques et rapport hebdomadaire.\n• Entièrement ouverts : le glossaire (254 termes), l’assistant IA, les ressources et « Le PMI et le PMP ».\nL’accueil propose une liste « Essayez l’appli en 10 minutes ». Votre progression est conservée lors du passage à la version complète.'],
   'es': ['Sí, la app es gratis para descargar y probar. La versión gratuita incluye parte de 4 lecciones de los tres dominios, 82 preguntas, 20 tarjetas, un miniexamen de 30 preguntas y las herramientas de proyecto con límites. Tu progreso se mantiene al pasar a la versión completa.',
-         'La versión gratuita de Baseline PMP:\n• Parte de 4 lecciones de los tres dominios: gestión de conflictos, entrega basada en valor, planificación del cronograma y planificación de riesgos. Cada una trae 2 de sus 4 puntos con el resumen visual, 5 tarjetas y 12 preguntas.\n• En total 82 preguntas y 20 tarjetas, un caso de estudio completo y un miniexamen de 30 preguntas en 40 minutos.\n• Las cuatro herramientas de proyecto con límites: WBS hasta 8 elementos, Gantt hasta 6 actividades, registro hasta 5 elementos. Imprimir, PDF y CSV en la versión completa.\n• 3 plantillas para rellenar: acta, registro de riesgos e informe semanal.\n• Abiertos por completo: el glosario (254 términos), el asistente de IA, los recursos y «Sobre el PMI».\nLa pantalla de inicio tiene la lista «Prueba la app en 10 minutos». Tu progreso se mantiene al pasar a la versión completa.'],
+         'La versión gratuita de Baseline PMP:\n• Parte de 4 lecciones de los tres dominios: gestión de conflictos, entrega basada en valor, planificación del cronograma y planificación de riesgos. Cada una trae 2 de sus 4 puntos con el resumen visual, 5 tarjetas y 12 preguntas.\n• En total 82 preguntas y 20 tarjetas, un caso de estudio completo y un miniexamen de 30 preguntas en 40 minutos.\n• Las cuatro herramientas de proyecto con límites: WBS hasta 8 elementos, Gantt hasta 6 actividades, registro hasta 5 elementos. Imprimir, PDF y CSV en la versión completa.\n• 3 plantillas para rellenar: acta, registro de riesgos e informe semanal.\n• Abiertos por completo: el glosario (254 términos), el asistente de IA, los recursos y «Sobre PMI y PMP».\nLa pantalla de inicio tiene la lista «Prueba la app en 10 minutos». Tu progreso se mantiene al pasar a la versión completa.'],
   'tr': ['Evet, uygulamayı ücretsiz indirip deneyebilirsiniz. Ücretsiz sürümde üç alandan 4 dersin bir bölümü, 82 soru, 20 kart, 30 soruluk bir mini sınav ve sınırlı proje araçları var. Tam sürüme geçtiğinizde ilerlemeniz korunur.',
-         'Baseline PMP ücretsiz sürümü:\n• Üç alandan 4 dersin bir bölümü: çatışma yönetimi, değer odaklı teslimat, takvim planlama ve risk planlama. Her birinde 4 noktadan 2’si görsel özetle, 5 kart ve 12 soru.\n• Toplam 82 soru ve 20 kart, tam bir vaka çalışması ve 40 dakikada 30 soruluk mini sınav.\n• Dört proje aracı sınırlı: WBS en fazla 8 öğe, Gantt en fazla 6 etkinlik, kayıt en fazla 5 öğe. Yazdırma, PDF ve CSV tam sürümde.\n• Doldurulacak 3 şablon: başlatma belgesi, risk kaydı ve haftalık rapor.\n• Tamamen açık: sözlük (254 terim), yapay zekâ asistanı, kaynaklar ve «PMI hakkında».\nAna sayfada «Uygulamayı 10 dakikada deneyin» listesi var. Tam sürüme geçtiğinizde ilerlemeniz korunur.'],
+         'Baseline PMP ücretsiz sürümü:\n• Üç alandan 4 dersin bir bölümü: çatışma yönetimi, değer odaklı teslimat, takvim planlama ve risk planlama. Her birinde 4 noktadan 2’si görsel özetle, 5 kart ve 12 soru.\n• Toplam 82 soru ve 20 kart, tam bir vaka çalışması ve 40 dakikada 30 soruluk mini sınav.\n• Dört proje aracı sınırlı: WBS en fazla 8 öğe, Gantt en fazla 6 etkinlik, kayıt en fazla 5 öğe. Yazdırma, PDF ve CSV tam sürümde.\n• Doldurulacak 3 şablon: başlatma belgesi, risk kaydı ve haftalık rapor.\n• Tamamen açık: sözlük (254 terim), yapay zekâ asistanı, kaynaklar ve «PMI ve PMP hakkında».\nAna sayfada «Uygulamayı 10 dakikada deneyin» listesi var. Tam sürüme geçtiğinizde ilerlemeniz korunur.'],
   'de': ['Ja, die App ist kostenlos zum Herunterladen und Ausprobieren. Die Gratisversion enthält Teile von 4 Lektionen aus allen drei Bereichen, 82 Fragen, 20 Lernkarten, eine Mini-Prüfung mit 30 Fragen und die Projektwerkzeuge mit Grenzen. Ihr Fortschritt bleibt beim Wechsel zur Vollversion erhalten.',
-         'Die Gratisversion von Baseline PMP:\n• Teile von 4 Lektionen aus allen drei Bereichen: Konfliktmanagement, wertorientierte Lieferung, Terminplanung und Risikoplanung. Jede mit 2 ihrer 4 Punkte samt visueller Zusammenfassung, 5 Karten und 12 Fragen.\n• Insgesamt 82 Fragen und 20 Karten, eine vollständige Fallstudie und eine Mini-Prüfung mit 30 Fragen in 40 Minuten.\n• Die vier Projektwerkzeuge mit Grenzen: WBS bis 8 Einträge, Gantt bis 6 Aktivitäten, Register bis 5 Einträge. Drucken, PDF und CSV in der Vollversion.\n• 3 Vorlagen zum Ausfüllen: Projektauftrag, Risikoregister und Wochenbericht.\n• Ganz offen: das Glossar (254 Begriffe), der KI-Assistent, die Ressourcen und «Über PMI».\nAuf der Startseite steht die Liste «App in 10 Minuten testen». Ihr Fortschritt bleibt beim Wechsel zur Vollversion erhalten.'],
+         'Die Gratisversion von Baseline PMP:\n• Teile von 4 Lektionen aus allen drei Bereichen: Konfliktmanagement, wertorientierte Lieferung, Terminplanung und Risikoplanung. Jede mit 2 ihrer 4 Punkte samt visueller Zusammenfassung, 5 Karten und 12 Fragen.\n• Insgesamt 82 Fragen und 20 Karten, eine vollständige Fallstudie und eine Mini-Prüfung mit 30 Fragen in 40 Minuten.\n• Die vier Projektwerkzeuge mit Grenzen: WBS bis 8 Einträge, Gantt bis 6 Aktivitäten, Register bis 5 Einträge. Drucken, PDF und CSV in der Vollversion.\n• 3 Vorlagen zum Ausfüllen: Projektauftrag, Risikoregister und Wochenbericht.\n• Ganz offen: das Glossar (254 Begriffe), der KI-Assistent, die Ressourcen und «Über PMI».\nAuf der Startseite steht die Liste «Die App in 10 Minuten ausprobieren». Ihr Fortschritt bleibt beim Wechsel zur Vollversion erhalten.'],
  },
  # online payment (Polar) shows in the app only once its link is set: for now WhatsApp or email, then a TS- code
  'activate': {
@@ -337,6 +347,7 @@ def apply13(app, name, items, lang):
             items['transfer'][3] += PMP['transfer_note'].get(lang, PMP['transfer_note']['en'])
         old, new = PMP_PAGE.get(lang, PMP_PAGE['en'])
         a, b = PMP_HELPDESK.get(lang, ('', ''))
+        if 'support' in items: items['support'][3] = _support_back(items['support'][3], lang, a)
         lo, ln = PMP_LOCK.get(lang, ('', ''))
         for v in items.values():
             for i in (2, 3):
@@ -448,6 +459,9 @@ def apply_live(app, name, items, lang, play):
             import re
             for v in items.values():
                 for i in (2, 3): v[i] = re.sub(r'„([^“]{1,60})“', r'«\1»', v[i])
+        a, b = PMP_PAGE.get(lang, ('', ''))   # every answer uses the menu name, «buy» included
+        for v in items.values():
+            for i in (2, 3): v[i] = v[i].replace(a, b)
     if app == 'waypoint107':
         for k in ('activate', 'howlong', 'transfer', 'trial'):
             pair = WP[k].get(lang) or WP[k]['en']
@@ -462,6 +476,7 @@ def apply_live(app, name, items, lang, play):
             for k, t in WP['fusha'].items():
                 if k in items: items[k][2] = t
         a, b = WP['helpdesk'].get(lang, ('', ''))
+        if 'support' in items: items['support'][3] = _support_back(items['support'][3], lang, a)
         if a and 'support' in items:
             items['support'][3] = items['support'][3].replace(a, b)
         t = WP['play'].get(lang, WP['play']['en'])
