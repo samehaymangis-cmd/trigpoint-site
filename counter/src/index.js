@@ -8,8 +8,10 @@
    GET  /review  private review page    (Cloudflare Access only; fails closed when not set up)
    POST /pay/eg  Egypt wallet details for the site assistant, only after the visitor says they are in Egypt.
                  The numbers live only in the worker secrets EG_VODAFONE and EG_INSTAPAY (never in this public repo or
-                 the page code). Site origins only, 5 a minute per visitor address, never cached. */
-import { handleSubmit, submitStatus, handleReview, handleConfirm } from './community.js';
+                 the page code). Site origins only, 5 a minute per visitor address, never cached.
+   POST /feedback  rating + note from the in-app help assistant (see feedback.js); private list at /review/feedback */
+import { handleSubmit, submitStatus, handleReview, handleConfirm, accessUser } from './community.js';
+import { handleFeedback, handleFeedbackReview, feedbackOptions } from './feedback.js';
 const APPS = ['waypoint107', 'benchmark-gisp', 'baseline-pmp'];
 const TOOLS = ['geoconvert', 'xyz2cad', 'geoformats', 'tppts', 'legend', 'kml', 'sosa', 'geokml', 'excel2cad', 'coordconv', 'dwgkmlvlx', 'ecoor', 'poa', 'arearon', 'autodim', 'dgrid'];
 const EXT = ['webodm','emlid','swmaps','cloudcompare','projectlibre','leemac','qfield','whitebox','mapshaper','ganttproject','rtklib','missionplanner','b4ufly'];
@@ -41,10 +43,12 @@ async function githubCounts(env) {
 export default {
   async fetch(req, env, ctx) {
     const h = cors(req, env), url = new URL(req.url);
+    if (url.pathname === '/feedback') return req.method === 'POST' ? handleFeedback(req, env) : feedbackOptions();
     if (req.method === 'OPTIONS') return new Response(null, { headers: h });
 
     if (url.pathname === '/submit') return req.method === 'POST' ? handleSubmit(req, env, h) : submitStatus(env, h);
     if (url.pathname === '/confirm' && req.method === 'GET') return handleConfirm(req, env, url);
+    if (url.pathname === '/review/feedback' || url.pathname.startsWith('/review/feedback/')) return handleFeedbackReview(req, env, url, accessUser);
     if (url.pathname === '/review' || url.pathname.startsWith('/review/')) return handleReview(req, env, url);
 
     if (url.pathname === '/pay/eg' && req.method === 'POST') {

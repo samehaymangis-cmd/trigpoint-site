@@ -11,9 +11,9 @@ const MIRROR = {
   primary: 'github',
   base: '/download/',  /* stable paths; _redirects sends each one to the current release file */
   files: {
-    'waypoint107':    { tag: 'waypoint-2.9.1', android: 'Waypoint107-2.9.1.apk',     windows: 'Waypoint107-Setup-2.9.1.exe' },
-    'benchmark-gisp': { tag: 'gisp-1.9.16',    android: 'BenchmarkGISP-1.9.16.apk',  windows: 'BenchmarkGISP-Setup-1.9.16.exe' },
-    'baseline-pmp':   { tag: 'pmp-2.7.4',      android: 'Baseline-PMP-2.7.4.apk',    windows: 'Baseline-PMP-Setup-2.7.4.exe' }
+    'waypoint107':    { tag: 'waypoint-1.0.0', android: 'Waypoint107-v1.0.0-Android.apk',     windows: 'Waypoint107-v1.0.0-Windows-Setup.exe' },
+    'benchmark-gisp': { tag: 'gisp-1.0.0',    android: 'BenchmarkGISP-v1.0.0-Android.apk',  windows: 'BenchmarkGISP-v1.0.0-Windows-Setup.exe' },
+    'baseline-pmp':   { tag: 'pmp-1.0.0',      android: 'BaselinePMP-v1.0.0-Android.apk',    windows: 'BaselinePMP-v1.0.0-Windows-Setup.exe' }
   }
 };
 /* -------------------------------- */

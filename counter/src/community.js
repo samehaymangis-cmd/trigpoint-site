@@ -226,7 +226,7 @@ async function notify(env, id, d, lang) {
 let certs = null, certsAt = 0;
 const b64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
 
-async function accessUser(req, env) {
+export async function accessUser(req, env) {
   const team = (env.ACCESS_TEAM_DOMAIN || '').replace(/\/+$/, ''), aud = env.ACCESS_AUD;
   if (!team || !aud) return null;
   let tok = req.headers.get('Cf-Access-Jwt-Assertion');
