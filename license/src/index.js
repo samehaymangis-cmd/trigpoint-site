@@ -120,6 +120,9 @@ async function activate(req, env) {
   let lic = await env.DB.prepare('SELECT * FROM licenses WHERE code = ?1').bind(code).first();
   if (!lic) {
     if (isManualCode(code)) return fail('invalid_code');
+    /* Polar not set up yet (or no Polar benefit for this app): an unknown code is simply a wrong code,
+       not a server problem. Only when Polar is configured can it be a Polar key worth asking about. */
+    if (!env.POLAR_TOKEN || !env.POLAR_ORG_ID || !(cfg.benefits || []).length) return fail('invalid_code');
     let v;
     try { v = await validateKey(env, code); } catch { return fail('server', 503); }
     if (v.status !== 'granted' || !(cfg.benefits || []).includes(v.benefit_id)) return fail('invalid_code');

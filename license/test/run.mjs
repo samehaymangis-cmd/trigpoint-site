@@ -224,6 +224,26 @@ ok(r.body.changed === 1, 'admin can revoke');
 r = await activate(manual, 'G1', 'benchmarkgisp', UA.win);
 ok(r.status === 403 && r.body.error === 'revoked', 'revoked code stops working');
 
+console.log('Wrong codes before Polar is set up');
+{
+  const saved = { t: env.POLAR_TOKEN, o: env.POLAR_ORG_ID, a: env.APPS };
+  const before = polarCalls;
+  env.POLAR_TOKEN = ''; env.POLAR_ORG_ID = '';
+  r = await activate('WRONG-CODE-123', 'X1', 'waypoint107', UA.android);
+  ok(r.status === 400 && r.body.error === 'invalid_code', 'no Polar account yet: a mistyped code is invalid_code, not a server error', JSON.stringify(r.body));
+  r = await activate('ts-abcd-efgh-jkmn-pqrs', 'X1', 'waypoint107', UA.android);
+  ok(r.status === 400 && r.body.error === 'invalid_code', 'no Polar account yet: an unknown TS code is invalid_code');
+  env.POLAR_TOKEN = saved.t; env.POLAR_ORG_ID = saved.o;
+  env.APPS = JSON.stringify({ 'baseline-pmp': { benefits: [] }, waypoint107: { benefits: [] }, benchmarkgisp: { benefits: [] } });
+  r = await activate('WRONG-CODE-123', 'X1', 'waypoint107', UA.android);
+  ok(r.status === 400 && r.body.error === 'invalid_code' && polarCalls === before, 'Polar set up but no benefit for the app: invalid_code without asking Polar');
+  env.APPS = saved.a;
+  polarDown = true;
+  r = await activate('WRONG-CODE-123', 'X1', 'waypoint107', UA.android);
+  ok(r.status === 503 && r.body.error === 'server', 'Polar set up and down: still "server" (try again later)');
+  polarDown = false;
+}
+
 console.log('Activation tool (manual sales)');
 r = await adm('issue', { app: 'waypoint107', buyer: 'أحمد', phone: '+20 101 234 5678', amount: '1750', currency: 'egp', method: 'InstaPay', note: 'ref 998' });
 ok(r.status === 200 && /^TS-/.test(r.body.code) && r.body.app === 'waypoint107', 'sale with phone, amount, currency and payment method');
